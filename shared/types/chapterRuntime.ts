@@ -5,6 +5,15 @@ import {
   runtimeInformationStateSchema,
 } from "./chapterRuntime/characterPerspectiveSchemas.js";
 import { preSceneGateSchema } from "./chapterRuntime/preSceneGateSchemas.js";
+export {
+  preSceneAdjudicationSchema,
+  preSceneGateSchema,
+} from "./chapterRuntime/preSceneGateSchemas.js";
+export type {
+  PreSceneAdjudication,
+  PreSceneGate,
+  PreSceneGateDecision,
+} from "./chapterRuntime/preSceneGateSchemas.js";
 import { styleSignalPolicySchema } from "./styleEngine.js";
 import { carryoverSourceProperNounsSchema } from "./creativeCarryoverContract.js";
 import { characterLocationStateSchema } from "./characterLocation.js";

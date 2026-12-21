@@ -6,7 +6,7 @@ import { normalizeWritingLanguage } from "@ai-novel/shared/types/novel";
 import type { WritingPlatformSnapshot } from "@ai-novel/shared/types/writingPlatform";
 import type { RegisteredChapterWriterDependencies } from "../../../../modules/production";
 import { formatActiveSteeringDirectivesForPrompt, readBookSteeringDirectives } from "../../../../services/novel/steering/bookSteeringDirectives";
-import { ensurePreSceneGate } from "../../../../services/novel/runtime/preSceneGate";
+import { ensurePreSceneGate, persistPreSceneGate } from "../../../../services/novel/runtime/preSceneGate";
 import type { NativeStageDependencies } from "./types";
 
 /** Same platform contract, sanitization and broker as the native chapter writer. */
@@ -15,12 +15,20 @@ export function nativeWriterContext({ db }: NativeStageDependencies): Registered
     const chapterWriteContext = prepared.contextPackage.chapterWriteContext;
     if (!chapterWriteContext) throw new Error("Chapter runtime context is required before chapter generation.");
     try {
-      await ensurePreSceneGate(prepared.contextPackage, {
+      const gate = await ensurePreSceneGate(prepared.contextPackage, {
         novelId: run.progress.unit.novelId,
         provider: run.snapshots.model.provider,
         model: run.snapshots.model.model,
         temperature: 0.25,
       });
+      if (gate) {
+        await persistPreSceneGate({
+          novelId: run.progress.unit.novelId,
+          chapterId: run.progress.unit.chapterId,
+          chapterOrder: run.progress.unit.order,
+          gate,
+        });
+      }
     } catch (error) {
       console.warn("[pre-scene-gate] skipped after structured call failure", {
         novelId: run.progress.unit.novelId,

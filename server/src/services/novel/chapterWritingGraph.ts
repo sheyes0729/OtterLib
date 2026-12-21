@@ -15,7 +15,7 @@ import {
   sanitizeWriterContextBlocks,
 } from "../../prompting/prompts/novel/chapterLayeredContext";
 import { chapterWriterPrompt } from "../../prompting/prompts/novel/chapterWriter.prompts";
-import { ensurePreSceneGate } from "./runtime/preSceneGate";
+import { ensurePreSceneGate, persistPreSceneGate } from "./runtime/preSceneGate";
 import { NovelContinuationService } from "./NovelContinuationService";
 import { assertChapterContentNotEmpty } from "./runtime/chapterEmptyContentError";
 import { prisma } from "../../db/prisma";
@@ -433,12 +433,20 @@ export class ChapterWritingGraph {
     }
     const contextPackage = input.contextPackage;
     try {
-      await ensurePreSceneGate(contextPackage, {
+      const gate = await ensurePreSceneGate(contextPackage, {
         novelId: input.novelId,
         provider: input.options.provider,
         model: input.options.model,
         temperature: input.options.temperature,
       });
+      if (gate) {
+        await persistPreSceneGate({
+          novelId: input.novelId,
+          chapterId: input.chapter.id,
+          chapterOrder: input.chapter.order,
+          gate,
+        });
+      }
     } catch (error) {
       this.deps.logWarn("Pre-Scene Gate skipped after structured call failure", {
         novelId: input.novelId,

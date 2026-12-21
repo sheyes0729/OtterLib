@@ -33,6 +33,21 @@ export const preSceneGateConflictSchema = z.object({
   requiresAuthorReview: z.boolean().default(false),
 });
 
+export const preSceneAdjudicationSchema = z.object({
+  status: z.enum(["accepted", "adjusted", "conflict"]),
+  summary: shortText,
+  adjustments: z.array(z.object({
+    characterId: shortText,
+    characterName: shortText,
+    originalExpectation: shortText,
+    adjustedApproach: shortText,
+    rationale: shortText,
+    preservesFoundation: z.boolean(),
+  })).max(6).default([]),
+  conflicts: z.array(preSceneGateConflictSchema).max(6).default([]),
+  authorReviewRequired: z.boolean().default(false),
+});
+
 export const preSceneGateSchema = z.object({
   version: z.literal("v1"),
   status: z.enum(["aligned", "adjusted", "conflict"]),
@@ -40,7 +55,9 @@ export const preSceneGateSchema = z.object({
   decisions: z.array(preSceneGateDecisionSchema).min(1).max(6),
   conflicts: z.array(preSceneGateConflictSchema).max(6).default([]),
   directorNotes: z.array(shortText).max(4).default([]),
+  adjudication: preSceneAdjudicationSchema.nullable().optional(),
 });
 
 export type PreSceneGate = z.infer<typeof preSceneGateSchema>;
 export type PreSceneGateDecision = z.infer<typeof preSceneGateDecisionSchema>;
+export type PreSceneAdjudication = z.infer<typeof preSceneAdjudicationSchema>;

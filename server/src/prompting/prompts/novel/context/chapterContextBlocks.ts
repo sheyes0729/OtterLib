@@ -173,6 +173,13 @@ function buildPreSceneGateContextBlock(writeContext: ChapterWriteContext): Promp
   const conflicts = gate.conflicts.map((conflict) => (
     `- ${conflict.characterName}：${conflict.reason}。导演建议改为：${conflict.safeAlternative || "先保留冲突并避免强行执行"}${conflict.requiresAuthorReview ? "（需要作者介入）" : ""}`
   ));
+  const adjudication = gate.adjudication;
+  const adjustments = adjudication?.adjustments.map((adjustment) => (
+    `- ${adjustment.characterName}：原安排=${adjustment.originalExpectation}；调整后=${adjustment.adjustedApproach}；理由=${adjustment.rationale}`
+  )) ?? [];
+  const adjudicationConflicts = adjudication?.conflicts.map((conflict) => (
+    `- ${conflict.characterName}：${conflict.reason}。建议：${conflict.safeAlternative || "保留冲突并等待作者介入"}${conflict.requiresAuthorReview ? "（需要作者介入）" : ""}`
+  )) ?? [];
   return createContextBlock({
     id: "character_pre_scene_gate",
     group: "character_pre_scene_gate",
@@ -187,6 +194,10 @@ function buildPreSceneGateContextBlock(writeContext: ChapterWriteContext): Promp
       decisions,
       conflicts.length ? `冲突标记：\n${conflicts.join("\n")}` : "",
       gate.directorNotes.length ? `导演备注：${gate.directorNotes.join("；")}` : "",
+      adjudication ? `导演裁决：${adjudication.status}。${adjudication.summary}` : "",
+      adjustments.length ? `导演调整实现方式：\n${adjustments.join("\n")}` : "",
+      adjudicationConflicts.length ? `导演裁决冲突：\n${adjudicationConflicts.join("\n")}` : "",
+      adjudication?.authorReviewRequired ? "作者介入：本章存在无法安全调和的人物底色冲突。" : "",
     ].filter(Boolean).join("\n"),
   });
 }

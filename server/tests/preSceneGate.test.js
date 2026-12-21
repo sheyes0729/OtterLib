@@ -8,6 +8,9 @@ const {
   buildPreSceneGateContextBlocks,
 } = require("../dist/prompting/prompts/novel/preSceneGate.prompts");
 const {
+  buildPreSceneAdjudicationContextBlocks,
+} = require("../dist/prompting/prompts/novel/preSceneAdjudication.prompts");
+const {
   buildChapterWriterContextBlocks,
 } = require("../dist/prompting/prompts/novel/chapterLayeredContext");
 const { ensurePreSceneGate } = require("../dist/services/novel/runtime/preSceneGate");
@@ -36,6 +39,20 @@ const gate = {
   }],
   conflicts: [],
   directorNotes: ["保持角色底线，不强行让角色直接接受委托。"],
+  adjudication: {
+    status: "adjusted",
+    summary: "保留角色先确认风险的倾向，改变事件进入方式。",
+    adjustments: [{
+      characterId: "char-1",
+      characterName: "陈默",
+      originalExpectation: "直接开门接待来客。",
+      adjustedApproach: "先隔门确认，再决定是否开门。",
+      rationale: "符合不问来历和避免麻烦的底色。",
+      preservesFoundation: true,
+    }],
+    conflicts: [],
+    authorReviewRequired: false,
+  },
 };
 
 test("pre-scene gate schema keeps blind spots and safe options structured", () => {
@@ -58,6 +75,19 @@ test("pre-scene gate prompt context stays compact and separated", () => {
     "pre_scene_information",
   ]);
   assert.ok(blocks.every((block) => block.estimatedTokens <= 900));
+});
+
+test("director adjudication keeps the gate and mission in separate blocks", () => {
+  const blocks = buildPreSceneAdjudicationContextBlocks({
+    mission: "章节目标：处理门外来客。",
+    gate: "Gate status=conflict",
+    foundation: "- char-1/陈默: moralLine=不问来历",
+  });
+  assert.deepEqual(blocks.map((block) => block.group), [
+    "pre_scene_adjudication_mission",
+    "pre_scene_adjudication_gate",
+    "pre_scene_adjudication_foundation",
+  ]);
 });
 
 test("writer context exposes the gate without changing legacy context", () => {
