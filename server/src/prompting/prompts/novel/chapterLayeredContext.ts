@@ -414,6 +414,7 @@ export function buildChapterWriteContext(input: {
     ragFacts: [],
     completedMilestones: [],
     recentScenePatterns: [],
+    preSceneGate: input.contextPackage.preSceneGate ?? null,
   };
 }
 

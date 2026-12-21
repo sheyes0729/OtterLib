@@ -154,6 +154,13 @@ function writeOrCheck(file, content) {
     }
     return;
   }
+  try {
+    if (fs.readFileSync(file, "utf8") === content) {
+      return;
+    }
+  } catch {
+    // Create missing generated files below.
+  }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
 }

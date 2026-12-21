@@ -156,6 +156,52 @@ function buildCharacterResourceContextBlock(writeContext: ChapterWriteContext): 
   ].filter(Boolean).join("\n");
 }
 
+function buildPreSceneGateContextBlock(writeContext: ChapterWriteContext): PromptContextBlock | null {
+  const gate = writeContext.preSceneGate;
+  if (!gate) return null;
+  const decisions = gate.decisions.map((decision) => [
+    `- ${decision.characterName}`,
+    `  即时诉求：${decision.immediateWant}`,
+    `  现实压力：${decision.pressure}`,
+    decision.knownFacts.length ? `  角色已知：${decision.knownFacts.join("；")}` : "  角色已知：无额外信息",
+    decision.blindSpots.length ? `  信息盲区：${decision.blindSpots.join("；")}` : "  信息盲区：无明确记录",
+    `  首选倾向：${decision.preferredAction}`,
+    decision.refusalReason ? `  拒绝或犹豫理由：${decision.refusalReason}` : "",
+    decision.emotionalStance ? `  情绪姿态：${decision.emotionalStance}` : "",
+    `  选择代价：${decision.options.map((option) => `${option.label}（收益：${option.benefit}；代价：${option.cost}；底色关系：${option.foundationFit}）`).join(" / ")}`,
+  ].filter(Boolean).join("\n")).join("\n");
+  const conflicts = gate.conflicts.map((conflict) => (
+    `- ${conflict.characterName}：${conflict.reason}。导演建议改为：${conflict.safeAlternative || "先保留冲突并避免强行执行"}${conflict.requiresAuthorReview ? "（需要作者介入）" : ""}`
+  ));
+  const adjudication = gate.adjudication;
+  const adjustments = adjudication?.adjustments.map((adjustment) => (
+    `- ${adjustment.characterName}：原安排=${adjustment.originalExpectation}；调整后=${adjustment.adjustedApproach}；理由=${adjustment.rationale}`
+  )) ?? [];
+  const adjudicationConflicts = adjudication?.conflicts.map((conflict) => (
+    `- ${conflict.characterName}：${conflict.reason}。建议：${conflict.safeAlternative || "保留冲突并等待作者介入"}${conflict.requiresAuthorReview ? "（需要作者介入）" : ""}`
+  )) ?? [];
+  return createContextBlock({
+    id: "character_pre_scene_gate",
+    group: "character_pre_scene_gate",
+    priority: 101,
+    required: false,
+    allowSummary: false,
+    content: [
+      "【章前人物博弈】",
+      "以下是写作前对参与角色的局部判断。它约束人物如何选择和犹豫，不是强制剧情命令。人物底色和已知范围优先于章节细纲。",
+      `闸门状态：${gate.status}`,
+      `总体判断：${gate.summary}`,
+      decisions,
+      conflicts.length ? `冲突标记：\n${conflicts.join("\n")}` : "",
+      gate.directorNotes.length ? `导演备注：${gate.directorNotes.join("；")}` : "",
+      adjudication ? `导演裁决：${adjudication.status}。${adjudication.summary}` : "",
+      adjustments.length ? `导演调整实现方式：\n${adjustments.join("\n")}` : "",
+      adjudicationConflicts.length ? `导演裁决冲突：\n${adjudicationConflicts.join("\n")}` : "",
+      adjudication?.authorReviewRequired ? "作者介入：本章存在无法安全调和的人物底色冲突。" : "",
+    ].filter(Boolean).join("\n"),
+  });
+}
+
 function shouldIncludeCharacterDynamics(
   writeContext: ChapterWriteContext,
   mode: ChapterWriterBlockMode,
@@ -330,6 +376,7 @@ export function buildChapterWriterContextBlocks(
         writeContext.chapterMission.hookTarget ? `章末钩子：${writeContext.chapterMission.hookTarget}` : "",
       ].filter(Boolean).join("\n"),
     }),
+    buildPreSceneGateContextBlock(writeContext),
     buildCompletedMilestonesBlock(writeContext.completedMilestones),
     // In review/repair modes, full previousChapterContent is already sent inside recent_chapters,
     // so repeating the trailing 800 chars in previous_chapter_tail only duplicates input tokens.

@@ -14,6 +14,7 @@ export const queryKeys = {
     characterDynamicsOverview: (id: string, chapterOrder?: number) => ["novels", "character-dynamics-overview", id, chapterOrder ?? "latest"] as const,
     characterCandidates: (id: string) => ["novels", "character-candidates", id] as const,
     characterMindState: (id: string, characterId: string) => ["novels", "character-mind-state", id, characterId] as const,
+    chapterPreSceneGate: (id: string, chapterId: string) => ["novels", "chapter-pre-scene-gate", id, chapterId] as const,
     characterDialogueSession: (id: string, characterId: string) => ["novels", "character-dialogue-session", id, characterId] as const,
     characterTimeline: (id: string, charId: string) => ["novels", "character-timeline", id, charId] as const,
     chapterTraces: (novelId: string, chapterId: string) => ["novels", "chapter-traces", novelId, chapterId] as const,

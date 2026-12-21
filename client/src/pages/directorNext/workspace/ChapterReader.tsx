@@ -29,6 +29,7 @@ import { BookFeedbackRulesDrawer } from "./editing/BookFeedbackRulesDrawer";
 import { ChapterVersionsDialog } from "./history/ChapterVersionsDialog";
 import { resolveWorkspaceChapterProvenance } from "./chapterProvenance";
 import { ChapterChangeReportPanel } from "./changes/ChapterChangeReportPanel";
+import { PreSceneGatePanel } from "./PreSceneGatePanel";
 import { locateEvidenceParagraph } from "./changes/proseEvidenceLocate";
 import {
   ChapterDraftSessionBanner,
@@ -873,6 +874,8 @@ export function ChapterReader({
           )}
         </div>
       ) : null}
+
+      {!isPreview ? <PreSceneGatePanel novelId={novelId} chapterId={chapter.id} characters={characters} /> : null}
 
       {showReviewDebt && chapter.qualityDebt ? (
         <div className="app-page-enter space-y-2 rounded-lg bg-warning/[0.08] px-3.5 py-3 text-sm" role="status">
