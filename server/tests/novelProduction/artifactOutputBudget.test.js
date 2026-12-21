@@ -14,6 +14,8 @@ function extractionService() {
     '@ai-novel/shared/characters': require('@ai-novel/shared/characters'),
     '../characterDialogue/influenceMetadata': require('../../dist/services/novel/characterDialogue/influenceMetadata'),
     '../writeGuard': require('../../dist/services/novel/writeGuard'),
+    '../characterMind/ChapterMindSnapshotPolicy': {}, '../characters/perspective': {},
+    './artifactSync/authorization': {}, '../characters/characterEditBoundary': {},
     '../characters/forwardAdjustments/chapterFields': {},
     '../../../db/prisma': {prisma: {
       novel: {findUnique: async () => ({title: '药铺'})},

@@ -1,4 +1,5 @@
 import { detectStateDiffConflicts } from "../../../../../services/state/stateConflictDetection";
+import { characterInformation, readVerifiedSnapshotBefore, snapshotVersion } from "../../../../../services/novel/characters/perspective";
 import { exactCharacter } from "./ownership";
 import { nullable, wire, type ConsumerWriter } from "./types";
 
@@ -10,12 +11,12 @@ export const writeSnapshot: ConsumerWriter = async ({ tx, context, output }) => 
   const reference = (value: string | null | undefined, fallback: string | null) => value
     ? chapters.find(chapter => chapter.id === value || String(chapter.order) === value)?.id ?? null : fallback;
   const include = { characterStates: true, relationStates: true, informationStates: true, foreshadowStates: true };
-  const previous = await tx.storyStateSnapshot.findFirst({ where: { novelId, sourceChapter: { order: { lt: order } } },
-    orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }], include });
+  const previous = await readVerifiedSnapshotBefore(tx, novelId, order);
   const summary = nullable(output.stateDeltas.summary) ?? output.summary;
+  const rawStateJson = JSON.stringify({ ...output.stateDeltas, ...snapshotVersion(context.content, order) });
   const snapshot = await tx.storyStateSnapshot.upsert({ where: { novelId_sourceChapterId: { novelId, sourceChapterId: chapterId } },
-    create: { novelId, sourceChapterId: chapterId, summary, rawStateJson: JSON.stringify(output.stateDeltas) },
-    update: { summary, rawStateJson: JSON.stringify(output.stateDeltas) }, select: { id: true } });
+    create: { novelId, sourceChapterId: chapterId, summary, rawStateJson },
+    update: { summary, rawStateJson }, select: { id: true } });
   await tx.characterState.deleteMany({ where: { snapshotId: snapshot.id } });
   await tx.relationState.deleteMany({ where: { snapshotId: snapshot.id } });
   await tx.informationState.deleteMany({ where: { snapshotId: snapshot.id } });
@@ -37,7 +38,7 @@ export const writeSnapshot: ConsumerWriter = async ({ tx, context, output }) => 
       trustScore: score(state.trustScore), intimacyScore: score(state.intimacyScore), conflictScore: score(state.conflictScore),
       dependencyScore: score(state.dependencyScore), summary: nullable(state.summary) } });
   }
-  for (const state of output.stateDeltas.informationStates) {
+  for (const state of characterInformation(output)) {
     const holderRefId = state.holderType === "character" ? exactCharacter(characters, { id: state.holderRefId, name: state.holderRefName }) : null;
     if (state.holderType === "character" && !holderRefId) { unresolvedIdentityCount++; continue; }
     await tx.informationState.create({ data: { snapshotId: snapshot.id, holderType: state.holderType, holderRefId,

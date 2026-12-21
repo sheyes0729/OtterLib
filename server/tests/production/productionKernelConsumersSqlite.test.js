@@ -119,7 +119,9 @@ test('real summary, state, payoff, dynamics, knowledge, mind and projections per
   assert.equal(await f.db.ragIndexJob.count(), 2);
   assert.equal(await f.db.storyStateSnapshot.count(), 1);
   assert.equal(await f.db.characterState.count(), 1);
-  assert.equal(await f.db.informationState.count(), 1);
+  assert.equal(await f.db.informationState.count(), 2);
+  assert.equal((await f.db.informationState.findFirst({ where: { holderType: "character" } })).holderRefId, "hero");
+  assert.equal(await f.db.informationState.count({ where: { holderType: "reader" } }), 1);
   assert.equal(await f.db.payoffLedgerItem.count(), 1);
   assert.equal(await f.db.characterFactionTrack.count(), 1);
   assert.equal(await f.db.characterMindSnapshot.count(), 1);

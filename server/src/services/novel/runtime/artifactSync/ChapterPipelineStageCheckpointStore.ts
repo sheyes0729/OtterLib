@@ -32,6 +32,7 @@ const runtimePackageCheckpointSchema = z.object({
 
 const draftCheckpointSchema = z.object({
   schemaVersion: z.literal(1),
+  contextFingerprint: z.string().min(1).optional(),
   content: z.string().min(1),
   lengthControl: z.custom<ChapterRuntimePackage["lengthControl"]>().optional(),
 });
@@ -56,7 +57,7 @@ export interface CachedDraftCheckpoint {
 /**
  * Lightweight, fail-open intra-chapter stage checkpoint cache.
  * Stored in ChapterArtifactSyncCheckpoint with zero schema migration:
- * - Draft cache is keyed by baseline content hash + job scope.
+ * - Draft cache checks the actor context in addition to baseline content hash + job scope.
  * - Initial acceptance cache is keyed by draft content hash + job scope AND
  *   verifies the acceptance context fingerprint, so edits to prose, plan,
  *   previous chapter, model, or the acceptance prompt invalidate it.
@@ -69,6 +70,7 @@ export class ChapterPipelineStageCheckpointStore {
     chapterId: string,
     scope: string,
     baselineContentHash: string,
+    contextFingerprint?: string,
   ): Promise<CachedDraftCheckpoint | null> {
     if (!scope || !baselineContentHash) {
       return null;
@@ -82,7 +84,7 @@ export class ChapterPipelineStageCheckpointStore {
         return null;
       }
       const parsed = draftCheckpointSchema.safeParse(JSON.parse(row.metadataJson));
-      if (!parsed.success) {
+      if (!parsed.success || parsed.data.contextFingerprint !== contextFingerprint) {
         return null;
       }
       return {
@@ -100,6 +102,7 @@ export class ChapterPipelineStageCheckpointStore {
     scope: string,
     baselineContentHash: string,
     payload: CachedDraftCheckpoint,
+    contextFingerprint?: string,
   ): Promise<void> {
     if (!scope || !baselineContentHash || !payload.content.trim()) {
       return;
@@ -108,6 +111,7 @@ export class ChapterPipelineStageCheckpointStore {
       const metadataJson = JSON.stringify(draftCheckpointSchema.parse({
         schemaVersion: 1,
         content: payload.content,
+        contextFingerprint,
         ...(payload.lengthControl !== undefined ? { lengthControl: payload.lengthControl } : {}),
       }));
       const identity = this.where(novelId, chapterId, baselineContentHash, DRAFT_CACHE_ARTIFACT_TYPE, scope);

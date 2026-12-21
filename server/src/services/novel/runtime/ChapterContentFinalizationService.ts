@@ -252,6 +252,8 @@ export class ChapterContentFinalizationService {
         finalContent,
         {
           scheduleBackgroundSync: true,
+          ...(input.contextPackage.characterRoster?.some(actor => actor.perspective)
+            ? { artifactSyncPolicy: "director_v2" as const } : {}),
           artifactSyncMode: input.request.artifactSyncMode,
           awaitArtifactDelta: true,
           skipLegacySummaryAndFacts: true,

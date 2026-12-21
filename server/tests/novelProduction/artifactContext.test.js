@@ -104,6 +104,8 @@ function extractionFixture() {
     },
     '../characterDialogue/influenceMetadata': require('../../dist/services/novel/characterDialogue/influenceMetadata'),
     '../writeGuard': require('../../dist/services/novel/writeGuard'),
+    '../characterMind/ChapterMindSnapshotPolicy': {}, '../characters/perspective': {},
+    './artifactSync/authorization': {}, '../characters/characterEditBoundary': {},
     '../characters/forwardAdjustments/chapterFields': {readChapterCharacterAdjustments: async () => adjustments},
   });
   return {service: new ChapterArtifactDeltaService(), calls,

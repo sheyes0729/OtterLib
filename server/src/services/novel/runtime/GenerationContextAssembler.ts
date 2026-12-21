@@ -52,6 +52,9 @@ import {
 } from "../../../prompting/prompts/novel/chapterLayeredContext";
 import { novelFactService } from "../fact/NovelFactService";
 import { batchContextCache } from "./BatchContextCache";
+import { readChapterMinds } from "../characterMind/ChapterMindSnapshotReader";
+import { readNovelDirectorIdentity } from "../../../modules/novel/director-routing/ownership";
+import { buildCharacterPerspective, participantSourceFingerprint } from "../characters/perspective";
 import {
   buildRuntimeCharacterHardFactsList,
   parseCharacterProhibitionsJson,
@@ -128,6 +131,8 @@ export class GenerationContextAssembler {
     const manuscriptChapter = activeManuscriptChapters?.find(item => item.id === chapterId);
     if (activeManuscriptChapters && !manuscriptChapter) throw new AppError("本章已停用，请从原稿修订工作区恢复后再操作。", 409, { uiMessage: { key: "serviceErrors:restoreThisDisabledChapterInTheManuscriptRevisionWorkspaceFirst" } });
     const effectiveOrder = manuscriptChapter?.order ?? chapter.order;
+    const usePerspectives = !activeManuscriptChapters && novel.narrativeForm !== "short_story"
+      && (novel.directorVersion === "v2" || (novel.directorVersion === null && (await readNovelDirectorIdentity(novelId)).version === "v2"));
     const confirmedChapterContract = await readConfirmedPageChapter(prisma, novelId, chapterId);
     // A changed outline can guide review of saved prose while the original execution receipt still protects its task and scenes.
     const executionPlan = options.reviewSavedProse && chapter.content?.trim() ? undefined : confirmedChapterContract;
@@ -206,16 +211,7 @@ export class GenerationContextAssembler {
       characterDynamicsQueryService.getOverview(novelId, {
         chapterOrder: chapter.order,
       }).catch(() => null),
-      prisma.characterMindSnapshot.findMany({
-        where: { novelId, isCurrent: true },
-        select: {
-          characterId: true, currentInterpretation: true, privateIntent: true, activePlan: true,
-          emotionalStance: true, actionTendency: true, decisionTrigger: true, beliefsJson: true,
-          misbeliefsJson: true, evidenceJson: true, confidence: true, sourceChapterId: true, updatedAt: true,
-          sourceChapter: { select: { order: true, content: true, humanEditedAt: true } },
-        },
-        orderBy: { updatedAt: "desc" },
-      }),
+      readChapterMinds(prisma, novelId, usePerspectives ? effectiveOrder : undefined, novel.characters.map(item => item.id)),
       prisma.characterDialogueInfluence.findMany({
         where: {
           novelId,
@@ -263,6 +259,7 @@ export class GenerationContextAssembler {
       chapterId,
       chapterOrder: chapter.order,
       includeCurrentChapterState: false,
+      usePerspectives,
       policy: request.controlPolicy,
       pendingReviewProposalCount,
       openAuditIssueCount: openAuditIssues.length,
@@ -362,7 +359,7 @@ export class GenerationContextAssembler {
     );
     const characterLocations = novel.directorVersion === "v2"
       ? await characterLocationService.readBeforeChapter({novelId, chapterOrder: chapter.order, characters: novel.characters}) : null;
-    const mappedCharacterRoster = novel.characters.map((item) => {
+    const baseRoster = novel.characters.map((item) => {
       const canonicalCharacter = canonicalCharacterMap.get(item.id);
       const adjustment = canonicalCharacter?.forwardAdjustment;
       return {
@@ -383,8 +380,8 @@ export class GenerationContextAssembler {
         ...(characterLocations?.has(item.id) ? {locationState: characterLocations.get(item.id)} : {}),
         availability: item.availability ?? null,
         prohibitions: parseCharacterProhibitionsJson(item.prohibitionsJson),
-        currentState: adjustment?.currentState !== undefined ? adjustment.currentState : canonicalCharacter?.currentState ?? item.currentState ?? null,
-        currentGoal: adjustment?.currentGoal !== undefined ? adjustment.currentGoal : canonicalCharacter?.currentGoal ?? item.currentGoal ?? null,
+        currentState: adjustment?.currentState !== undefined ? adjustment.currentState : canonicalCharacter?.currentState ?? (usePerspectives ? null : item.currentState),
+        currentGoal: adjustment?.currentGoal !== undefined ? adjustment.currentGoal : canonicalCharacter?.currentGoal ?? (usePerspectives ? null : item.currentGoal),
         appearance: item.appearance ?? null,
         physique: item.physique ?? null,
         attireStyle: item.attireStyle ?? null,
@@ -393,10 +390,6 @@ export class GenerationContextAssembler {
         presenceImpression: item.presenceImpression ?? null,
       };
     });
-    const mappedCharacterHardFacts = buildRuntimeCharacterHardFactsList(
-      mappedCharacterRoster,
-      pendingCharacterHardFactReviews,
-    );
     const parseMindItems = (raw: string) => {
       try {
         const parsed = JSON.parse(raw);
@@ -439,7 +432,14 @@ export class GenerationContextAssembler {
       ).slice(0, 2),
       confidence: item.confidence,
       sourceChapterId: item.sourceChapterId,
+      ...(usePerspectives ? { sourceChapterOrder: item.sourceChapterOrder, sourceContentHash: item.sourceContentHash } : {}),
     }));
+    const minds = new Map(characterMindStates.map(item => [item.characterId, item]));
+    const mappedCharacterRoster = usePerspectives ? baseRoster.map((item, index) => ({
+      ...item, perspective: buildCharacterPerspective(novel.characters[index], canonicalCharacterMap.get(item.id),
+        minds.get(item.id), canonicalState.narrative.informationStates ?? []),
+    })) : baseRoster;
+    const mappedCharacterHardFacts = buildRuntimeCharacterHardFactsList(mappedCharacterRoster, pendingCharacterHardFactReviews);
     const characterDialogueGuidances = characterDialogueRows.map((item) => ({
       influenceId: item.id,
       characterId: item.characterId,
@@ -552,8 +552,10 @@ export class GenerationContextAssembler {
           return {
             ...item,
             name: canonicalCharacterMap.get(item.characterId)?.name ?? item.name,
-            currentState: adjustment?.currentState !== undefined ? adjustment.currentState : item.currentState,
-            currentGoal: adjustment?.currentGoal !== undefined ? adjustment.currentGoal : item.currentGoal,
+            currentState: usePerspectives ? canonicalCharacterMap.get(item.characterId)?.currentState ?? null
+              : adjustment?.currentState !== undefined ? adjustment.currentState : item.currentState,
+            currentGoal: usePerspectives ? canonicalCharacterMap.get(item.characterId)?.currentGoal ?? null
+              : adjustment?.currentGoal !== undefined ? adjustment.currentGoal : item.currentGoal,
           };
         }),
       },
@@ -677,9 +679,12 @@ export class GenerationContextAssembler {
     });
     let ragText = "";
     try {
-      const adjustedCharacterIds = canonicalState.characters.filter(item => item.forwardAdjustment).map(item => item.characterId).sort();
+      // The global character index has no chapter version. V2 already has a scoped roster.
+      const adjustedCharacterIds = usePerspectives ? novel.characters.map(item => item.id).sort()
+        : canonicalState.characters.filter(item => item.forwardAdjustment).map(item => item.characterId).sort();
       const visibleChapters = adjustedCharacterIds.length ? await prisma.chapter.findMany({
-        where: { novelId, order: { lte: chapter.order } }, select: { id: true }, orderBy: { order: "asc" },
+        where: { novelId, order: usePerspectives ? { lt: effectiveOrder } : { lte: chapter.order } },
+        select: { id: true }, orderBy: { order: "asc" },
       }) : null;
       ragText = await ragServices.hybridRetrievalService.buildContextBlock(ragQuery, {
         novelId,
@@ -693,6 +698,10 @@ export class GenerationContextAssembler {
     // Phase 2 缺陷6：用 sharedFields 展开，只补充派生字段，消除两遍手抄
     const contextPackage: GenerationContextPackage = {
       ...sharedFields,
+      ...(usePerspectives && chapterWriteContext.participants.length ? {
+        participantSourceFingerprint: participantSourceFingerprint(
+          chapterWriteContext.participants.map(actor => actor.id), novel.characters, characterMindRows),
+      } : {}),
       ragContext: ragText,
       chapterMission: chapterWriteContext.chapterMission,
       chapterWriteContext,

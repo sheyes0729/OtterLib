@@ -2,6 +2,8 @@ import { createCharacterNameIndex } from "@ai-novel/shared/characters";
 import type { CharacterMindSnapshot, CharacterMindSnapshotSource } from "@ai-novel/shared/types/characterMind";
 import { prisma } from "../../../db/prisma";
 import { ChapterArtifactContentVersionError } from "../runtime/artifactSync/contracts";
+import { buildChapterArtifactContentHash } from "../runtime/artifactSync/ChapterArtifactContentVersion";
+import { lockNovelForCharacterEdit } from "../characters/characterEditBoundary";
 import { runStructuredPrompt } from "../../../prompting/core/promptRunner";
 import {
   buildCharacterMindContextBlocks,
@@ -66,6 +68,8 @@ function serialize(row: {
   novelId: string;
   characterId: string;
   sourceChapterId: string | null;
+  sourceChapterOrder?: number | null;
+  sourceContentHash?: string | null;
   sourceChapter?: { order: number; title: string; content?: string | null; humanEditedAt?: Date | null } | null;
   sourceType: string;
   currentInterpretation: string;
@@ -87,7 +91,8 @@ function serialize(row: {
     novelId: row.novelId,
     characterId: row.characterId,
     sourceChapterId: row.sourceChapterId,
-    sourceChapterOrder: row.sourceChapter?.order ?? null,
+    sourceChapterOrder: row.sourceChapterOrder ?? row.sourceChapter?.order ?? null,
+    sourceContentHash: row.sourceContentHash ?? null,
     sourceChapterTitle: row.sourceChapter?.title ?? null,
     sourceType: row.sourceType as CharacterMindSnapshotSource,
     currentInterpretation: row.currentInterpretation,
@@ -220,7 +225,9 @@ export class CharacterMindService {
     }
     return this.persistSnapshots(novelId, accepted.map((item) => ({
       characterId: item.characterId,
-      sourceChapterId: null,
+      sourceChapterId: context.anchor?.id ?? null,
+      sourceChapterOrder: context.anchor?.order ?? 0,
+      sourceContentHash: context.anchor ? buildChapterArtifactContentHash(context.anchor.content ?? "") : null,
       sourceType,
       snapshot: item.snapshot,
     })), options);
@@ -231,6 +238,8 @@ export class CharacterMindService {
     sourceChapterId: string | null;
     sourceType: CharacterMindSnapshotSource;
     expectedChapterContent?: string;
+    sourceChapterOrder?: number;
+    sourceContentHash?: string | null;
     snapshot: CharacterMindSnapshotItem | CharacterMindDelta;
   }>, options: Pick<MindGenerationOptions, "onlyMissing" | "assertWriteOwnership"> = {}): Promise<CharacterMindSnapshot[]> {
     if (items.length === 0) {
@@ -238,6 +247,18 @@ export class CharacterMindService {
     }
     const rows = await prisma.$transaction(async (tx) => {
       await options.assertWriteOwnership?.(tx);
+      const basis = items[0];
+      if (basis.sourceChapterOrder !== undefined) {
+        await lockNovelForCharacterEdit(tx, inputNovelId);
+        const latest = await tx.chapter.findFirst({
+          where: { novelId: inputNovelId, content: { not: "" } }, orderBy: { order: "desc" },
+          select: { id: true, order: true, content: true },
+        });
+        if ((latest?.id ?? null) !== basis.sourceChapterId || (latest?.order ?? 0) !== basis.sourceChapterOrder
+          || (latest && buildChapterArtifactContentHash(latest.content ?? "") !== basis.sourceContentHash)) {
+          throw new ChapterArtifactContentVersionError("正文已更改，已停止保存过期角色心智。");
+        }
+      }
       const created = [];
       const chapterArtifactIntegrity = items.find((item) => (
         item.sourceType === "artifact_delta" && item.sourceChapterId && item.expectedChapterContent !== undefined
@@ -284,6 +305,8 @@ export class CharacterMindService {
             novelId: inputNovelId,
             characterId: item.characterId,
             sourceChapterId: item.sourceChapterId,
+            sourceChapterOrder: item.sourceChapterOrder,
+            sourceContentHash: item.sourceContentHash,
             sourceType: item.sourceType,
             currentInterpretation: item.snapshot.currentInterpretation,
             privateIntent: toOptional(item.snapshot.privateIntent),
@@ -330,7 +353,7 @@ export class CharacterMindService {
           where: { OR: [{ sourceCharacterId: { in: characterIds } }, { targetCharacterId: { in: characterIds } }] },
           include: { sourceCharacter: { select: { name: true } }, targetCharacter: { select: { name: true } } },
         },
-        chapters: { where: { content: { not: "" } }, orderBy: { order: "desc" }, take: 2, select: { order: true, title: true, content: true } },
+        chapters: { where: { content: { not: "" } }, orderBy: { order: "desc" }, take: 2, select: { id: true, order: true, title: true, content: true } },
         },
       }),
       prisma.characterResourceLedgerItem.findMany({
@@ -438,7 +461,7 @@ export class CharacterMindService {
           : [];
       }),
     ].filter(Boolean).slice(0, 14).join("\n");
-    return { characters, roster, facts, relations, recentEvents, resources: resourcesText, informationBoundaries };
+    return { characters, roster, facts, relations, recentEvents, resources: resourcesText, informationBoundaries, anchor: novel.chapters[0] };
   }
 }
 

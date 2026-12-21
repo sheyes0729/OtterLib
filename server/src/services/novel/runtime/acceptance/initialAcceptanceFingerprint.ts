@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { draftPerspectiveFingerprint } from "../artifactSync/draftPerspectiveFingerprint";
 import type { GenerationContextPackage } from "@ai-novel/shared/types/chapterRuntime";
 import { chapterAcceptanceAssessmentPrompt } from "../../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import type { ChapterRuntimeRequestInput } from "../chapterRuntimeSchema";
@@ -22,6 +23,7 @@ export function buildInitialAcceptanceContextFingerprint(input: {
   const payload = {
     promptId: chapterAcceptanceAssessmentPrompt.id,
     promptVersion: chapterAcceptanceAssessmentPrompt.version,
+    actors: draftPerspectiveFingerprint(input.contextPackage),
     provider: input.request?.provider ?? null,
     model: input.request?.model ?? null,
     temperature: input.request?.temperature ?? null,

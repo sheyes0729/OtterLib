@@ -6,6 +6,7 @@ export interface CharacterMindSnapshot {
   characterId: string;
   sourceChapterId?: string | null;
   sourceChapterOrder?: number | null;
+  sourceContentHash?: string | null;
   sourceChapterTitle?: string | null;
   sourceType: CharacterMindSnapshotSource;
   currentInterpretation: string;

@@ -1005,6 +1005,9 @@ model CharacterMindSnapshot {
   novelId               String
   characterId           String
   sourceChapterId       String?
+  /// Null on unversioned snapshots. Zero denotes a pre-chapter baseline.
+  sourceChapterOrder    Int?
+  sourceContentHash     String?
   sourceType            String
   currentInterpretation String
   privateIntent         String?

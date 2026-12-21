@@ -78,7 +78,9 @@ export function buildRuntimeCharacterHardFacts(
   pendingReview?: PendingCharacterHardFactReview | null,
 ): GenerationContextPackage["characterHardFacts"][number] {
   const pendingFields = new Set(pendingReview?.pendingReviewFields ?? []);
+  const moralLine = character.perspective?.foundation.moralLine?.trim();
   return {
+    ...(moralLine ? { moralLine } : {}),
     characterId: character.id,
     name: character.name,
     role: character.role ?? null,
@@ -112,6 +114,7 @@ export function buildRuntimeCharacterHardFactsList(
     ))
     .filter((item) => (
       Boolean(item.identityLabel)
+      || Boolean(item.moralLine)
       || Boolean(item.factionLabel)
       || Boolean(item.stanceLabel)
       || Boolean(item.powerLevel)

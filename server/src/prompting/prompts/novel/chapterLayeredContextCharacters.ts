@@ -146,7 +146,7 @@ export function buildDynamicCharacterGuidance(
           absenceSpan: item.absenceSpan,
           isCoreInVolume: item.isCoreInVolume,
           shouldPreferAppearance,
-          mindGuidance: buildMindGuidance(mindByCharacterId.get(item.characterId)),
+          mindGuidance: roster?.perspective ? null : buildMindGuidance(mindByCharacterId.get(item.characterId)),
           authorInfluenceGuidance: buildDialogueInfluenceGuidance(dialogueGuidanceByCharacterId.get(item.characterId)),
           verifiedVoiceQuotes: mindByCharacterId.get(item.characterId)?.verifiedVoiceQuotes?.slice(0, 2) ?? [],
         },
@@ -228,6 +228,13 @@ export function buildParticipants(
   const conflictCharacterIds = new Set(
     contextPackage.openConflicts.flatMap((conflict) => conflict.affectedCharacterIds ?? []),
   );
+  if (participantIds.size && contextPackage.characterRoster.some(actor => actor.perspective)) {
+    const ids = new Set([...participantIds, ...conflictCharacterIds]);
+    return [...ids].flatMap(id => {
+      const actor = rosterById.get(id);
+      return actor ? [actor] : [];
+    }).slice(0, 6);
+  }
   if (characterBehaviorGuides.length > 0) {
     const selected = characterBehaviorGuides
       .filter((guide) => (

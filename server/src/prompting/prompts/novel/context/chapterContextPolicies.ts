@@ -108,5 +108,9 @@ export function selectCharacterHardFactsForWriter(input: {
     }
   }
   const selected = input.hardFacts.filter((fact) => selectedIds.has(fact.characterId));
+  if (input.participants.some(actor => actor.perspective)) {
+    const actual = new Set(input.participants.map(actor => actor.id));
+    return selected.sort((a, b) => Number(actual.has(b.characterId)) - Number(actual.has(a.characterId))).slice(0, 8);
+  }
   return selected.length > 0 ? selected.slice(0, 8) : input.hardFacts.slice(0, 4);
 }

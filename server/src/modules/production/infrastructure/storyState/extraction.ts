@@ -45,6 +45,7 @@ export function createArtifactExtractionPort(deps: ArtifactExtractionDependencie
       const source = await deps.read(context);
       const characterState = context.run.snapshots.profile.capabilities.includes("character_state");
       const input: ChapterArtifactDeltaPromptInput = { ...source, chapterOrder: context.run.progress.unit.order,
+        characterPerspectiveEnabled: characterState,
         chapterContent: context.content, locationTrackingEnabled: characterState, characterCandidateResolutionEnabled: characterState };
       const description = await deps.describePrompt(input);
       const budget = checkContextBudget({ input: description.renderedInput, contextWindow: description.contextWindow,

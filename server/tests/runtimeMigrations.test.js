@@ -152,6 +152,46 @@ function createTempDatabaseFile() {
   return { tempDir, databasePath };
 }
 
+test("mind source migration preserves legacy evidence and supports versioned snapshots on restart", async () => {
+  const { databasePath } = createTempDatabaseFile();
+  const db = new Database(databasePath);
+  try {
+    createMigrationTable(db);
+    for (const name of allMigrationNames) {
+      if (name !== "20261221090000_character_mind_source_version") insertMigrationRecord(db, name);
+    }
+    for (const table of ["Novel", "Character", "Chapter"]) {
+      db.exec(`CREATE TABLE "${table}" (id TEXT PRIMARY KEY); INSERT INTO "${table}" VALUES ('fixture');`);
+    }
+    db.exec(fs.readFileSync(path.join(migrationsDir, "20260713143000_character_mind_snapshots", "migration.sql"), "utf8"));
+    db.exec(`INSERT INTO CharacterMindSnapshot
+      (id, novelId, characterId, sourceChapterId, sourceType, currentInterpretation, updatedAt)
+      VALUES ('legacy', 'fixture', 'fixture', 'fixture', 'artifact_delta', '尚未证实', CURRENT_TIMESTAMP)`);
+  } finally {
+    db.close();
+  }
+  await withDesktopRuntime(databasePath, () => ensureRuntimeDatabaseReady());
+  const migrated = new Database(databasePath);
+  try {
+    assert.deepEqual(migrated.prepare("SELECT currentInterpretation, sourceChapterOrder, sourceContentHash FROM CharacterMindSnapshot").get(),
+      { currentInterpretation: "尚未证实", sourceChapterOrder: null, sourceContentHash: null });
+    migrated.exec(`INSERT INTO CharacterMindSnapshot
+      (id, novelId, characterId, sourceType, currentInterpretation, updatedAt, sourceChapterOrder, sourceContentHash)
+      VALUES ('new', 'fixture', 'fixture', 'artifact_delta', '确认', CURRENT_TIMESTAMP, 8, 'hash8')`);
+  } finally {
+    migrated.close();
+  }
+  await withDesktopRuntime(databasePath, () => ensureRuntimeDatabaseReady());
+  const verify = new Database(databasePath, { readonly: true });
+  try {
+    assert.deepEqual(verify.prepare("SELECT sourceChapterOrder, sourceContentHash FROM CharacterMindSnapshot WHERE id='new'").get(),
+      { sourceChapterOrder: 8, sourceContentHash: "hash8" });
+    assert.deepEqual(verify.pragma("foreign_key_check"), []);
+  } finally {
+    verify.close();
+  }
+});
+
 test("ensureRuntimeDatabaseReady finishes a pending migration record when schema already exists", async () => {
   const { tempDir, databasePath } = createTempDatabaseFile();
   const database = new Database(databasePath);

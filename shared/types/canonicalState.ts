@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { runtimeInformationStateSchema } from "./chapterRuntime/characterPerspectiveSchemas.js";
 import { canonicalCharacterResourceSummarySchema } from "./characterResource.js";
 
 export const canonicalStateRiskLevelSchema = z.enum(["low", "medium", "high"]);
@@ -61,6 +62,7 @@ export const canonicalCharacterRuntimeStateSchema = z.object({
   currentSecret: z.string().nullable().optional(),
   emotion: z.string().nullable().optional(),
   knownFacts: z.array(z.string()).default([]),
+  misbeliefs: z.array(z.string()).optional(),
   relationStageLabels: z.array(z.string()).default([]),
   resources: z.array(canonicalCharacterResourceSummarySchema).default([]),
   summary: z.string().nullable().optional(),
@@ -139,6 +141,7 @@ export const canonicalNarrativeStateSchema = z.object({
   overduePayoffs: z.array(canonicalPayoffStateSchema).default([]),
   publicKnowledge: z.array(z.string()).default([]),
   hiddenKnowledge: z.array(z.string()).default([]),
+  informationStates: z.array(runtimeInformationStateSchema).optional(),
   suspenseThreads: z.array(z.string()).default([]),
 });
 

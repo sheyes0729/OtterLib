@@ -16,6 +16,7 @@ import { chapterGenerationFeed } from "../production/observation";
 import {
   ChapterPipelineFinalizationStore,
   ChapterPipelineStageCheckpointStore,
+  draftPerspectiveFingerprint,
   ChapterArtifactSyncBoundaryError,
 } from "./artifactSync";
 
@@ -75,6 +76,8 @@ export class ChapterPipelineRuntimeAdapter {
     }
     const { request, assembled } = await this.deps.streamOrchestrator.prepareRuntimeChapter(novelId, chapterId, options,
       options.artifactSyncPolicy === "director_v2" ? options.directorRunId : undefined);
+    const fingerprint = options.artifactSyncPolicy === "director_v2"
+      ? draftPerspectiveFingerprint(assembled.contextPackage) : undefined;
     await this.deps.streamOrchestrator.markChapterStatus(chapterId, "generating");
     let preview: ReturnType<typeof chapterGenerationFeed.begin> | undefined;
     try {
@@ -84,10 +87,10 @@ export class ChapterPipelineRuntimeAdapter {
             ? (n, c, content, result) => this.finalizationStore.save(n, c, scope!, content, result)
             : undefined,
           loadDraftCheckpoint: options.artifactSyncPolicy === "director_v2" && scope
-            ? (n, c, baselineHash) => this.stageCheckpointStore.loadDraft(n, c, scope, baselineHash)
+            ? (n, c, baselineHash) => this.stageCheckpointStore.loadDraft(n, c, scope, baselineHash, fingerprint)
             : undefined,
           saveDraftCheckpoint: options.artifactSyncPolicy === "director_v2" && scope
-            ? (n, c, baselineHash, payload) => this.stageCheckpointStore.saveDraft(n, c, scope, baselineHash, payload)
+            ? (n, c, baselineHash, payload) => this.stageCheckpointStore.saveDraft(n, c, scope, baselineHash, payload, fingerprint)
             : undefined,
           loadInitialAcceptanceCheckpoint: options.artifactSyncPolicy === "director_v2" && scope
             ? (n, c, content, fingerprint) => this.stageCheckpointStore.loadInitialAcceptance(n, c, scope, content, fingerprint)

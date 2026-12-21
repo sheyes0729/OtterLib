@@ -1,4 +1,5 @@
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
+import { readVerifiedSnapshotBefore, snapshotVersion } from "../novel/characters/perspective";
 import { prisma } from "../../db/prisma";
 import { ChapterArtifactContentVersionError } from "../novel/runtime/artifactSync/contracts";
 import { stringifyStringArray } from "../novel/novelP0Utils";
@@ -128,9 +129,13 @@ export class StateService {
     });
   }
 
-  async getLatestSnapshotBeforeChapter(novelId: string, chapterOrder: number) {
-    const snapshots = await prisma.storyStateSnapshot.findMany({
-      where: { novelId },
+  async getLatestSnapshotBeforeChapter(novelId: string, chapterOrder: number, verifySource = false) {
+    if (verifySource) {
+      const row = await readVerifiedSnapshotBefore(prisma, novelId, chapterOrder);
+      return row?.sourceChapter ? { ...row, sourceChapter: { order: row.sourceChapter.order } } : null;
+    }
+    return prisma.storyStateSnapshot.findFirst({
+      where: { novelId, sourceChapter: { novelId, order: { lt: chapterOrder } } },
       include: {
         sourceChapter: {
           select: {
@@ -142,10 +147,8 @@ export class StateService {
         informationStates: true,
         foreshadowStates: true,
       },
-      orderBy: { createdAt: "desc" },
-      take: 50,
+      orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }],
     });
-    return snapshots.find((item) => (item.sourceChapter?.order ?? Number.MAX_SAFE_INTEGER) < chapterOrder) ?? null;
   }
 
   async buildStateContextBlock(novelId: string, chapterOrder: number): Promise<string> {
@@ -344,7 +347,7 @@ export class StateService {
         const holderRefId = holderType === "character"
           ? characterMap.get(item.holderRefId ?? "") ?? characterMap.get(item.holderRefName ?? "")
           : null;
-        if (!item.fact?.trim()) {
+        if (!item.fact?.trim() || (holderType === "character" && !holderRefId)) {
           return null;
         }
         return {
@@ -383,6 +386,7 @@ export class StateService {
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
     const rawStateJson = JSON.stringify({
+      ...(input.expectedChapterContent !== undefined ? snapshotVersion(input.expectedChapterContent, input.chapterOrder) : {}),
       summary: input.extracted.summary ?? null,
       characterStates: normalizedCharacterStates,
       relationStates: normalizedRelationStates,

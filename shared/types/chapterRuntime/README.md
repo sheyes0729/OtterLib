@@ -4,6 +4,7 @@
 
 - `styleSchemas.ts`：写作风格合同与运行时样式上下文。
 - `dynamicCharacterSchemas.ts`：动态角色、关系阶段、阵营轨迹与出场风险。
+- `characterPerspectiveSchemas.ts`：V2 章前人物底色、心理和知情范围。旧运行包可缺少整个视图。读者知情、角色持有的信息及角色主观判断各自保留来源，不能相互补全。
 - `payoffSchemas.ts`：Payoff 账本运行时投影。
 - `qualitySchemas.ts`：审计、接收、样式审查和长度控制结果。
 
