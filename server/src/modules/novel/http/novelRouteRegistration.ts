@@ -51,6 +51,7 @@ import {
   outlineGenerateSchema,
   pipelineJobParamsSchema,
   pipelineRunSchema,
+  preSceneGateResolutionSchema,
   repairSchema,
   replanSchema,
   reviewSchema,
@@ -151,6 +152,7 @@ export function registerNovelHttpRoutes(router: Router, services: NovelHttpServi
   registerNovelPreSceneGateRoutes({
     router,
     chapterParamsSchema,
+    preSceneGateResolutionSchema,
   });
 
   registerNovelCharacterInfluenceRoutes({

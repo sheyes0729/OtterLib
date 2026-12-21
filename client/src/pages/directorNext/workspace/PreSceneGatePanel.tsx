@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ChevronDown, ShieldCheck } from "lucide-react";
-import { getChapterPreSceneGate } from "@/api/directorNext";
+import { getChapterPreSceneGate, resolveChapterPreSceneGate } from "@/api/directorNext";
 import { queryKeys } from "@/api/queryKeys";
 import { i18n as uiI18n, useTranslation as useUiTranslation } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import type { WorkspaceCharacter } from "./model";
 
 export function PreSceneGatePanel({ novelId, chapterId, characters }: {
@@ -14,6 +15,7 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
 }) {
   useUiTranslation("directorNext");
   const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.novels.chapterPreSceneGate(novelId, chapterId),
     queryFn: () => getChapterPreSceneGate(novelId, chapterId),
@@ -24,6 +26,15 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
   if (!record) return null;
   const gate = record.gate;
   const hasAuthorReview = gate.adjudication?.authorReviewRequired || gate.conflicts.some((item) => item.requiresAuthorReview);
+  const canAcceptAdjustment = gate.adjudication?.status === "adjusted"
+    && gate.adjudication.adjustments.length > 0
+    && gate.adjudication.adjustments.every((item) => item.preservesFoundation);
+  const resolutionMutation = useMutation({
+    mutationFn: (action: "accept_adjustment" | "keep_conflict") => resolveChapterPreSceneGate(novelId, chapterId, { action }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.novels.chapterPreSceneGate(novelId, chapterId) });
+    },
+  });
   const characterById = new Map(characters.map((character) => [character.id, character]));
 
   return (
@@ -70,7 +81,39 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
               </div>
             );
           })}
-          {hasAuthorReview ? <p className="rounded-md bg-warning/10 px-2.5 py-2 text-warning">{uiI18n.t("preSceneGateAuthorReview", { ns: "directorNext" })}</p> : null}
+          {hasAuthorReview ? (
+            <div className="space-y-2 rounded-md bg-warning/10 px-2.5 py-2 text-warning">
+              {record.resolution ? (
+                <p>{uiI18n.t(record.resolution.action === "accept_adjustment" ? "preSceneGateResolutionAccepted" : "preSceneGateResolutionKept", { ns: "directorNext" })}</p>
+              ) : (
+                <>
+                  <p>{uiI18n.t("preSceneGateAuthorReview", { ns: "directorNext" })}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {canAcceptAdjustment ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 border-warning/40 bg-background/80 px-2.5 text-xs text-foreground"
+                        disabled={resolutionMutation.isPending}
+                        onClick={() => resolutionMutation.mutate("accept_adjustment")}
+                      >
+                        {uiI18n.t("preSceneGateAcceptAdjustment", { ns: "directorNext" })}
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 px-2.5 text-xs text-warning hover:bg-warning/10"
+                      disabled={resolutionMutation.isPending}
+                      onClick={() => resolutionMutation.mutate("keep_conflict")}
+                    >
+                      {uiI18n.t("preSceneGateKeepConflict", { ns: "directorNext" })}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
           <p className="text-[11px] text-muted-foreground">{uiI18n.t("preSceneGateReadOnlyNote", { ns: "directorNext" })}</p>
         </div>
       ) : null}

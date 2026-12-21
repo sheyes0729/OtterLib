@@ -63,9 +63,16 @@ export const storedPreSceneGateSchema = z.object({
   chapterOrder: z.number().int().nonnegative(),
   recordedAt: z.string(),
   gate: preSceneGateSchema,
+  resolution: z.object({
+    action: z.enum(["accept_adjustment", "keep_conflict"]),
+    note: optionalText,
+    recordedAt: z.string(),
+    gateRecordedAt: z.string(),
+  }).nullable().optional(),
 });
 
 export type PreSceneGate = z.infer<typeof preSceneGateSchema>;
 export type PreSceneGateDecision = z.infer<typeof preSceneGateDecisionSchema>;
 export type PreSceneAdjudication = z.infer<typeof preSceneAdjudicationSchema>;
 export type StoredPreSceneGate = z.infer<typeof storedPreSceneGateSchema>;
+export type PreSceneGateResolutionAction = "accept_adjustment" | "keep_conflict";

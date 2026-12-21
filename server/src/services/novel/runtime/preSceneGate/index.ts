@@ -1,1 +1,7 @@
-export { ensurePreSceneGate, persistPreSceneGate, readPreSceneGate } from "./PreSceneGateService";
+export {
+  ensurePreSceneGate,
+  persistPreSceneGate,
+  readPreSceneGate,
+  readPreSceneGateResolution,
+  persistPreSceneGateResolution,
+} from "./PreSceneGateService";

@@ -181,6 +181,19 @@ export async function getChapterPreSceneGate(novelId: string, chapterId: string)
   )).data;
 }
 
+export async function resolveChapterPreSceneGate(
+  novelId: string,
+  chapterId: string,
+  input: { action: "accept_adjustment" | "keep_conflict"; note?: string | null },
+): Promise<ApiResponse<NonNullable<StoredPreSceneGate["resolution"]>>> {
+  const { data } = await apiClient.post<ApiResponse<NonNullable<StoredPreSceneGate["resolution"]>>>(
+    `/novels/${encodeURIComponent(novelId)}/chapters/${encodeURIComponent(chapterId)}/pre-scene-gate/resolution`,
+    input,
+    { errorPresentation: "inline" },
+  );
+  return data;
+}
+
 export async function getChapterChangeReport(novelId: string, chapterId: string) {
   return (await apiClient.get<ApiResponse<import("@ai-novel/shared/types/director/chapterChangeReport").ChapterChangeReport>>(
     `/director-next/novels/${encodeURIComponent(novelId)}/chapters/${encodeURIComponent(chapterId)}/change-report`,

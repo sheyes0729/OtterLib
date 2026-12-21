@@ -12,6 +12,11 @@ export const chapterParamsSchema = z.object({
   chapterId: z.string().trim().min(1),
 });
 
+export const preSceneGateResolutionSchema = z.object({
+  action: z.enum(["accept_adjustment", "keep_conflict"]),
+  note: z.string().trim().max(500).nullable().optional(),
+});
+
 export const arcPlanParamsSchema = z.object({
   id: z.string().trim().min(1),
   arcId: z.string().trim().min(1),

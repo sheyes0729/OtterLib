@@ -1,10 +1,11 @@
-import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
+import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate, PreSceneGateResolutionAction, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
+import { storedPreSceneGateSchema } from "@ai-novel/shared/types/chapterRuntime";
 import { createHash } from "node:crypto";
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
 import { runStructuredPrompt } from "../../../../prompting/core/promptRunner";
 import { prisma } from "../../../../db/prisma";
-import { PRE_SCENE_GATE_ARTIFACT_TYPE } from "../../../../modules/director";
+import { PRE_SCENE_GATE_ARTIFACT_TYPE, PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE } from "../../../../modules/director";
 import {
   buildPreSceneGateContextBlocks,
   preSceneGatePrompt,
@@ -27,6 +28,10 @@ function compact(value: unknown): string {
 
 function artifactId(novelId: string, chapterId: string): string {
   return `${novelId}:${PRE_SCENE_GATE_ARTIFACT_TYPE}:${chapterId}`;
+}
+
+function resolutionArtifactId(novelId: string, chapterId: string): string {
+  return `${novelId}:${PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE}:${chapterId}`;
 }
 
 export async function persistPreSceneGate(input: {
@@ -76,17 +81,95 @@ export async function readPreSceneGate(novelId: string, chapterId: string): Prom
   });
   if (!row?.contentRef) return null;
   try {
-    const parsed = JSON.parse(row.contentRef) as Partial<StoredPreSceneGate>;
-    if (parsed.chapterId !== chapterId || !parsed.gate) return null;
+    const parsed = storedPreSceneGateSchema.safeParse(JSON.parse(row.contentRef));
+    if (!parsed.success || parsed.data.chapterId !== chapterId) return null;
+    const resolution = await readPreSceneGateResolution(novelId, chapterId);
+    return resolution && resolution.gateRecordedAt === parsed.data.recordedAt
+      ? { ...parsed.data, resolution }
+      : { ...parsed.data, resolution: null };
+  } catch {
+    return null;
+  }
+}
+
+export async function readPreSceneGateResolution(novelId: string, chapterId: string): Promise<{
+  action: PreSceneGateResolutionAction;
+  note?: string | null;
+  recordedAt: string;
+  gateRecordedAt: string;
+} | null> {
+  if (typeof prisma.directorNextArtifact?.findUnique !== "function") return null;
+  const row = await prisma.directorNextArtifact.findUnique({
+    where: { id: resolutionArtifactId(novelId, chapterId) },
+    select: { contentRef: true },
+  });
+  if (!row?.contentRef) return null;
+  try {
+    const parsed = JSON.parse(row.contentRef) as Record<string, unknown>;
+    if (parsed.action !== "accept_adjustment" && parsed.action !== "keep_conflict") return null;
     return {
-      chapterId,
-      chapterOrder: Number.isInteger(parsed.chapterOrder) ? parsed.chapterOrder as number : 0,
+      action: parsed.action,
+      note: typeof parsed.note === "string" ? parsed.note : null,
       recordedAt: typeof parsed.recordedAt === "string" ? parsed.recordedAt : "",
-      gate: parsed.gate,
+      gateRecordedAt: typeof parsed.gateRecordedAt === "string" ? parsed.gateRecordedAt : "",
     };
   } catch {
     return null;
   }
+}
+
+export async function persistPreSceneGateResolution(input: {
+  novelId: string;
+  chapterId: string;
+  action: PreSceneGateResolutionAction;
+  note?: string | null;
+}): Promise<NonNullable<StoredPreSceneGate["resolution"]>> {
+  const gate = await readPreSceneGate(input.novelId, input.chapterId);
+  if (!gate) throw new Error("当前章节没有可供处理的章前人物博弈记录。");
+  const requiresReview = Boolean(
+    gate.gate.adjudication?.authorReviewRequired
+      || gate.gate.conflicts.some((conflict) => conflict.requiresAuthorReview),
+  );
+  if (!requiresReview) throw new Error("当前章节没有待作者处理的人物冲突。");
+  if (input.action === "accept_adjustment" && (
+    gate.gate.adjudication?.status !== "adjusted"
+      || gate.gate.adjudication.adjustments.length === 0
+      || gate.gate.adjudication.adjustments.some((item) => !item.preservesFoundation)
+  )) {
+    throw new Error("当前导演裁决没有可直接接受的安全调整。");
+  }
+  if (typeof prisma.directorNextArtifact?.upsert !== "function") {
+    throw new Error("当前存储不支持保存章前人物博弈决策。");
+  }
+  const resolution = {
+    action: input.action,
+    note: input.note?.trim() || null,
+    recordedAt: new Date().toISOString(),
+    gateRecordedAt: gate.recordedAt,
+  } as const;
+  const contentRef = JSON.stringify(resolution);
+  const contentHash = createHash("sha256").update(contentRef).digest("hex").slice(0, 24);
+  await prisma.directorNextArtifact.upsert({
+    where: { id: resolutionArtifactId(input.novelId, input.chapterId) },
+    create: {
+      id: resolutionArtifactId(input.novelId, input.chapterId),
+      novelId: input.novelId,
+      type: PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE,
+      scope: input.chapterId,
+      version: 1,
+      status: "user_edited",
+      protectedUserContent: false,
+      contentRef,
+      contentHash,
+      producedByRunId: null,
+    },
+    update: {
+      status: "user_edited",
+      contentRef,
+      contentHash,
+    },
+  });
+  return resolution;
 }
 
 function list(items: unknown[], limit = 5): string {
