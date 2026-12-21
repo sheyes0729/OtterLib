@@ -20,6 +20,7 @@ Wiki 不记录单次提交改了什么，也不替代 release notes。它只记�
 - [自动导演新内核事实层边界](./architecture/director-next-fact-layer.md)
 - [V2 创作工作台只读聚合、增量刷新与按章正文边界](./architecture/director-workspace-read-boundary.md)
 - [正文生产内核运行进度、提交与恢复](./architecture/production-kernel-persistence.md)
+- [角色底色、章前认知与连续性验证](./architecture/chapter-runtime-boundaries.md)
 - [当前模型选择与厂商默认模型边界](./architecture/model-selection.md)
 - [配置项归属与可见性规范](./architecture/configuration-conventions.md)
 - [界面语言与创作内容边界](./architecture/i18n-boundaries.md)
