@@ -1,0 +1,46 @@
+import { z } from "zod";
+
+const shortText = z.string().trim().min(1).max(360);
+const optionalText = z.string().trim().max(260).nullable().optional();
+
+export const preSceneGateOptionSchema = z.object({
+  label: shortText,
+  benefit: shortText,
+  cost: shortText,
+  foundationFit: z.enum(["aligned", "tension", "violates"]),
+});
+
+export const preSceneGateDecisionSchema = z.object({
+  characterId: shortText,
+  characterName: shortText,
+  immediateWant: shortText,
+  pressure: shortText,
+  knownFacts: z.array(shortText).max(5).default([]),
+  blindSpots: z.array(shortText).max(5).default([]),
+  options: z.array(preSceneGateOptionSchema).min(1).max(3),
+  preferredAction: shortText,
+  refusalReason: optionalText,
+  emotionalStance: optionalText,
+  confidence: z.number().min(0).max(1),
+});
+
+export const preSceneGateConflictSchema = z.object({
+  characterId: shortText,
+  characterName: shortText,
+  reason: shortText,
+  requestedEvent: shortText,
+  safeAlternative: optionalText,
+  requiresAuthorReview: z.boolean().default(false),
+});
+
+export const preSceneGateSchema = z.object({
+  version: z.literal("v1"),
+  status: z.enum(["aligned", "adjusted", "conflict"]),
+  summary: shortText,
+  decisions: z.array(preSceneGateDecisionSchema).min(1).max(6),
+  conflicts: z.array(preSceneGateConflictSchema).max(6).default([]),
+  directorNotes: z.array(shortText).max(4).default([]),
+});
+
+export type PreSceneGate = z.infer<typeof preSceneGateSchema>;
+export type PreSceneGateDecision = z.infer<typeof preSceneGateDecisionSchema>;
