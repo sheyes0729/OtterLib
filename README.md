@@ -54,6 +54,7 @@
 
 - V2 写作、审校和局部修文会参考出场人物的底线、情绪、私下打算和各自掌握的线索。回头改写旧章时，人物心智按当时已有的正文选取，避免提前获知后文真相。
 - V2 章节写作前会先整理参与角色的即时诉求、行动倾向和信息盲区，必要时让导演调整事件实现方式。章节阅读器新增默认折叠的“章前人物博弈”只读面板，方便核对人物底色、动态状态和导演调整。
+- 如果导演安排与人物底色无法安全调和，正文会保留并登记为局部质量债，不会直接暂停整本书。作者可以在面板接受安全调整或保留冲突稍后处理，并查看本次 Gate 的调用与上下文观测。
 
 [查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看已发布的桌面安装包](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
 

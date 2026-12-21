@@ -24,6 +24,10 @@ V2 章节首次进入正文写作前，可在已冻结的章节上下文上调�
 
 B1 不自动写回底色。B2 在 Gate 发现需要调和的安排时追加独立导演裁决，允许改变事件实现方式或补充筹码，并把 Gate 与裁决结果按章节保存到 `DirectorNextArtifact` 辅助工件。B3 通过只读章节接口和导演台默认折叠面板展示该工件，面板读取失败不影响正文阅读。持久记录仍是只读诊断事实，不代表作者已批准成长或底色变化。作者介入入口仍留在后续阶段。
 
+B4 将需要作者介入的冲突作为 `character_foundation_consistency` 局部质量信号写入章节 `riskFlags.qualityLoop`。它使用 `defer_and_continue`，正文可用时继续后续章节，不触发全书重规划或自动修改底色。章节面板提供“接受导演调整”和“保留冲突，稍后处理”两个显式决策，决策保存在独立的 `chapter_pre_scene_gate_resolution` 辅助工件中，并按 Gate 记录时间校验，旧 Gate 不会误用新决策。
+
+Gate 辅助工件可选记录提示词版本、上下文指纹、调用次数、输入 Token 估算、模型回报 Token 和总耗时。没有供应商回报时只展示输入估算，不能把估算当作账单或真实费用。观测字段不进入正文 Prompt，也不改变 V1 兼容路径。
+
 #### 人物视图对照验证
 
 server/scripts/testing/characterPerspectiveTrial.cjs 使用独立的《雾港夜班》样例。构建 shared 和 server 后，运行 node scripts/testing/characterPerspectiveTrial.cjs 只渲染正文请求并估算差值，不读取小说库、供应商配置或密钥，也不发起模型请求。当前基线使用旧人物合同兼容路径，实验组增加章前人物视图。它衡量提示内容开销与信息隔离，不能代替完整生产链的模型对照。
