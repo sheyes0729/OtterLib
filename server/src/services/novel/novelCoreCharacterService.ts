@@ -306,7 +306,7 @@ export class NovelCoreCharacterService {
       await lockNovelForCharacterEdit(tx, novelId);
       if (identity) {
         const current = await readNovelDirectorIdentity(novelId, tx);
-        if (current.version !== identity.version || current.epoch !== identity.epoch) throw new AppError("导演版本已变化，请重新生成。", 409);
+        if (current.version !== identity.version || current.epoch !== identity.epoch) throw new AppError("导演版本已变化，请重新生成。", 409, { uiMessage: { key: "serviceErrors:directorVersionChangedRefreshAndGenerate" } });
       }
       const saved = await tx.character.updateMany({
         where: { id: characterId, novelId, updatedAt: character.updatedAt },
@@ -320,7 +320,7 @@ export class NovelCoreCharacterService {
           lastEvolvedAt: new Date(),
         },
       });
-      if (!saved.count) throw new AppError("角色资料已变化，请重新生成。", 409);
+      if (!saved.count) throw new AppError("角色资料已变化，请重新生成。", 409, { uiMessage: { key: "serviceErrors:characterDetailsChangedRefreshAndGenerate" } });
       const updated = await tx.character.findUniqueOrThrow({ where: { id: characterId } });
       await tx.characterTimeline.create({ data: {
         novelId, characterId, title: `角色演进更新 · ${new Date().toLocaleString("zh-CN")}`,

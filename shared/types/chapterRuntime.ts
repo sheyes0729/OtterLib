@@ -4,6 +4,20 @@ import {
   runtimeCharacterMindStateSchema,
   runtimeInformationStateSchema,
 } from "./chapterRuntime/characterPerspectiveSchemas.js";
+import { preSceneGateObservabilitySchema, preSceneGateSchema } from "./chapterRuntime/preSceneGateSchemas.js";
+export {
+  preSceneAdjudicationSchema,
+  preSceneGateSchema,
+  preSceneGateObservabilitySchema,
+  storedPreSceneGateSchema,
+} from "./chapterRuntime/preSceneGateSchemas.js";
+export type {
+  PreSceneAdjudication,
+  PreSceneGate,
+  PreSceneGateDecision,
+  PreSceneGateObservability,
+  StoredPreSceneGate,
+} from "./chapterRuntime/preSceneGateSchemas.js";
 import { styleSignalPolicySchema } from "./styleEngine.js";
 import { carryoverSourceProperNounsSchema } from "./creativeCarryoverContract.js";
 import { characterLocationStateSchema } from "./characterLocation.js";
@@ -508,6 +522,8 @@ export const chapterWriteContextSchema = z.object({
   ragFacts: z.array(z.string()).default([]),
   completedMilestones: z.array(z.string()).default([]),
   recentScenePatterns: z.array(z.string()).default([]),
+  preSceneGate: preSceneGateSchema.nullable().optional(),
+  preSceneGateObservability: preSceneGateObservabilitySchema.nullable().optional(),
 });
 
 export const chapterReviewContextSchema = chapterWriteContextSchema.extend({
@@ -588,6 +604,9 @@ export const generationContextPackageSchema = z.object({
   chapterChangeFlags: chapterChangeFlagsSchema.optional(),
   tokenBudgetPolicy: tokenBudgetPolicySchema.optional(),
   promptBudgetProfiles: z.array(promptBudgetProfileSchema).default([]),
+  characterPerspectiveEnabled: z.boolean().optional(),
+  preSceneGate: preSceneGateSchema.nullable().optional(),
+  preSceneGateObservability: preSceneGateObservabilitySchema.nullable().optional(),
 });
 
 export const chapterRuntimePackageSchema = z.object({

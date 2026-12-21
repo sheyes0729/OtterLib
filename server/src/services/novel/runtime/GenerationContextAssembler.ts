@@ -585,6 +585,8 @@ export class GenerationContextAssembler {
       timelineContext: null,
       characterResourceContext,
       contextGatingDecisions: [] as GenerationContextPackage["contextGatingDecisions"],
+      characterPerspectiveEnabled: usePerspectives,
+      preSceneGate: null,
       chapterChangeFlags: {
         introducedPayoff: false,
         payoffResolutionSignal: false,

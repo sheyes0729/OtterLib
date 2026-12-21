@@ -15,6 +15,7 @@ import {
   sanitizeWriterContextBlocks,
 } from "../../prompting/prompts/novel/chapterLayeredContext";
 import { chapterWriterPrompt } from "../../prompting/prompts/novel/chapterWriter.prompts";
+import { ensurePreSceneGate, persistPreSceneGate } from "./runtime/preSceneGate";
 import { NovelContinuationService } from "./NovelContinuationService";
 import { assertChapterContentNotEmpty } from "./runtime/chapterEmptyContentError";
 import { prisma } from "../../db/prisma";
@@ -431,6 +432,29 @@ export class ChapterWritingGraph {
       throw new Error("Chapter runtime context is required before chapter generation.");
     }
     const contextPackage = input.contextPackage;
+    try {
+      const gate = await ensurePreSceneGate(contextPackage, {
+        novelId: input.novelId,
+        provider: input.options.provider,
+        model: input.options.model,
+        temperature: input.options.temperature,
+      });
+      if (gate) {
+        await persistPreSceneGate({
+          novelId: input.novelId,
+          chapterId: input.chapter.id,
+          chapterOrder: input.chapter.order,
+          gate,
+          observability: contextPackage.preSceneGateObservability,
+        });
+      }
+    } catch (error) {
+      this.deps.logWarn("Pre-Scene Gate skipped after structured call failure", {
+        novelId: input.novelId,
+        chapterId: input.chapter.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
     const targetRange = resolveTargetWordRange(chapterWriteContext.chapterMission.targetWordCount);
     const builtBlocks = [await loadWritingPlatformBlock(input.novelId), ...buildChapterWriterContextBlocks(chapterWriteContext)];
     const sanitized = sanitizeWriterContextBlocks(builtBlocks);

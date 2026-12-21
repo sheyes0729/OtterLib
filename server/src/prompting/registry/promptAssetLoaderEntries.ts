@@ -9,6 +9,8 @@ export interface PromptAssetLoaderEntry {
 }
 
 export const promptAssetLoaderEntries: PromptAssetLoaderEntry[] = [
+  { key: "novel.chapter.pre_scene_gate@v1", load: () => require("../prompts/novel/preSceneGate.prompts").preSceneGatePrompt as UnknownPromptAsset },
+  { key: "novel.chapter.pre_scene_adjudication@v1", load: () => require("../prompts/novel/preSceneAdjudication.prompts").preSceneAdjudicationPrompt as UnknownPromptAsset },
   { key: "outline.volume_review@v1", load: () => require("../prompts/outline/volumeReview.prompt").outlineVolumeReviewPrompt as UnknownPromptAsset },
   { key: "novel.director.cast_dialogue@v1", load: () => require("../prompts/novel/character/castReviewDialogue.prompt").castReviewDialoguePrompt as UnknownPromptAsset },
   { key: "novel.director.character_profile_dialogue@v2", load: () => require("../prompts/novel/character/characterProfileDialogue.prompt").characterProfileDialoguePrompt as UnknownPromptAsset },
