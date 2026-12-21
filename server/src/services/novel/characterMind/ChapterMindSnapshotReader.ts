@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { buildChapterArtifactContentHash } from "../runtime/artifactSync/ChapterArtifactContentVersion";
 
 const fields = {
+  id: true,
   characterId: true, currentInterpretation: true, privateIntent: true, activePlan: true,
   emotionalStance: true, actionTendency: true, decisionTrigger: true, beliefsJson: true,
   misbeliefsJson: true, evidenceJson: true, confidence: true, sourceChapterId: true, updatedAt: true,

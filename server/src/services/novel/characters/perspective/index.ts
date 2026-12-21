@@ -1,5 +1,7 @@
 import type { CharacterFoundation, CharacterPerspective } from "@ai-novel/shared/types/chapterRuntime";
 import type { CanonicalStateSnapshot } from "@ai-novel/shared/types/canonicalState";
+export { dynamicCharacterUpdate } from "./characterWritePolicy";
+export { characterInformation, snapshotMatches, snapshotVersion } from "./snapshot";
 
 type ChapterState = CanonicalStateSnapshot["characters"][number];
 type Information = CharacterPerspective["knowledge"]["information"];

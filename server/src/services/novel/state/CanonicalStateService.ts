@@ -13,6 +13,7 @@ import { prisma } from "../../../db/prisma";
 import { characterResourceLedgerService } from "../characterResource/CharacterResourceLedgerService";
 import { readChapterCharacterAdjustments } from "../characters/forwardAdjustments/chapterFields";
 import { chapterRedLineTexts } from "./chapterRedLines";
+import { snapshotMatches } from "../characters/perspective";
 
 function compactText(value: string | null | undefined, fallback = ""): string {
   return String(value ?? "").replace(/\s+/g, " ").trim() || fallback;
@@ -105,7 +106,7 @@ export class CanonicalStateService {
 
     const [
       novel,
-      latestSnapshot,
+      candidateSnapshot,
       relationStages,
       openConflicts,
       payoffItems,
@@ -153,7 +154,7 @@ export class CanonicalStateService {
           relationStates: true,
           foreshadowStates: true,
           sourceChapter: {
-            select: { id: true, order: true, title: true },
+            select: { id: true, order: true, title: true, content: true, humanEditedAt: true },
           },
         },
       }),
@@ -224,6 +225,7 @@ export class CanonicalStateService {
     const activeVolume = typeof chapterOrder === "number"
       ? novel.volumePlans.find((volume) => volume.chapters.some((chapter) => chapter.chapterOrder === chapterOrder))
       : null;
+    const latestSnapshot = scope.usePerspectives && candidateSnapshot && !snapshotMatches(candidateSnapshot) ? null : candidateSnapshot;
     const snapshotCharacterStates = new Map(
       (latestSnapshot?.characterStates ?? []).map((item) => [item.characterId, item]),
     );
@@ -237,8 +239,11 @@ export class CanonicalStateService {
           where: { characterId: { in: missing.map(item => item.id) }, snapshot: snapshotWhere },
           orderBy: [{ snapshot: { sourceChapter: { order: "desc" } } }, { updatedAt: "desc" }],
           distinct: ["characterId"],
+          include: { snapshot: { select: { updatedAt: true, rawStateJson: true, sourceChapter: {
+            select: { content: true, order: true, humanEditedAt: true },
+          } } } },
         });
-        for (const item of earlier) snapshotCharacterStates.set(item.characterId, item);
+        for (const item of earlier) if (snapshotMatches(item.snapshot)) snapshotCharacterStates.set(item.characterId, item);
       }
     }
     const latestTimelineByCharacter = new Map<string, string>();
@@ -274,7 +279,8 @@ export class CanonicalStateService {
         currentGoal: adjustment?.currentGoal !== undefined
           ? adjustment.currentGoal : compactText(state?.currentGoal) || (historical ? null : compactText(character.currentGoal) || null),
         currentState: adjustment?.currentState !== undefined
-          ? adjustment.currentState : compactText(state?.summary) || (historical ? null : compactText(character.currentState) || null),
+          ? adjustment.currentState : compactText(state?.summary) || (historical ? null : compactText(scope.usePerspectives
+            ? character.currentState?.split("【信息边界】")[0] : character.currentState) || null),
         ...(adjustment ? { forwardAdjustment: adjustment } : {}),
         currentPressure: state?.stressLevel != null ? `stress=${state.stressLevel}` : null,
         currentSecret: compactText(character.secret) || compactText(state?.secretExposure) || null,

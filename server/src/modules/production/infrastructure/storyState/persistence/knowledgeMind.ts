@@ -1,9 +1,12 @@
 import { exactCharacter } from "./ownership";
-import { compact, nullable, type ConsumerWriter } from "./types";
-import { mergeVerifiedVoiceEvidence } from "../../../../../services/novel/characterDialogue/voiceContext";
+import type { ConsumerWriter } from "./types";
+import { writeChapterMinds } from "../../../../../services/novel/characterMind/ChapterMindSnapshotPolicy";
 
 export const writeKnowledge: ConsumerWriter = async ({ tx, context, output }) => {
   const novelId = context.run.progress.unit.novelId;
+  if (await tx.chapter.findFirst({ where: { novelId, order: { gt: context.run.progress.unit.order }, content: { not: "" } } })) {
+    return { characterKnowledgeStateCount: 0, unresolvedIdentityCount: 0 };
+  }
   const characters = await tx.character.findMany({ where: { novelId }, select: { id: true, name: true, aliasesJson: true, currentState: true } });
   let count = 0; let unresolvedIdentityCount = 0;
   for (const update of output.characterKnowledgeStates) {
@@ -15,26 +18,11 @@ export const writeKnowledge: ConsumerWriter = async ({ tx, context, output }) =>
     const base = original.replace(/\n?【信息边界】[^\n]*/g, "").trim();
     const currentState = [base.slice(0, Math.max(0, 1199 - boundary.length)).trim(), boundary].filter(Boolean).join("\n");
     if (currentState === original) continue;
-    await tx.character.update({ where: { id, novelId }, data: { currentState } }); count++;
+    await tx.character.update({ where: { id, novelId, currentState: characters.find(item => item.id === id)?.currentState }, data: { currentState } }); count++;
   }
   return { characterKnowledgeStateCount: count, unresolvedIdentityCount };
 };
 
 export const writeMind: ConsumerWriter = async ({ tx, context, output }) => {
-  const { novelId, chapterId } = context.run.progress.unit;
-  const characters = await tx.character.findMany({ where: { novelId }, select: { id: true, name: true, aliasesJson: true } });
-  let count = 0; let unresolvedIdentityCount = 0;
-  for (const update of output.characterMindDeltas) {
-    const characterId = exactCharacter(characters, { name: update.characterName });
-    if (!characterId) { unresolvedIdentityCount++; continue; }
-    await tx.characterMindSnapshot.deleteMany({ where: { novelId, characterId, sourceChapterId: chapterId, sourceType: "artifact_delta" } });
-    await tx.characterMindSnapshot.updateMany({ where: { novelId, characterId, isCurrent: true }, data: { isCurrent: false } });
-    await tx.characterMindSnapshot.create({ data: { novelId, characterId, sourceChapterId: chapterId, sourceType: "artifact_delta",
-      currentInterpretation: compact(update.currentInterpretation), privateIntent: nullable(update.privateIntent), activePlan: nullable(update.activePlan),
-      emotionalStance: nullable(update.emotionalStance), actionTendency: nullable(update.actionTendency), decisionTrigger: nullable(update.decisionTrigger),
-      beliefsJson: JSON.stringify(update.beliefs), misbeliefsJson: JSON.stringify(update.misbeliefs),
-      evidenceJson: JSON.stringify(mergeVerifiedVoiceEvidence(update.evidence, update.spokenQuotes, context.content)),
-      confidence: update.confidence ?? null, isCurrent: true } }); count++;
-  }
-  return { characterMindSnapshotCount: count, unresolvedIdentityCount };
+  return writeChapterMinds(tx, { ...context.run.progress.unit, content: context.content }, output.characterMindDeltas);
 };

@@ -1,4 +1,5 @@
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
+import { snapshotVersion } from "../novel/characters/perspective";
 import { prisma } from "../../db/prisma";
 import { ChapterArtifactContentVersionError } from "../novel/runtime/artifactSync/contracts";
 import { stringifyStringArray } from "../novel/novelP0Utils";
@@ -381,6 +382,7 @@ export class StateService {
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
     const rawStateJson = JSON.stringify({
+      ...(input.expectedChapterContent !== undefined ? snapshotVersion(input.expectedChapterContent, input.chapterOrder) : {}),
       summary: input.extracted.summary ?? null,
       characterStates: normalizedCharacterStates,
       relationStates: normalizedRelationStates,

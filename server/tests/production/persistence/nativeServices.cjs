@@ -32,6 +32,7 @@ function resources() {
     './chapterRedLines': fromServer('./dist/services/novel/state/chapterRedLines'),
     '../../../db/prisma': { prisma: {} }, '../characterResource/CharacterResourceLedgerService': ledger,
     '../characters/forwardAdjustments/chapterFields': fromServer('./dist/services/novel/characters/forwardAdjustments/chapterFields'),
+    '../characters/perspective': fromServer('./dist/services/novel/characters/perspective'),
   });
   const versions = native('services/novel/state/StateVersionLog.ts', { '../../../db/prisma': { prisma: {} } });
   return { canonical: new canonical.CanonicalStateService(), versions: new versions.StateVersionLog() };

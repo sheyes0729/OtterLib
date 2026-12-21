@@ -32,6 +32,10 @@ import {
 } from "../../payoff/payoffLedgerShared";
 import { characterResourceLedgerService } from "../characterResource/CharacterResourceLedgerService";
 import { characterMindService } from "../characterMind/CharacterMindService";
+import { writeChapterMinds } from "../characterMind/ChapterMindSnapshotPolicy";
+import { characterInformation } from "../characters/perspective";
+import { authorizeManualRevision } from "./artifactSync/authorization";
+import { lockNovelForCharacterEdit } from "../characters/characterEditBoundary";
 import { characterResourceStaleScanService } from "../characterResource/CharacterResourceStaleScanService";
 import {
   compactText,
@@ -333,6 +337,7 @@ export class ChapterArtifactDeltaService {
         stateSnapshotId: input.output.syncPlan.stateSnapshot === "skip"
           ? null
           : await this.persistStateSnapshot({
+            scoped: input.artifactSyncPolicy === "director_v2",
             novelId: input.novelId,
             chapterId: input.chapterId,
             content: input.content,
@@ -423,11 +428,19 @@ export class ChapterArtifactDeltaService {
           novelId: input.novelId,
           chapterId: input.chapterId,
           expectedChapterContent: input.content,
+          source: input,
+          order: chapter.order,
           characters: await this.listCharacterLookupItems(input.novelId),
           output: input.output,
         }) };
     }
     if (input.consumer === "mind") {
+      if (input.artifactSyncPolicy === "director_v2") {
+        return prisma.$transaction(async tx => {
+          if (!await authorizeManualRevision(tx, input)) await lockNovelForCharacterEdit(tx, input.novelId);
+          return writeChapterMinds(tx, { ...input, order: chapter.order }, input.output.characterMindDeltas);
+        });
+      }
       return { characterMindSnapshotCount: input.output.characterMindDeltas.length === 0
         ? 0
         : await characterMindService.applyChapterMindDeltas({
@@ -783,6 +796,7 @@ export class ChapterArtifactDeltaService {
   }
 
   private async persistStateSnapshot(input: {
+    scoped: boolean;
     novelId: string;
     chapterId: string;
     content: string;
@@ -813,7 +827,7 @@ export class ChapterArtifactDeltaService {
         dependencyScore: typeof item.dependencyScore === "number" ? item.dependencyScore : undefined,
         summary: cleanOptionalText(item.summary),
       })),
-      informationStates: state.informationStates.map((item) => ({
+      informationStates: (input.scoped ? characterInformation(input.output) : state.informationStates).map((item) => ({
         holderType: item.holderType,
         holderRefId: cleanNullableText(item.holderRefId),
         holderRefName: cleanNullableText(item.holderRefName),
@@ -1194,6 +1208,8 @@ export class ChapterArtifactDeltaService {
   }
 
   private async applyKnowledgeStates(input: {
+    source: ChapterArtifactDeltaSyncInput;
+    order: number;
     novelId: string;
     chapterId: string;
     expectedChapterContent: string;
@@ -1222,16 +1238,22 @@ export class ChapterArtifactDeltaService {
       return 0;
     }
 
-    await prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx) => {
+      if (input.source.artifactSyncPolicy === "director_v2") {
+        if (!await authorizeManualRevision(tx, input.source)) await lockNovelForCharacterEdit(tx, input.novelId);
+        if (await tx.chapter.findFirst({ where: { novelId: input.novelId, order: { gt: input.order }, content: { not: "" } } })) return 0;
+      }
       await this.assertExpectedChapterContentInTransaction(tx, input);
+      const originals = new Map(input.characters.map(row => [row.id, row.currentState]));
       for (const update of updates) {
-        await tx.character.update({
-          where: { id: update.characterId },
+        const saved = await tx.character.updateMany({
+          where: { id: update.characterId, novelId: input.novelId, currentState: originals.get(update.characterId) },
           data: { currentState: update.currentState },
         });
+        if (saved.count !== 1) throw new ChapterArtifactContentVersionError("人物状态已变更，请重新同步。");
       }
+      return updates.length;
     });
-    return updates.length;
   }
 
   private async assertExpectedChapterContentInTransaction(

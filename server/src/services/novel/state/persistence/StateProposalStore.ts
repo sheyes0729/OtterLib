@@ -108,7 +108,9 @@ export const stateProposalStore = {
   },
 
   updateCharacterState(characterId: string, state: { currentState: string | null; currentGoal: string | null }, tx: Prisma.TransactionClient) {
-    return tx.character.update({ where: { id: characterId }, data: { ...state, lastEvolvedAt: new Date() } });
+    return tx.character.update({ where: { id: characterId }, data: {
+      currentState: state.currentState, currentGoal: state.currentGoal, lastEvolvedAt: new Date(),
+    } });
   },
 
   findSavedChapter(novelId: string, chapterId: string, content: string, tx: Prisma.TransactionClient) {

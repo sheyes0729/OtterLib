@@ -46,6 +46,26 @@ test.before(async () => {
 });
 test.after(() => prisma.$disconnect());
 
+test("replay preserves newer minds, old evidence and the previous valid state on an empty revision", async () => {
+  const { writeChapterMinds } = require("../../dist/services/novel/characterMind/ChapterMindSnapshotPolicy");
+  const current = () => prisma.characterMindSnapshot.findMany({ where: { characterId: "a", isCurrent: true } });
+  const apply = (order, content, deltas) => prisma.$transaction(tx =>
+    writeChapterMinds(tx, { novelId, order, chapterId: String(order), content }, deltas));
+  const delta = { characterName: "a", currentInterpretation: "疑虑", evidence: ["原稿1"], beliefs: [], misbeliefs: [] };
+  await apply(1, "原稿1", [delta]);
+  await apply(1, "原稿1", [delta]);
+  assert.equal(await prisma.characterMindSnapshot.count({ where: { sourceChapterId: "1" } }), 1);
+  assert.deepEqual((await current()).map(item => item.sourceChapterOrder), [25]);
+  await prisma.chapter.update({ where: { id: "25" }, data: { content: "改稿" } });
+  await assert.rejects(apply(25, "原稿25", []), /正文已更改/);
+  assert.deepEqual((await current()).map(item => item.sourceChapterOrder), [25]);
+  await apply(25, "改稿", []);
+  assert.deepEqual((await current()).map(item => item.sourceChapterOrder), [8]);
+  assert.equal(await prisma.characterMindSnapshot.count({ where: { sourceChapterId: "25" } }), 1);
+  await prisma.chapter.update({ where: { id: "25" }, data: { content: "原稿25" } });
+  await apply(25, "原稿25", [{ ...delta, evidence: ["原稿25"] }]);
+});
+
 test("chapter reads exclude future, same-chapter, unanchored and stale revisions", async () => {
   const read = order => readChapterMinds(prisma, novelId, order, ["a", "b"]);
   assert.deepEqual(await read(1), []);

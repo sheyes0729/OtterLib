@@ -16,6 +16,8 @@ import {
   LLMGenerateOptions,
 } from "./novelCoreShared";
 import { serializeCharacterProhibitions } from "./characters/characterHardFacts";
+import { dynamicCharacterUpdate } from "./characters/perspective";
+import { readNovelDirectorIdentity } from "../../modules/novel/director-routing/ownership";
 
 export class NovelCoreCharacterService {
   private readonly worldContextGateway = new WorldContextGateway();
@@ -273,9 +275,12 @@ export class NovelCoreCharacterService {
       ragContext = "";
     }
 
+    const identity = novel.narrativeForm === "short_story" ? null : await readNovelDirectorIdentity(novelId);
+    const protectFoundation = identity?.version === "v2";
     const result = await runStructuredPrompt({
       asset: characterEvolutionPrompt,
       promptInput: {
+        protectFoundation,
         novelTitle: novel.title,
         bibleContent: novel.bible?.rawContent ?? "暂无",
         characterName: character.name,
@@ -297,29 +302,32 @@ export class NovelCoreCharacterService {
     });
     const parsed = result.output;
 
-    const updated = await prisma.character.update({
-      where: { id: characterId },
-      data: {
-        personality: parsed.personality ?? character.personality,
-        background: parsed.background ?? character.background,
-        development: parsed.development ?? character.development,
-        currentState: parsed.currentState ?? character.currentState,
-        currentGoal: parsed.currentGoal ?? character.currentGoal,
-        lastEvolvedAt: new Date(),
-      },
+    return prisma.$transaction(async tx => {
+      await lockNovelForCharacterEdit(tx, novelId);
+      if (identity) {
+        const current = await readNovelDirectorIdentity(novelId, tx);
+        if (current.version !== identity.version || current.epoch !== identity.epoch) throw new AppError("导演版本已变化，请重新生成。", 409);
+      }
+      const saved = await tx.character.updateMany({
+        where: { id: characterId, novelId, updatedAt: character.updatedAt },
+        data: {
+          ...(!protectFoundation ? {
+            personality: parsed.personality ?? character.personality,
+            background: parsed.background ?? character.background,
+            development: parsed.development ?? character.development,
+          } : {}),
+          ...dynamicCharacterUpdate(parsed),
+          lastEvolvedAt: new Date(),
+        },
+      });
+      if (!saved.count) throw new AppError("角色资料已变化，请重新生成。", 409);
+      const updated = await tx.character.findUniqueOrThrow({ where: { id: characterId } });
+      await tx.characterTimeline.create({ data: {
+        novelId, characterId, title: `角色演进更新 · ${new Date().toLocaleString("zh-CN")}`,
+        content: `状态：${updated.currentState ?? "暂无"}；目标：${updated.currentGoal ?? "暂无"}`, source: "ai_evolve",
+      } });
+      return updated;
     });
-
-    await prisma.characterTimeline.create({
-      data: {
-        novelId,
-        characterId,
-        title: `角色演进更新 · ${new Date().toLocaleString("zh-CN")}`,
-        content: `状态：${updated.currentState ?? "暂无"}；目标：${updated.currentGoal ?? "暂无"}`,
-        source: "ai_evolve",
-      },
-    });
-
-    return updated;
   }
 
   async checkCharacterAgainstWorld(

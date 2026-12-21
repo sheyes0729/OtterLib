@@ -7,6 +7,7 @@ import {
 } from "../../../services/novel/novelCoreSchemas";
 
 export interface CharacterEvolutionPromptInput {
+  protectFoundation?: boolean;
   novelTitle: string;
   bibleContent: string;
   characterName: string;
@@ -36,7 +37,7 @@ export const characterEvolutionPrompt: PromptAsset<
   z.infer<typeof characterEvolutionOutputSchema>
 > = {
   id: "novel.character.evolve",
-  version: "v1",
+  version: "v2",
   taskType: "planner",
   mode: "structured",
   language: "zh",
@@ -73,9 +74,13 @@ export const characterEvolutionPrompt: PromptAsset<
       "4. 若角色没有发生明显变化，应体现“稳定但有细微偏移”的状态，而不是硬造变化。",
       "",
       "字段要求：",
+      ...(input.protectFoundation ? [
+        "1-3. 原样返回 personality、background、development。只更新眼下状态与目标。破戒后的愧疚、逃避或自我辩解须有依据，不据一次行为推断永久改信。",
+      ] : [
       "1. personality：在原性格基础上做演进，体现变化趋势（强化、偏移、扭曲、松动等），而不是完全重写。",
       "2. background：只在确实有新增信息或认知变化时更新；否则可做轻微补充或保持原有框架。",
       "3. development：更新成长轨迹，应体现阶段推进或转折，而不是重复旧阶段。",
+      ]),
       "4. currentState：必须具体说明角色当前处境、心理状态、关系位置或能力状态，不能写成抽象描述。",
       "5. currentGoal：必须与当前局势直接相关，体现角色下一步的明确行动方向，而不是长期理想。",
       "",

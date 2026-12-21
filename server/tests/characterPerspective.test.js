@@ -5,6 +5,19 @@ const { buildCharacterPerspective } = require("../dist/services/novel/characters
 const { buildRuntimeCharacterHardFactsList } = require("../dist/services/novel/characters/characterHardFacts");
 
 const role = { id: "a", name: "阿青", role: "主角" };
+test("revision mismatch invalidates stored knowledge and hidden facts never turn into known facts", () => {
+  const { snapshotMatches, snapshotVersion, characterInformation } = require("../dist/services/novel/characters/perspective");
+  const sourceChapter = { order: 4, content: "没有告诉他" };
+  assert.equal(snapshotMatches({ sourceChapter, rawStateJson: JSON.stringify(snapshotVersion("告诉他", 4)) }), false);
+  const rows = characterInformation({ stateDeltas: { informationStates: [] },
+    characterKnowledgeStates: [{ characterName: "阿青", knownFacts: ["门已开"], hiddenFacts: ["是谁开的门"] }] });
+  assert.deepEqual(rows.map(row => row.status), ["known", "unknown"]);
+});
+test("automatic changes can record guilt but cannot replace convictions or long-term plans", () => {
+  const { dynamicCharacterUpdate } = require("../dist/services/novel/characters/perspective");
+  assert.deepEqual(dynamicCharacterUpdate({ personality: "冷酷", background: "虚构", development: "放弃信念",
+    fear: "无", moralLine: "", currentState: "后悔", currentGoal: "补偿" }), { currentState: "后悔", currentGoal: "补偿" });
+});
 test("legacy runtime characters require no perspective and acquire no new hard facts", () => {
   const legacy = runtimeCharacterSchema.parse(role);
   assert.equal(legacy.perspective, undefined);
