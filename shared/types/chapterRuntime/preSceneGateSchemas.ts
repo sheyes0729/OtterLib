@@ -3,6 +3,18 @@ import { z } from "zod";
 const shortText = z.string().trim().min(1).max(360);
 const optionalText = z.string().trim().max(260).nullable().optional();
 
+export const preSceneGateObservabilitySchema = z.object({
+  contextFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  gatePromptVersion: z.string().trim().min(1),
+  adjudicationPromptVersion: z.string().trim().nullable().optional(),
+  callCount: z.number().int().nonnegative(),
+  estimatedInputTokens: z.number().int().nonnegative(),
+  promptTokens: z.number().int().nonnegative().nullable(),
+  completionTokens: z.number().int().nonnegative().nullable(),
+  totalTokens: z.number().int().nonnegative().nullable(),
+  latencyMs: z.number().int().nonnegative(),
+});
+
 export const preSceneGateOptionSchema = z.object({
   label: shortText,
   benefit: shortText,
@@ -63,6 +75,7 @@ export const storedPreSceneGateSchema = z.object({
   chapterOrder: z.number().int().nonnegative(),
   recordedAt: z.string(),
   gate: preSceneGateSchema,
+  observability: preSceneGateObservabilitySchema.nullable().optional(),
   resolution: z.object({
     action: z.enum(["accept_adjustment", "keep_conflict"]),
     note: optionalText,
@@ -75,4 +88,5 @@ export type PreSceneGate = z.infer<typeof preSceneGateSchema>;
 export type PreSceneGateDecision = z.infer<typeof preSceneGateDecisionSchema>;
 export type PreSceneAdjudication = z.infer<typeof preSceneAdjudicationSchema>;
 export type StoredPreSceneGate = z.infer<typeof storedPreSceneGateSchema>;
+export type PreSceneGateObservability = z.infer<typeof preSceneGateObservabilitySchema>;
 export type PreSceneGateResolutionAction = "accept_adjustment" | "keep_conflict";

@@ -27,6 +27,7 @@ export function nativeWriterContext({ db }: NativeStageDependencies): Registered
           chapterId: run.progress.unit.chapterId,
           chapterOrder: run.progress.unit.order,
           gate,
+          observability: prepared.contextPackage.preSceneGateObservability,
         });
       }
     } catch (error) {

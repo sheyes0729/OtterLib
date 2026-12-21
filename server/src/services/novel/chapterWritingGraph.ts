@@ -445,6 +445,7 @@ export class ChapterWritingGraph {
           chapterId: input.chapter.id,
           chapterOrder: input.chapter.order,
           gate,
+          observability: contextPackage.preSceneGateObservability,
         });
       }
     } catch (error) {

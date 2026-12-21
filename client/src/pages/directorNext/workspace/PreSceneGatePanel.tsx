@@ -114,6 +114,19 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
               )}
             </div>
           ) : null}
+          {record.observability ? (
+            <p className="text-[11px] text-muted-foreground">
+              {uiI18n.t("preSceneGateObservability", {
+                ns: "directorNext",
+                calls: record.observability.callCount,
+                tokens: record.observability.totalTokens ?? record.observability.estimatedInputTokens,
+                tokenLabel: record.observability.totalTokens == null
+                  ? uiI18n.t("preSceneGateEstimatedTokenLabel", { ns: "directorNext" })
+                  : uiI18n.t("preSceneGateReportedTokenLabel", { ns: "directorNext" }),
+                fingerprint: record.observability.contextFingerprint.slice(0, 12),
+              })}
+            </p>
+          ) : null}
           <p className="text-[11px] text-muted-foreground">{uiI18n.t("preSceneGateReadOnlyNote", { ns: "directorNext" })}</p>
         </div>
       ) : null}

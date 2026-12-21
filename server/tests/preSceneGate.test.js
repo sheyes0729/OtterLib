@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 
 const {
   preSceneGateSchema,
+  storedPreSceneGateSchema,
 } = require("@ai-novel/shared/types/chapterRuntime");
 const {
   buildPreSceneGateContextBlocks,
@@ -59,6 +60,28 @@ test("pre-scene gate schema keeps blind spots and safe options structured", () =
   const parsed = preSceneGateSchema.parse(gate);
   assert.equal(parsed.decisions[0].blindSpots[0], "不知道来客身份和真实目的。");
   assert.equal(parsed.decisions[0].options[0].foundationFit, "aligned");
+});
+
+test("stored pre-scene gate keeps observability separate from writer-facing gate", () => {
+  const stored = storedPreSceneGateSchema.parse({
+    chapterId: "c1",
+    chapterOrder: 1,
+    recordedAt: "2026-12-21T00:00:00.000Z",
+    gate,
+    observability: {
+      contextFingerprint: "a".repeat(64),
+      gatePromptVersion: "v1",
+      adjudicationPromptVersion: "v1",
+      callCount: 2,
+      estimatedInputTokens: 480,
+      promptTokens: 420,
+      completionTokens: 180,
+      totalTokens: 600,
+      latencyMs: 1200,
+    },
+  });
+  assert.equal(stored.observability.callCount, 2);
+  assert.equal(stored.gate.decisions[0].characterName, "陈默");
 });
 
 test("pre-scene gate prompt context stays compact and separated", () => {

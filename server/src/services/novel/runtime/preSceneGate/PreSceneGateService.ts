@@ -1,4 +1,4 @@
-import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate, PreSceneGateResolutionAction, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
+import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate, PreSceneGateObservability, PreSceneGateResolutionAction, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
 import { storedPreSceneGateSchema } from "@ai-novel/shared/types/chapterRuntime";
 import { createHash } from "node:crypto";
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
@@ -39,14 +39,20 @@ export async function persistPreSceneGate(input: {
   chapterId: string;
   chapterOrder: number;
   gate: PreSceneGate;
+  observability?: PreSceneGateObservability | null;
   runId?: string | null;
 }): Promise<void> {
   if (typeof prisma.directorNextArtifact?.upsert !== "function") return;
+  const existing = input.observability === undefined
+    ? await readPreSceneGate(input.novelId, input.chapterId)
+    : null;
+  const observability = input.observability ?? existing?.observability;
   const payload: StoredPreSceneGate = {
     chapterId: input.chapterId,
     chapterOrder: input.chapterOrder,
     recordedAt: new Date().toISOString(),
     gate: input.gate,
+    ...(observability !== undefined ? { observability } : {}),
   };
   const contentRef = JSON.stringify(payload);
   const contentHash = createHash("sha256").update(contentRef).digest("hex").slice(0, 24);
@@ -263,6 +269,46 @@ function formatGateForAdjudication(gate: PreSceneGate): string {
   ].join("\n");
 }
 
+function contextFingerprint(result: { context: { blocks: Array<{ id: string; group: string; content: string }>; selectedBlockIds: string[] } }): string {
+  const selected = result.context.selectedBlockIds
+    .map((id) => result.context.blocks.find((block) => block.id === id))
+    .filter((block): block is { id: string; group: string; content: string } => Boolean(block))
+    .map((block) => ({ id: block.id, group: block.group, content: block.content }));
+  return createHash("sha256").update(JSON.stringify(selected)).digest("hex");
+}
+
+function toObservability(result: { meta: { tokenUsage?: { promptTokens: number; completionTokens: number; totalTokens: number } | null; latencyMs: number }; context: { blocks: Array<{ id: string; group: string; content: string }>; selectedBlockIds: string[] } }, promptVersion: string): PreSceneGateObservability {
+  return {
+    contextFingerprint: contextFingerprint(result),
+    gatePromptVersion: promptVersion,
+    adjudicationPromptVersion: null,
+    callCount: 1,
+    estimatedInputTokens: result.context.blocks
+      .filter((block) => result.context.selectedBlockIds.includes(block.id))
+      .reduce((sum, block) => sum + Math.max(0, Math.trunc((block.content.length + 3) / 4)), 0),
+    promptTokens: result.meta.tokenUsage?.promptTokens ?? null,
+    completionTokens: result.meta.tokenUsage?.completionTokens ?? null,
+    totalTokens: result.meta.tokenUsage?.totalTokens ?? null,
+    latencyMs: Math.max(0, Math.trunc(result.meta.latencyMs)),
+  };
+}
+
+function mergeObservability(base: PreSceneGateObservability, result: { meta: { tokenUsage?: { promptTokens: number; completionTokens: number; totalTokens: number } | null; latencyMs: number }; context: { blocks: Array<{ id: string; group: string; content: string }>; selectedBlockIds: string[] } }): PreSceneGateObservability {
+  const usage = result.meta.tokenUsage;
+  return {
+    ...base,
+    adjudicationPromptVersion: preSceneAdjudicationPrompt.version,
+    callCount: base.callCount + 1,
+    estimatedInputTokens: base.estimatedInputTokens + result.context.blocks
+      .filter((block) => result.context.selectedBlockIds.includes(block.id))
+      .reduce((sum, block) => sum + Math.max(0, Math.trunc((block.content.length + 3) / 4)), 0),
+    promptTokens: base.promptTokens === null || usage == null ? null : base.promptTokens + usage.promptTokens,
+    completionTokens: base.completionTokens === null || usage == null ? null : base.completionTokens + usage.completionTokens,
+    totalTokens: base.totalTokens === null || usage == null ? null : base.totalTokens + usage.totalTokens,
+    latencyMs: base.latencyMs + Math.max(0, Math.trunc(result.meta.latencyMs)),
+  };
+}
+
 async function adjudicateGate(
   gate: PreSceneGate,
   contextPackage: GenerationContextPackage,
@@ -299,6 +345,9 @@ async function adjudicateGate(
       triggerReason: "chapter_initial_draft",
     },
   });
+  if (contextPackage.preSceneGateObservability) {
+    contextPackage.preSceneGateObservability = mergeObservability(contextPackage.preSceneGateObservability, result);
+  }
   const participants = writeContext.participants;
   const byId = new Map(participants.map((item) => [item.id, item]));
   const byName = createCharacterNameIndex(participants);
@@ -362,6 +411,7 @@ export async function ensurePreSceneGate(
       triggerReason: "chapter_initial_draft",
     },
   });
+  contextPackage.preSceneGateObservability = toObservability(result, preSceneGatePrompt.version);
   const gate = normalizeGate(result.output, contextPackage);
   if (gate.status !== "aligned" || gate.conflicts.length > 0) {
     gate.adjudication = await adjudicateGate(gate, contextPackage, options);
