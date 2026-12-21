@@ -13,7 +13,7 @@ import { prisma } from "../../../db/prisma";
 import { characterResourceLedgerService } from "../characterResource/CharacterResourceLedgerService";
 import { readChapterCharacterAdjustments } from "../characters/forwardAdjustments/chapterFields";
 import { chapterRedLineTexts } from "./chapterRedLines";
-import { snapshotMatches } from "../characters/perspective";
+import { readVerifiedSnapshotBefore, snapshotMatches } from "../characters/perspective";
 
 function compactText(value: string | null | undefined, fallback = ""): string {
   return String(value ?? "").replace(/\s+/g, " ").trim() || fallback;
@@ -225,7 +225,9 @@ export class CanonicalStateService {
     const activeVolume = typeof chapterOrder === "number"
       ? novel.volumePlans.find((volume) => volume.chapters.some((chapter) => chapter.chapterOrder === chapterOrder))
       : null;
-    const latestSnapshot = scope.usePerspectives && candidateSnapshot && !snapshotMatches(candidateSnapshot) ? null : candidateSnapshot;
+    const latestSnapshot = scope.usePerspectives && candidateSnapshot && !snapshotMatches(candidateSnapshot)
+      ? candidateSnapshot.sourceChapter ? await readVerifiedSnapshotBefore(db, novelId, candidateSnapshot.sourceChapter.order) : null
+      : candidateSnapshot;
     const snapshotCharacterStates = new Map(
       (latestSnapshot?.characterStates ?? []).map((item) => [item.characterId, item]),
     );

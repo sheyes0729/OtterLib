@@ -54,7 +54,7 @@ import { novelFactService } from "../fact/NovelFactService";
 import { batchContextCache } from "./BatchContextCache";
 import { readChapterMinds } from "../characterMind/ChapterMindSnapshotReader";
 import { readNovelDirectorIdentity } from "../../../modules/novel/director-routing/ownership";
-import { buildCharacterPerspective } from "../characters/perspective";
+import { buildCharacterPerspective, participantSourceFingerprint } from "../characters/perspective";
 import {
   buildRuntimeCharacterHardFactsList,
   parseCharacterProhibitionsJson,
@@ -679,9 +679,12 @@ export class GenerationContextAssembler {
     });
     let ragText = "";
     try {
-      const adjustedCharacterIds = canonicalState.characters.filter(item => item.forwardAdjustment).map(item => item.characterId).sort();
+      // The global character index has no chapter version. V2 already has a scoped roster.
+      const adjustedCharacterIds = usePerspectives ? novel.characters.map(item => item.id).sort()
+        : canonicalState.characters.filter(item => item.forwardAdjustment).map(item => item.characterId).sort();
       const visibleChapters = adjustedCharacterIds.length ? await prisma.chapter.findMany({
-        where: { novelId, order: { lte: chapter.order } }, select: { id: true }, orderBy: { order: "asc" },
+        where: { novelId, order: usePerspectives ? { lt: effectiveOrder } : { lte: chapter.order } },
+        select: { id: true }, orderBy: { order: "asc" },
       }) : null;
       ragText = await ragServices.hybridRetrievalService.buildContextBlock(ragQuery, {
         novelId,
@@ -695,6 +698,10 @@ export class GenerationContextAssembler {
     // Phase 2 缺陷6：用 sharedFields 展开，只补充派生字段，消除两遍手抄
     const contextPackage: GenerationContextPackage = {
       ...sharedFields,
+      ...(usePerspectives && chapterWriteContext.participants.length ? {
+        participantSourceFingerprint: participantSourceFingerprint(
+          chapterWriteContext.participants.map(actor => actor.id), novel.characters, characterMindRows),
+      } : {}),
       ragContext: ragText,
       chapterMission: chapterWriteContext.chapterMission,
       chapterWriteContext,

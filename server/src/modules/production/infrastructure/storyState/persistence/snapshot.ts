@@ -1,5 +1,5 @@
 import { detectStateDiffConflicts } from "../../../../../services/state/stateConflictDetection";
-import { characterInformation, snapshotVersion } from "../../../../../services/novel/characters/perspective";
+import { characterInformation, readVerifiedSnapshotBefore, snapshotVersion } from "../../../../../services/novel/characters/perspective";
 import { exactCharacter } from "./ownership";
 import { nullable, wire, type ConsumerWriter } from "./types";
 
@@ -11,8 +11,7 @@ export const writeSnapshot: ConsumerWriter = async ({ tx, context, output }) => 
   const reference = (value: string | null | undefined, fallback: string | null) => value
     ? chapters.find(chapter => chapter.id === value || String(chapter.order) === value)?.id ?? null : fallback;
   const include = { characterStates: true, relationStates: true, informationStates: true, foreshadowStates: true };
-  const previous = await tx.storyStateSnapshot.findFirst({ where: { novelId, sourceChapter: { order: { lt: order } } },
-    orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }], include });
+  const previous = await readVerifiedSnapshotBefore(tx, novelId, order);
   const summary = nullable(output.stateDeltas.summary) ?? output.summary;
   const rawStateJson = JSON.stringify({ ...output.stateDeltas, ...snapshotVersion(context.content, order) });
   const snapshot = await tx.storyStateSnapshot.upsert({ where: { novelId_sourceChapterId: { novelId, sourceChapterId: chapterId } },

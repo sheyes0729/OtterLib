@@ -42,7 +42,15 @@ class BatchContextCache {
   async getNovelRow(novelId: string): Promise<CachedNovelRow> {
     const entry = this.stableLayer.get(novelId);
     if (entry && Date.now() - entry.cachedAt < STABLE_LAYER_TTL_MS) {
-      return entry.data;
+      // Another worker can update a dossier without publishing to this process.
+      const current = await prisma.novel.findUnique({
+        where: { id: novelId },
+        select: { directorVersion: true, directorEpoch: true, narrativeForm: true, characters: true },
+      });
+      if (!current) throw new Error(`Novel not found: ${novelId}`);
+      if (current.directorVersion !== entry.data.directorVersion || current.directorEpoch !== entry.data.directorEpoch
+        || current.narrativeForm !== entry.data.narrativeForm) return this.fetchAndCache(novelId);
+      return { ...entry.data, ...current };
     }
     return this.fetchAndCache(novelId);
   }

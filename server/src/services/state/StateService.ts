@@ -1,5 +1,5 @@
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
-import { snapshotVersion } from "../novel/characters/perspective";
+import { readVerifiedSnapshotBefore, snapshotVersion } from "../novel/characters/perspective";
 import { prisma } from "../../db/prisma";
 import { ChapterArtifactContentVersionError } from "../novel/runtime/artifactSync/contracts";
 import { stringifyStringArray } from "../novel/novelP0Utils";
@@ -129,7 +129,11 @@ export class StateService {
     });
   }
 
-  async getLatestSnapshotBeforeChapter(novelId: string, chapterOrder: number) {
+  async getLatestSnapshotBeforeChapter(novelId: string, chapterOrder: number, verifySource = false) {
+    if (verifySource) {
+      const row = await readVerifiedSnapshotBefore(prisma, novelId, chapterOrder);
+      return row?.sourceChapter ? { ...row, sourceChapter: { order: row.sourceChapter.order } } : null;
+    }
     return prisma.storyStateSnapshot.findFirst({
       where: { novelId, sourceChapter: { novelId, order: { lt: chapterOrder } } },
       include: {

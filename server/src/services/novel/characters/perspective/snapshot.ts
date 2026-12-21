@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import type { ChapterArtifactDeltaOutput } from "../../../../prompting/prompts/novel/chapterArtifactDelta.prompts";
 import { buildChapterArtifactContentHash } from "../../runtime/artifactSync/ChapterArtifactContentVersion";
 
@@ -11,9 +12,32 @@ export function snapshotMatches(snapshot: {
 }) {
   const chapter = snapshot.sourceChapter;
   if (!chapter?.content?.trim()) return false;
-  const saved = snapshot.rawStateJson ? JSON.parse(snapshot.rawStateJson) : null;
+  let saved;
+  try {
+    saved = snapshot.rawStateJson ? JSON.parse(snapshot.rawStateJson) : null;
+  } catch {
+    console.warn("[character-state] invalid snapshot metadata", { chapterOrder: chapter.order });
+    return false;
+  }
   if (!saved?.sourceContentHash) return !chapter.humanEditedAt || chapter.humanEditedAt <= snapshot.updatedAt;
   return saved.sourceChapterOrder === chapter.order && saved.sourceContentHash === buildChapterArtifactContentHash(chapter.content);
+}
+
+export async function readVerifiedSnapshotBefore(db: Prisma.TransactionClient, novelId: string, before: number) {
+  let limit = before;
+  for (;;) {
+    const row = await db.storyStateSnapshot.findFirst({
+      where: { novelId, sourceChapter: { novelId, order: { lt: limit } } },
+      orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }],
+      include: {
+        characterStates: true, relationStates: true, informationStates: true, foreshadowStates: true,
+        sourceChapter: { select: { id: true, order: true, title: true, content: true, humanEditedAt: true } },
+      },
+    });
+    if (!row?.sourceChapter) return null;
+    if (snapshotMatches(row)) return row;
+    limit = row.sourceChapter.order;
+  }
 }
 
 // Keep an explicit unknown separate from confirmed facts even when the chapter

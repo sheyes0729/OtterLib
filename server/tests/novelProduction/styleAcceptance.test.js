@@ -359,7 +359,7 @@ test('AI failure retains candidate statistics but never fabricates a passed styl
 test('finalization stores the unified acceptance style report without a second rewriting pass', async () => {
   const report = { riskScore: 0, summary: '检查通过', violations: [], canAutoRewrite: false, appliedRuleIds: ['psychology'] };
   const { ChapterContentFinalizationService } = loadRuntimeSource('ChapterContentFinalizationService.ts', {
-    'node:crypto': require('node:crypto'), '../../../events/publisher': {},
+    'node:crypto': require('node:crypto'), '../../../events/publisher': { novelEventBus: { emit() {} } },
     '../../state/OpenConflictService': { openConflictService: { listOpenConflicts: async () => [] } },
     '../director/runtime/DirectorAutomationLedgerEventService': {}, '../fact/factLedgerFilter': {}, '../fact/NovelFactService': {},
     './ChapterArtifactSyncService': {}, './ChapterQualityGateService': {},
@@ -374,4 +374,19 @@ test('finalization stores the unified acceptance style report without a second r
   assert.deepEqual(result.styleReview.report, report);
   assert.equal(result.finalContent, '保存正文');
   assert.equal(result.styleReview.autoRewritten, false);
+  const policies = [];
+  const streamFinalizer = new ChapterContentFinalizationService({
+    qualityGateService: {},
+    lifecycleService: { markChapterStatus: async () => {} },
+    artifactSyncService: { syncChapterArtifacts: async (n, c, text, options) => policies.push(options.artifactSyncPolicy) },
+  });
+  streamFinalizer.writeAcceptedFacts = async () => {};
+  for (const actor of [{ id: 'a', perspective: {} }, { id: 'a' }]) {
+    await streamFinalizer.commitFinalizedChapterContent({
+      novelId: 'n', chapterId: 'c', request: {}, evaluation: { ...result, needsRepair: false },
+      contextPackage: { chapter: { order: 2 }, characterRoster: [actor] },
+      deferTimelineFinalization: true, deferArtifactBackgroundSync: true,
+    });
+  }
+  assert.deepEqual(policies, ['director_v2', undefined]);
 });

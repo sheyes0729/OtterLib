@@ -26,6 +26,13 @@ const { ChapterLifecycleService, hashChapterContent } = require("./dist/services
   const store = new ChapterPipelineStageCheckpointStore();
   const lifecycle = new ChapterLifecycleService();
   const scope = "run-1";
+  const key = ["n-ckpt", "c-ckpt", scope, "draft-before-revision"];
+  await store.saveDraft(...key, { content: "旧稿" });
+  assert.equal(await store.loadDraft(...key, "a"), null);
+  await store.saveDraft(...key, { content: "新稿" }, "a");
+  assert.equal((await store.loadDraft(...key, "a")).content, "新稿");
+  assert.equal(await store.loadDraft(...key, "b"), null);
+  assert.equal(await store.loadDraft(...key), null);
   let writerCalls = 0;
   let acceptanceCalls = 0;
   let failOnDraftSave = true;

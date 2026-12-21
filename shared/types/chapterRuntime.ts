@@ -534,6 +534,7 @@ export const chapterRepairContextSchema = z.object({
 
 export const generationContextPackageSchema = z.object({
   chapter: runtimeChapterSchema,
+  participantSourceFingerprint: z.string().optional(),
   confirmedChapterContract: z.object({
     purpose: z.string().nullable().optional(),
     summary: z.string(),

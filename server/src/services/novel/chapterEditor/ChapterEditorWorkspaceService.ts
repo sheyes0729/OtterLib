@@ -262,7 +262,7 @@ export class ChapterEditorWorkspaceService {
     const scoped = !activeChapters && novel.narrativeForm !== "short_story" && (novel.directorVersion === "v2"
       || (novel.directorVersion === null && (await readNovelDirectorIdentity(novelId)).version === "v2"));
     const latestStateSnapshot = normalizeSnapshotDates(scoped
-      ? await stateService.getLatestSnapshotBeforeChapter(novelId, chapter.order)
+      ? await stateService.getLatestSnapshotBeforeChapter(novelId, chapter.order, true)
       : await this.core.getLatestStateSnapshot(novelId).catch(() => null));
     const normalizedContent = normalizeChapterContent(chapter.content ?? "");
     const paragraphs = splitParagraphsWithRanges(normalizedContent);

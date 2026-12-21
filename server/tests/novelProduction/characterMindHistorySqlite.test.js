@@ -107,3 +107,26 @@ test("as-of view preserves holders, misbeliefs and a returning actor's last emot
     assert.doesNotMatch(facts.content, /a：.*师父已死|未来消息|无归属|心智25/);
   }
 });
+
+test("prepared work detects edits outside the worker and the next assembly sees current dossiers", async () => {
+  const { participantSourcesMatch } = require("../../dist/services/novel/characters/perspective");
+  const assemble = () => withPayoffLedgerReadScope(() => new GenerationContextAssembler().assemble(novelId, "10", {}));
+  const { contextPackage: ctx } = await assemble();
+  const matches = () => participantSourcesMatch(prisma, novelId, 10, ctx);
+  assert.ok(ctx.participantSourceFingerprint);
+  assert.ok(await matches());
+  await prisma.character.create({ data: { id: "other", novelId, name: "未登场", role: "配角" } });
+  assert.ok(await matches());
+  await prisma.character.update({ where: { id: "a" }, data: { moralLine: "不动刀" } });
+  assert.equal(await matches(), false);
+  const next = (await assemble()).contextPackage;
+  assert.equal(next.characterRoster.find(row => row.id === "a").perspective.foundation.moralLine, "不动刀");
+  assert.ok(await participantSourcesMatch(prisma, novelId, 10, next));
+  await prisma.chapter.update({ where: { id: "8" }, data: { content: "变更来源", humanEditedAt: new Date(Date.now() + 1000) } });
+  assert.equal(await participantSourcesMatch(prisma, novelId, 10, next), false);
+  assert.ok(await participantSourcesMatch(prisma, novelId, 10, {}));
+  const previous = await stateService.getLatestSnapshotBeforeChapter(novelId, 10, true);
+  assert.deepEqual(previous.sourceChapter, { order: 6 });
+  const canonical = await canonicalStateService.getSnapshot(novelId, { chapterOrder: 10, usePerspectives: true });
+  assert.equal(canonical.sourceSnapshotId, previous.id);
+});

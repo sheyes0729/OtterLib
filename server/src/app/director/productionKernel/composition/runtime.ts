@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { participantSourcesMatch } from "../../../../services/novel/characters/perspective";
 import { directorIssuePolicySchema } from "@ai-novel/shared/types/directorIssue";
 import type { StepContext } from "../../../../modules/director";
 import { createLongChapterProfile, hashProductionContent, PrismaUnitProgressStore, ProductionChapterLifecycleService,
@@ -64,6 +65,9 @@ export async function createNativeKernelRuntime(db: PrismaClient, context: StepC
         if (hashProductionContent(chapter.content ?? "") !== run.progress.committedContentHash) throw new ProductionVersionConflictError();
       } else {
         const prepared = run.artifacts.prepared as unknown as PreparedChapter | undefined;
+        if (prepared?.contextPackage && !await participantSourcesMatch(tx, contract.novelId, run.progress.unit.order, prepared.contextPackage)) {
+          throw new ProductionVersionConflictError();
+        }
         const preparing = run.artifacts.activeDescriptor?.input as { baseline?: PreparedChapter["baseline"] } | undefined;
         const baseline = prepared?.baseline ?? preparing?.baseline;
         if (baseline && (chapter.content !== baseline.content || (prepared && chapter.updatedAt.toISOString() !== baseline.updatedAt))) {

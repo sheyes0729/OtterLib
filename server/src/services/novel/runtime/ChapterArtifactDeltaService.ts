@@ -248,7 +248,8 @@ export class ChapterArtifactDeltaService {
       return [];
     });
 
-    const previousSnapshot = await stateService.getLatestSnapshotBeforeChapter(input.novelId, chapter.order);
+    const previousSnapshot = await stateService.getLatestSnapshotBeforeChapter(
+      input.novelId, chapter.order, input.artifactSyncPolicy === "director_v2");
     const contentHash = buildContentHash(content);
     const ledgerContext = buildChapterArtifactLedgerContext({
       characters,

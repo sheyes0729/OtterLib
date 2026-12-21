@@ -5,6 +5,28 @@ const { buildCharacterPerspective } = require("../dist/services/novel/characters
 const { buildRuntimeCharacterHardFactsList } = require("../dist/services/novel/characters/characterHardFacts");
 
 const role = { id: "a", name: "阿青", role: "主角" };
+test("draft and offline review identities follow relevant participant revisions only", () => {
+  const { draftPerspectiveFingerprint } = require("../dist/services/novel/runtime/artifactSync/draftPerspectiveFingerprint");
+  const { buildInitialAcceptanceContextFingerprint } = require("../dist/services/novel/runtime/acceptance/initialAcceptanceFingerprint");
+  const context = { chapterWriteContext: { participants: [role] } };
+  assert.equal(draftPerspectiveFingerprint(context), undefined);
+  context.chapterWriteContext.participants = [{ ...role, perspective: buildCharacterPerspective(role, undefined,
+    { characterId: "a", sourceContentHash: "v1" }, []) }];
+  const identities = ctx => [draftPerspectiveFingerprint(ctx), buildInitialAcceptanceContextFingerprint({ contextPackage: ctx })];
+  const baseline = identities(context);
+  context.characterRoster = [{ id: "other", currentState: "受伤" }];
+  assert.deepEqual(identities(context), baseline);
+  for (const change of [
+    actor => actor.perspective.foundation.moralLine = "不背叛",
+    actor => actor.currentGoal = "保护同伴",
+    actor => actor.perspective.knowledge.knownFacts.push("门开了"),
+    actor => actor.perspective.mind.sourceContentHash = "v2",
+  ]) {
+    const next = structuredClone(context);
+    change(next.chapterWriteContext.participants[0]);
+    identities(next).forEach((value, index) => assert.notEqual(value, baseline[index]));
+  }
+});
 test("revision mismatch invalidates stored knowledge and hidden facts never turn into known facts", () => {
   const { snapshotMatches, snapshotVersion, characterInformation } = require("../dist/services/novel/characters/perspective");
   const sourceChapter = { order: 4, content: "没有告诉他" };
