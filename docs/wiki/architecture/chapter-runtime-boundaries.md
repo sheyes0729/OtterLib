@@ -8,6 +8,14 @@ Phase 5 后，`ChapterRuntimeCoordinator` 只保留稳定门面和 3 个公开�
 
 ## 当前规则
 
+### V2 章前人物视图
+
+章节生成、验收及修复使用同一份章前人物视图。明确的道德底线与作者禁写项随硬事实交付，角色意图、判断和情绪只约束人物表现。角色知情必须能归属到具体人物。读者知情允许用于叙事，不授予角色行动依据。旧运行包缺少视图时保留原合同。
+
+心智来源用来源章 ID、当时章序和正文版本共同定位。章序 0 专用于有依据的开书前状态，空值表示未记录。无证据的历史记录不能倒推成开书时的知识。正式心智只从已采用的正文或明确的心智操作产生。
+
+### 章节生产
+
 - 外部入口只能依赖 `ChapterRuntimeCoordinator` 的 `createChapterStream`、`createRepairStream`、`runPipelineChapter`。
 - `ChapterStreamGenerationOrchestrator` 拥有手动生成流、空稿重试、SSE 状态和运行前事实门禁。
 - `ChapterQualityGateService` 拥有 acceptance 与 timeline 双门禁、cache key 和门禁 trace。

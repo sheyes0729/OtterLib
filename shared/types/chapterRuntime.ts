@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  characterPerspectiveSchema,
+  runtimeCharacterMindStateSchema,
+  runtimeInformationStateSchema,
+} from "./chapterRuntime/characterPerspectiveSchemas.js";
 import { styleSignalPolicySchema } from "./styleEngine.js";
 import { carryoverSourceProperNounsSchema } from "./creativeCarryoverContract.js";
 import { characterLocationStateSchema } from "./characterLocation.js";
@@ -109,6 +114,7 @@ export const runtimePlanSchema = z.object({
 });
 
 export const runtimeCharacterSchema = z.object({
+  perspective: characterPerspectiveSchema.optional(),
   id: z.string(),
   name: z.string(),
   aliases: z.array(z.string()).optional(),
@@ -134,22 +140,6 @@ export const runtimeCharacterSchema = z.object({
   signatureDetail: z.string().nullable().optional(),
   voiceTexture: z.string().nullable().optional(),
   presenceImpression: z.string().nullable().optional(),
-});
-
-export const runtimeCharacterMindStateSchema = z.object({
-  characterId: z.string(),
-  currentInterpretation: z.string(),
-  privateIntent: z.string().nullable().optional(),
-  activePlan: z.string().nullable().optional(),
-  emotionalStance: z.string().nullable().optional(),
-  actionTendency: z.string().nullable().optional(),
-  decisionTrigger: z.string().nullable().optional(),
-  beliefs: z.array(z.string()).default([]),
-  misbeliefs: z.array(z.string()).default([]),
-  evidence: z.array(z.string()).default([]),
-  verifiedVoiceQuotes: z.array(z.string()).optional(),
-  confidence: z.number().nullable().optional(),
-  sourceChapterId: z.string().nullable().optional(),
 });
 
 export const runtimeCharacterDialogueGuidanceSchema = z.object({
@@ -186,14 +176,6 @@ export const runtimeCharacterStateSchema = z.object({
 export const runtimeRelationStateSchema = z.object({
   sourceCharacterId: z.string(),
   targetCharacterId: z.string(),
-  summary: z.string().nullable().optional(),
-});
-
-export const runtimeInformationStateSchema = z.object({
-  holderType: z.string(),
-  holderRefId: z.string().nullable().optional(),
-  fact: z.string(),
-  status: z.string(),
   summary: z.string().nullable().optional(),
 });
 
@@ -460,6 +442,7 @@ export const chapterCandidateGuardSchema = z.object({
 export const chapterCharacterPendingReviewFieldSchema = z.enum(["currentState", "currentGoal"]);
 
 export const chapterCharacterHardFactSchema = z.object({
+  moralLine: z.string().optional(),
   characterId: z.string(),
   name: z.string(),
   role: z.string().nullable().optional(),

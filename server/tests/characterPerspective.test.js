@@ -1,0 +1,34 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { runtimeCharacterSchema, runtimeCharacterMindStateSchema } = require("@ai-novel/shared/types/chapterRuntime");
+const { buildCharacterPerspective } = require("../dist/services/novel/characters/perspective");
+const { buildRuntimeCharacterHardFactsList } = require("../dist/services/novel/characters/characterHardFacts");
+
+const role = { id: "a", name: "阿青", role: "主角" };
+test("legacy runtime characters require no perspective and acquire no new hard facts", () => {
+  const legacy = runtimeCharacterSchema.parse(role);
+  assert.equal(legacy.perspective, undefined);
+  assert.deepEqual(buildRuntimeCharacterHardFactsList([legacy]), []);
+  const perspective = buildCharacterPerspective({ ...role, moralLine: "  " }, undefined, undefined, []);
+  assert.deepEqual(buildRuntimeCharacterHardFactsList([{ ...legacy, perspective }]), []);
+});
+
+test("a private motive and a mistaken belief survive parsing without granting knowledge or changing the red line", () => {
+  const mind = runtimeCharacterMindStateSchema.parse({
+    characterId: "a", currentInterpretation: "此人可疑", privateIntent: "试探", emotionalStance: "警惕",
+    decisionTrigger: "看到真凭实据", sourceChapterOrder: 7, sourceContentHash: "h7",
+  });
+  const perspective = buildCharacterPerspective({ ...role, moralLine: "不伤及孩子", secret: "真实身世" },
+    { characterId: "a", knownFacts: ["门锁已坏"], misbeliefs: ["师父尚在人间"] }, mind,
+    ["reader", "b", null, "a"].map(id => ({
+      fact: String(id), status: "suspected", holderType: id === "reader" ? "reader" : "character", holderRefId: id,
+    })));
+  const parsed = runtimeCharacterSchema.parse({ ...role, perspective });
+  assert.deepEqual(parsed.perspective.mind, mind);
+  assert.equal(parsed.perspective.foundation.secret, undefined);
+  assert.deepEqual(parsed.perspective.knowledge.knownFacts, ["门锁已坏"]);
+  assert.deepEqual(parsed.perspective.knowledge.misbeliefs, ["师父尚在人间"]);
+  assert.deepEqual(parsed.perspective.knowledge.information.map(x => x.fact), ["a"]);
+  assert.equal(buildRuntimeCharacterHardFactsList([parsed])[0].moralLine, "不伤及孩子");
+  assert.throws(() => buildCharacterPerspective(role, undefined, { ...mind, characterId: "b" }, []), /owner/);
+});
