@@ -25,6 +25,7 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
   const record = query.data?.data ?? null;
   if (!record) return null;
   const gate = record.gate;
+  if (!gate) return null;
   const hasAuthorReview = gate.adjudication?.authorReviewRequired || gate.conflicts.some((item) => item.requiresAuthorReview);
   const canAcceptAdjustment = gate.adjudication?.status === "adjusted"
     && gate.adjudication.adjustments.length > 0
