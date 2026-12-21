@@ -1,8 +1,14 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { isDesktopLocale, type DesktopUiLocale } from "./runtime/locale/contract";
+import type { DesktopUiLocale } from "./runtime/locale/contract";
 
 const BOOTSTRAP_CHANNEL = "desktop:bootstrap-state-changed";
 const UPDATER_CHANNEL = "desktop:updater-state-changed";
+
+// Electron's sandboxed preload can load Electron and built-in modules only.
+// Keep this check local so the preload never requires the generated locale registry.
+function isDesktopLocale(value: unknown): value is DesktopUiLocale {
+  return value === "zh-CN" || value === "en";
+}
 
 function readRuntimeConfig(): unknown {
   const rawConfig = process.env.AI_NOVEL_DESKTOP_RUNTIME?.trim();

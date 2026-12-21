@@ -70,12 +70,11 @@ test("native dictionaries have matching interpolation names", () => {
   for (const key of Object.keys(chinese)) assert.deepEqual(params(english[key]), params(chinese[key]), key);
 });
 
-test("preload reads current display preferences and exposes their setters", async () => {
+test("sandboxed preload reads display preferences without loading local modules", async () => {
   const exposed = {}, calls = [];
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../dist/preload.js"), "utf8"), {
     exports: {}, process: { env: { AI_NOVEL_DESKTOP_RUNTIME: JSON.stringify({ mode: "desktop", uiLocale: "zh-CN", appVersion: "0.8.7" }) } },
     require(name) {
-      if (name === "./runtime/locale/contract") return require("../dist/runtime/locale/contract");
       assert.equal(name, "electron");
       return {
         contextBridge: { exposeInMainWorld: (key, value) => exposed[key] = value },
