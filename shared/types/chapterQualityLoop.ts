@@ -10,6 +10,7 @@ export const CHAPTER_QUALITY_LOOP_ARTIFACT_TYPES = [
   "continuity_state",
   "rolling_window_review",
   "prose_quality",
+  "character_foundation_consistency",
 ] as const;
 
 export type ChapterQualityLoopArtifactType = typeof CHAPTER_QUALITY_LOOP_ARTIFACT_TYPES[number];
@@ -371,6 +372,30 @@ function buildProseQualitySignal(input: ChapterQualityLoopAssessmentInput): Chap
   };
 }
 
+function buildCharacterFoundationSignal(input: ChapterQualityLoopAssessmentInput): ChapterQualityLoopSignal {
+  const gate = input.runtimePackage?.context.preSceneGate
+    ?? input.runtimePackage?.context.chapterWriteContext?.preSceneGate
+    ?? null;
+  const authorReviewRequired = Boolean(
+    gate?.adjudication?.authorReviewRequired
+      || gate?.conflicts.some((conflict) => conflict.requiresAuthorReview),
+  );
+  if (!authorReviewRequired) {
+    return {
+      artifactType: "character_foundation_consistency",
+      status: "valid",
+      reason: "章前人物底色与导演安排没有留下需要作者介入的冲突。",
+      issueCodes: [],
+    };
+  }
+  return {
+    artifactType: "character_foundation_consistency",
+    status: "risk",
+    reason: "章前人物底色与导演安排存在未解决冲突。正文已保留，作者可复核导演调整或保留冲突。",
+    issueCodes: ["pre_scene_gate_author_review"],
+  };
+}
+
 function buildRollingWindowSignal(input: ChapterQualityLoopAssessmentInput): ChapterQualityLoopSignal {
   const replanRecommendation = input.runtimePackage?.replanRecommendation
     ?? input.replanRecommendation
@@ -418,6 +443,7 @@ export function buildChapterQualityLoopAssessment(
     buildRetentionSignal(input),
     buildContinuitySignal(input),
     buildProseQualitySignal(input),
+    buildCharacterFoundationSignal(input),
     buildRollingWindowSignal(input),
   ];
   const overallStatus = signals.reduce<ChapterQualityLoopSignalStatus>(

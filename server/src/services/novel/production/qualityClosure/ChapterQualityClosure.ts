@@ -41,7 +41,16 @@ export async function applyChapterQualityClosure(input: {
   const { chapter, chapterResult, runtimePayload } = input;
   const final = { score: chapterResult.score, issues: chapterResult.issues };
   const replanRecommendation = chapterResult.runtimePackage?.replanRecommendation;
-  const qualityDebtTerminalAction = chapterResult.pass || replanRecommendation?.scope === "global_book"
+  const preSceneGate = chapterResult.runtimePackage?.context.preSceneGate
+    ?? chapterResult.runtimePackage?.context.chapterWriteContext?.preSceneGate
+    ?? null;
+  const preSceneReviewRequired = Boolean(
+    preSceneGate?.adjudication?.authorReviewRequired
+      || preSceneGate?.conflicts.some((conflict) => conflict.requiresAuthorReview),
+  );
+  const qualityDebtTerminalAction = preSceneReviewRequired
+    ? "defer_and_continue" as const
+    : chapterResult.pass || replanRecommendation?.scope === "global_book"
     ? null
     : "defer_and_continue" as const;
   const exhaustedAttempt = input.governance?.policy.maxAutomaticRetries ?? 0;
@@ -113,7 +122,7 @@ export async function applyChapterQualityClosure(input: {
   if (chapterResult.reviewExecuted) {
     await createQualityReport(input.novelId, chapter.id, final.score, final.issues);
   }
-  if (chapterResult.reviewExecuted || runtimePayload.autoReview || input.authorRevision) {
+  if (chapterResult.reviewExecuted || runtimePayload.autoReview || input.authorRevision || preSceneReviewRequired) {
     await chapterQualityLoopService.recordAssessment({
       novelId: input.novelId,
       chapterId: chapter.id,

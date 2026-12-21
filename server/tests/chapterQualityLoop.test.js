@@ -50,7 +50,56 @@ test("buildChapterQualityLoopAssessment continues when quality signals are valid
   assert.equal(assessment.recommendedAction, "continue");
   assert.equal(assessment.patchFirstRequired, false);
   assert.equal(assessment.recheckRequired, false);
-  assert.equal(assessment.signals.length, 4);
+  assert.equal(assessment.signals.length, 5);
+});
+
+test("buildChapterQualityLoopAssessment records unresolved pre-scene foundation conflict as local risk", () => {
+  const assessment = buildChapterQualityLoopAssessment({
+    chapterId: "chapter-foundation-conflict",
+    chapterOrder: 10,
+    score: score(),
+    issues: [],
+    runtimePackage: {
+      context: {
+        chapter: { order: 10 },
+        preSceneGate: {
+          version: "v1",
+          status: "conflict",
+          summary: "角色拒绝直接执行安排。",
+          decisions: [],
+          conflicts: [{
+            characterId: "char-1",
+            characterName: "陈默",
+            reason: "安排触碰道德红线。",
+            requestedEvent: "直接接收陌生委托。",
+            safeAlternative: "先隔门确认。",
+            requiresAuthorReview: true,
+          }],
+          directorNotes: [],
+          adjudication: {
+            status: "conflict",
+            summary: "需要作者决定是否保留冲突。",
+            adjustments: [],
+            conflicts: [],
+            authorReviewRequired: true,
+          },
+        },
+      },
+      audit: { reports: [], openIssues: [] },
+      failureClassification: {
+        code: "none",
+        summary: "没有其他运行问题。",
+        decisionReason: null,
+        blockingObligations: [],
+      },
+    },
+    evaluatedAt: "2026-12-21T00:00:00.000Z",
+  });
+
+  const signal = assessment.signals.find((item) => item.artifactType === "character_foundation_consistency");
+  assert.equal(signal.status, "risk");
+  assert.deepEqual(signal.issueCodes, ["pre_scene_gate_author_review"]);
+  assert.equal(assessment.recommendedAction, "patch_repair");
 });
 
 test("buildChapterQualityLoopAssessment requires patch-first repair for local quality risk", () => {
