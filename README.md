@@ -56,6 +56,10 @@
 - V2 章节写作前会先整理参与角色的即时诉求、行动倾向和信息盲区，必要时让导演调整事件实现方式。章节阅读器新增默认折叠的“章前人物博弈”面板，方便核对人物底色、动态状态和导演调整。
 - 如果导演安排与人物底色无法安全调和，正文会保留并登记为局部质量债，不会直接暂停整本书。作者可以在面板接受安全调整或保留冲突稍后处理，并查看本次 Gate 的调用与上下文观测。
 
+#### 修复
+
+- 修复在导演 V2 中打开或切换带有“章前人物博弈”记录的章节时，阅读器可能白屏的问题。
+
 [查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看已发布的桌面安装包](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
 
 正式桌面版以 GitHub Release 的 **v0.9.5** 发布状态为准，五平台安装包以实际上传为准。新包发布前，可从 [GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest) 下载当前正式版。`v0.9.4`、`v0.9.3`、`v0.9.2`、`v0.9.1`、`v0.9.0`、`v0.8.14`、`v0.8.13`、`v0.8.12`、`v0.8.11`、`v0.8.10`、`v0.8.9`、`v0.8.8`、`v0.8.7` 和 `v0.8.6` 均提供完整五平台安装包，`v0.8.5` 亦为完整五平台，`v0.8.4` 缺 Windows 包，`v0.8.3` 标签曾推送但打包失败、无安装包，`v0.8.2` 附注标签也不对应可下载版本。功能与致谢见[完整更新历史](docs/releases/release-notes.md)。开发版功能需要在源码环境中验证。

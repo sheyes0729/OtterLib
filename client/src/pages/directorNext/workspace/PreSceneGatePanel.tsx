@@ -22,6 +22,13 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
     enabled: Boolean(novelId && chapterId),
     retry: false,
   });
+  const resolutionMutation = useMutation({
+    mutationFn: (action: "accept_adjustment" | "keep_conflict") => resolveChapterPreSceneGate(novelId, chapterId, { action }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.novels.chapterPreSceneGate(novelId, chapterId) });
+    },
+  });
+
   const record = query.data?.data ?? null;
   if (!record) return null;
   const gate = record.gate;
@@ -30,12 +37,6 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
   const canAcceptAdjustment = gate.adjudication?.status === "adjusted"
     && gate.adjudication.adjustments.length > 0
     && gate.adjudication.adjustments.every((item) => item.preservesFoundation);
-  const resolutionMutation = useMutation({
-    mutationFn: (action: "accept_adjustment" | "keep_conflict") => resolveChapterPreSceneGate(novelId, chapterId, { action }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.novels.chapterPreSceneGate(novelId, chapterId) });
-    },
-  });
   const characterById = new Map(characters.map((character) => [character.id, character]));
 
   return (
