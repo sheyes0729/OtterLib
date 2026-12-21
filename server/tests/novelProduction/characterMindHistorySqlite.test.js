@@ -1,0 +1,72 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { mkdtempSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const path = require("node:path");
+const { initializeTemporarySqliteDatabase } = require("../testInfrastructure/tempSqliteDatabase.cjs");
+
+process.env.DATABASE_URL = initializeTemporarySqliteDatabase(mkdtempSync(path.join(tmpdir(), "mind-history-")), "fixture.db");
+process.env.RAG_ENABLED = "false";
+const { prisma } = require("../../dist/db/prisma");
+const { readChapterMinds } = require("../../dist/services/novel/characterMind/ChapterMindSnapshotReader");
+const { buildChapterArtifactContentHash: hash } = require("../../dist/services/novel/runtime/artifactSync/ChapterArtifactContentVersion");
+const { canonicalStateService, buildRuntimeStateSnapshotFromCanonical } = require("../../dist/services/novel/state/CanonicalStateService");
+const { stateService } = require("../../dist/services/state/StateService");
+const { withPayoffLedgerReadScope } = require("../../dist/services/payoff/readScope");
+const { GenerationContextAssembler } = require("../../dist/services/novel/runtime/GenerationContextAssembler");
+const novelId = "history";
+
+test.before(async () => {
+  await prisma.novel.create({ data: { id: novelId, title: "山门", directorVersion: "v2" } });
+  await prisma.character.createMany({ data: ["a", "b"].map(id => ({
+    id, novelId, name: id, role: "主角", moralLine: "不杀无辜", currentState: "未来消息",
+  })) });
+  await prisma.chapter.createMany({ data: [1, 6, 8, 9, 10, 25].map(order => ({
+    id: String(order), order, novelId, title: "山门", content: "原稿" + order,
+  })) });
+  await prisma.characterMindSnapshot.createMany({ data: [6, 8, 9, 25].map(order => ({
+    novelId, characterId: "a", sourceChapterId: String(order), sourceChapterOrder: order, sourceType: "artifact_delta",
+    currentInterpretation: "心智" + order, sourceContentHash: hash(order === 9 ? "已改稿" : "原稿" + order), isCurrent: order === 25,
+  })) });
+  await prisma.characterMindSnapshot.create({ data: {
+    novelId, characterId: "b", sourceType: "manual_refresh", currentInterpretation: "无来源",
+  } });
+  for (const order of [8, 6]) {
+    await prisma.storyStateSnapshot.create({ data: {
+      novelId, sourceChapterId: String(order), createdAt: new Date(2026, 1, 10 - order),
+      characterStates: { create: [{ characterId: order === 6 ? "b" : "a", emotion: "余怒" + order,
+        knownFactsJson: '["门锁已坏"]', misbeliefsJson: '["师父在闭关"]' }] },
+      informationStates: { create: [
+        { holderType: "reader", fact: "师父已死", status: "known" },
+        { holderType: "character", holderRefId: "b", fact: "师父已死", status: "suspected" },
+        { holderType: "character", fact: "无归属", status: "known" },
+      ] },
+    } });
+  }
+});
+test.after(() => prisma.$disconnect());
+
+test("chapter reads exclude future, same-chapter, unanchored and stale revisions", async () => {
+  const read = order => readChapterMinds(prisma, novelId, order, ["a", "b"]);
+  assert.deepEqual(await read(1), []);
+  assert.equal((await read(8))[0].sourceChapterOrder, 6);
+  assert.deepEqual((await read(10)).map(row => row.currentInterpretation), ["心智8"]);
+  assert.equal((await read(26))[0].currentInterpretation, "心智25");
+  assert.equal((await read(undefined)).length, 2);
+});
+
+test("as-of view preserves holders, misbeliefs and a returning actor's last emotion", async () => {
+  const snap = await canonicalStateService.getSnapshot(novelId, { chapterOrder: 10, usePerspectives: true });
+  assert.equal((await stateService.getLatestSnapshotBeforeChapter(novelId, 10)).sourceChapterId, "8");
+  assert.equal(snap.characters.find(item => item.characterId === "b").emotion, "余怒6");
+  assert.deepEqual(buildRuntimeStateSnapshotFromCanonical(snap).informationStates.map(item => item.holderRefId).sort(), ["b", null]);
+  const { contextPackage: ctx } = await withPayoffLedgerReadScope(() => new GenerationContextAssembler().assemble(novelId, "10", {}));
+  assert.ok(!ctx.canonicalState.narrative.hiddenKnowledge.includes("无归属"));
+  const actor = ctx.characterRoster.find(item => item.id === "a");
+  assert.equal(actor.currentState, null);
+  assert.equal(actor.perspective.mind.currentInterpretation, "心智8");
+  assert.equal(actor.perspective.emotion, "余怒8");
+  assert.deepEqual(actor.perspective.knowledge.information, []);
+  assert.deepEqual(actor.perspective.knowledge.misbeliefs, ["师父在闭关"]);
+  assert.equal(ctx.characterRoster.find(item => item.id === "b").perspective.knowledge.information[0].status, "suspected");
+});

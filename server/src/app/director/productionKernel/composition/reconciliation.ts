@@ -51,7 +51,7 @@ export function nativeReconcile(deps: NativeStageDependencies) {
     listResources: novelId => characterResourceLedgerService.listResources(novelId, db),
     readCharacterAdjustments: (novelId, order) => readChapterCharacterAdjustments(db, novelId, order),
     readPreviousSnapshot: (novelId, order) => db.storyStateSnapshot.findFirst({ where: { novelId, sourceChapter: { order: { lt: order } } },
-      orderBy: { createdAt: "desc" }, include: { characterStates: true, relationStates: true, informationStates: true, foreshadowStates: true } }),
+      orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }], include: { characterStates: true, relationStates: true, informationStates: true, foreshadowStates: true } }),
     readLocationContext: async input => formatCharacterLocationContext(input.characters,
       await characterLocationService.readBeforeChapter(input)),
   }), describePrompt: async promptInput => (await preflight.prepare({ asset: chapterArtifactDeltaPrompt, promptInput,

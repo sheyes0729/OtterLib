@@ -129,8 +129,8 @@ export class StateService {
   }
 
   async getLatestSnapshotBeforeChapter(novelId: string, chapterOrder: number) {
-    const snapshots = await prisma.storyStateSnapshot.findMany({
-      where: { novelId },
+    return prisma.storyStateSnapshot.findFirst({
+      where: { novelId, sourceChapter: { novelId, order: { lt: chapterOrder } } },
       include: {
         sourceChapter: {
           select: {
@@ -142,10 +142,8 @@ export class StateService {
         informationStates: true,
         foreshadowStates: true,
       },
-      orderBy: { createdAt: "desc" },
-      take: 50,
+      orderBy: [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }],
     });
-    return snapshots.find((item) => (item.sourceChapter?.order ?? Number.MAX_SAFE_INTEGER) < chapterOrder) ?? null;
   }
 
   async buildStateContextBlock(novelId: string, chapterOrder: number): Promise<string> {
@@ -344,7 +342,7 @@ export class StateService {
         const holderRefId = holderType === "character"
           ? characterMap.get(item.holderRefId ?? "") ?? characterMap.get(item.holderRefName ?? "")
           : null;
-        if (!item.fact?.trim()) {
+        if (!item.fact?.trim() || (holderType === "character" && !holderRefId)) {
           return null;
         }
         return {

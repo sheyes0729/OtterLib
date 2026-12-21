@@ -135,6 +135,7 @@ export class ContextAssemblyService {
       chapterId: input.chapterId,
       chapterOrder: input.chapterOrder,
       includeCurrentChapterState: input.includeCurrentChapterState,
+      usePerspectives: input.usePerspectives,
       timelineWindow: input.timelineWindow,
     });
     const nextAction = generationDecisionEngine.decideNextAction({

@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { stateService } from "../../state/StateService";
+import { readNovelDirectorIdentity } from "../../../modules/novel/director-routing/ownership";
 import type {
   AuditIssue,
   AuditReport,
@@ -236,12 +238,11 @@ export class ChapterEditorWorkspaceService {
   ) {}
 
   async loadContext(novelId: string, chapterId: string): Promise<ChapterEditorWorkspaceContext> {
-    const [novel, volumeWorkspace, chapterPlan, auditReports, latestStateSnapshotRaw, resolvedStyle] = await Promise.all([
+    const [novel, volumeWorkspace, chapterPlan, auditReports, resolvedStyle] = await Promise.all([
       this.core.getNovelById(novelId),
       this.volumeService.getVolumes(novelId).catch(() => null),
       this.core.getChapterPlan(novelId, chapterId).catch(() => null),
       this.core.listChapterAuditReports(novelId, chapterId).catch(() => []),
-      this.core.getLatestStateSnapshot(novelId).catch(() => null),
       new StyleBindingService().resolveForGeneration({ novelId, chapterId }).catch(() => null),
     ]);
 
@@ -258,7 +259,11 @@ export class ChapterEditorWorkspaceService {
       throw new Error("章节不存在。");
     }
 
-    const latestStateSnapshot = normalizeSnapshotDates(latestStateSnapshotRaw);
+    const scoped = !activeChapters && novel.narrativeForm !== "short_story" && (novel.directorVersion === "v2"
+      || (novel.directorVersion === null && (await readNovelDirectorIdentity(novelId)).version === "v2"));
+    const latestStateSnapshot = normalizeSnapshotDates(scoped
+      ? await stateService.getLatestSnapshotBeforeChapter(novelId, chapter.order)
+      : await this.core.getLatestStateSnapshot(novelId).catch(() => null));
     const normalizedContent = normalizeChapterContent(chapter.content ?? "");
     const paragraphs = splitParagraphsWithRanges(normalizedContent);
     const volumes = volumeWorkspace?.volumes ?? [];

@@ -71,6 +71,7 @@ function buildNarrativePhase(input: {
 }
 
 export interface CanonicalStateScope {
+  usePerspectives?: boolean;
   chapterId?: string;
   chapterOrder?: number;
   includeCurrentChapterState?: boolean;
@@ -145,7 +146,7 @@ export class CanonicalStateService {
       }),
       db.storyStateSnapshot.findFirst({
         where: snapshotWhere,
-        orderBy: { createdAt: "desc" },
+        orderBy: scope.usePerspectives ? [{ sourceChapter: { order: "desc" } }, { createdAt: "desc" }] : { createdAt: "desc" },
         include: {
           characterStates: true,
           informationStates: true,
@@ -226,6 +227,20 @@ export class CanonicalStateService {
     const snapshotCharacterStates = new Map(
       (latestSnapshot?.characterStates ?? []).map((item) => [item.characterId, item]),
     );
+    const historical = scope.usePerspectives && chapterOrder !== undefined && await db.chapter.findFirst({
+      where: { novelId, order: { gte: chapterOrder }, content: { not: "" } }, select: { id: true },
+    });
+    if (scope.usePerspectives && chapterOrder !== undefined) {
+      const missing = novel.characters.filter(item => !snapshotCharacterStates.has(item.id));
+      if (missing.length) {
+        const earlier = await db.characterState.findMany({
+          where: { characterId: { in: missing.map(item => item.id) }, snapshot: snapshotWhere },
+          orderBy: [{ snapshot: { sourceChapter: { order: "desc" } } }, { updatedAt: "desc" }],
+          distinct: ["characterId"],
+        });
+        for (const item of earlier) snapshotCharacterStates.set(item.characterId, item);
+      }
+    }
     const latestTimelineByCharacter = new Map<string, string>();
     for (const chapter of timelineRows) {
       for (const fact of chapter.facts) {
@@ -257,14 +272,15 @@ export class CanonicalStateService {
         name: adjustment?.name ?? character.name,
         role: character.role,
         currentGoal: adjustment?.currentGoal !== undefined
-          ? adjustment.currentGoal : compactText(state?.currentGoal) || compactText(character.currentGoal) || null,
+          ? adjustment.currentGoal : compactText(state?.currentGoal) || (historical ? null : compactText(character.currentGoal) || null),
         currentState: adjustment?.currentState !== undefined
-          ? adjustment.currentState : compactText(state?.summary) || compactText(character.currentState) || null,
+          ? adjustment.currentState : compactText(state?.summary) || (historical ? null : compactText(character.currentState) || null),
         ...(adjustment ? { forwardAdjustment: adjustment } : {}),
         currentPressure: state?.stressLevel != null ? `stress=${state.stressLevel}` : null,
         currentSecret: compactText(character.secret) || compactText(state?.secretExposure) || null,
         emotion: compactText(state?.emotion) || null,
         knownFacts: parseStringArray(state?.knownFactsJson),
+        ...(scope.usePerspectives ? { misbeliefs: parseStringArray(state?.misbeliefsJson) } : {}),
         relationStageLabels: takeUnique(relatedStages.map((item) => item.stageLabel), 4),
         resources: characterResourceLedgerService.buildCharacterSummaries(characterResources),
         summary: adjustment?.currentState !== undefined ? adjustment.currentState : compactText(state?.summary) || null,
@@ -326,7 +342,8 @@ export class CanonicalStateService {
     );
     const hiddenKnowledge = takeUnique(
       latestSnapshot?.informationStates
-        ?.filter((item) => item.holderType === "character")
+        ?.filter((item) => item.holderType === "character" && (!scope.usePerspectives ||
+          (item.holderRefId && novel.characters.some(character => character.id === item.holderRefId))))
         .map((item) => item.fact) ?? [],
       6,
     );
@@ -443,6 +460,10 @@ export class CanonicalStateService {
         overduePayoffs,
         publicKnowledge,
         hiddenKnowledge,
+        ...(scope.usePerspectives ? { informationStates: (latestSnapshot?.informationStates ?? [])
+          .filter(item => item.holderType === "reader" || (item.holderType === "character" && item.holderRefId
+            && novel.characters.some(character => character.id === item.holderRefId)))
+          .map(({ holderType, holderRefId, fact, status, summary }) => ({ holderType, holderRefId, fact, status, summary })) } : {}),
         suspenseThreads,
       },
       timeline,
@@ -486,7 +507,7 @@ export function buildRuntimeStateSnapshotFromCanonical(
       summary: item.summary ?? item.currentState ?? null,
     })),
     relationStates: [],
-    informationStates: [
+    informationStates: snapshot.narrative.informationStates ?? [
       ...snapshot.narrative.publicKnowledge.map((fact) => ({
         holderType: "reader",
         holderRefId: null,

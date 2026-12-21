@@ -66,6 +66,8 @@ function serialize(row: {
   novelId: string;
   characterId: string;
   sourceChapterId: string | null;
+  sourceChapterOrder?: number | null;
+  sourceContentHash?: string | null;
   sourceChapter?: { order: number; title: string; content?: string | null; humanEditedAt?: Date | null } | null;
   sourceType: string;
   currentInterpretation: string;
@@ -87,7 +89,8 @@ function serialize(row: {
     novelId: row.novelId,
     characterId: row.characterId,
     sourceChapterId: row.sourceChapterId,
-    sourceChapterOrder: row.sourceChapter?.order ?? null,
+    sourceChapterOrder: row.sourceChapterOrder ?? row.sourceChapter?.order ?? null,
+    sourceContentHash: row.sourceContentHash ?? null,
     sourceChapterTitle: row.sourceChapter?.title ?? null,
     sourceType: row.sourceType as CharacterMindSnapshotSource,
     currentInterpretation: row.currentInterpretation,
