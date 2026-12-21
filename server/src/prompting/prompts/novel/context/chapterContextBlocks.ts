@@ -18,6 +18,7 @@ import {
   toListBlock,
 } from "../chapterLayeredContextShared";
 import { normalizeChapterWriteContext } from "./chapterContextPolicies";
+import { buildPerspectiveText } from "./characterPerspective";
 import { buildCompletedMilestonesBlock, buildPayoffReminderText } from "./chapterHistoricalContext";
 
 export const WRITER_FORBIDDEN_GROUPS = [
@@ -118,7 +119,8 @@ function buildCharacterHardFactsText(writeContext: ChapterWriteContext): string 
             : `当前目标=${fact.currentGoal}`
           : "",
         fact.prohibitions.length > 0 ? `禁止误写=${fact.prohibitions.join(" / ")}` : "",
-      ], 12);
+        fact.moralLine ? `道德底线=${fact.moralLine}` : "",
+      ]);
       return `- ${fact.name}: ${parts.join(" | ")}`;
     }),
   ].filter(Boolean).join("\n");
@@ -482,7 +484,8 @@ export function buildChapterWriterContextBlocks(
       priority: 99,
       required: true,
       allowSummary: false,
-      content: buildCharacterHardFactsText(writeContext),
+      content: [buildCharacterHardFactsText(writeContext), buildPerspectiveText(writeContext.participants, mode)]
+        .filter(Boolean).join("\n"),
     }),
     createContextBlock({
       id: "participant_subset",

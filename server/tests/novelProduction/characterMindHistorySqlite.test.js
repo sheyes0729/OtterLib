@@ -69,4 +69,21 @@ test("as-of view preserves holders, misbeliefs and a returning actor's last emot
   assert.deepEqual(actor.perspective.knowledge.information, []);
   assert.deepEqual(actor.perspective.knowledge.misbeliefs, ["师父在闭关"]);
   assert.equal(ctx.characterRoster.find(item => item.id === "b").perspective.knowledge.information[0].status, "suspected");
+  const { buildChapterWriterContextBlocks, buildChapterReviewContextBlocks, buildChapterRepairContextBlocks,
+    buildChapterRepairContext } = require("../../dist/prompting/prompts/novel/chapterLayeredContext");
+  const write = ctx.chapterWriteContext;
+  const repair = buildChapterRepairContext({ writeContext: write, contextPackage: ctx, issues: [] });
+  for (const [blocks, rule] of [
+    [buildChapterWriterContextBlocks(write), "不强加独白"],
+    [buildChapterReviewContextBlocks(ctx.chapterReviewContext), "局部问题优先建议小修"],
+    [buildChapterRepairContextBlocks(repair), "不用未来真相填补动机"],
+  ]) {
+    const facts = blocks.find(b => b.group === "character_hard_facts");
+    assert.ok(facts.required && !facts.allowSummary);
+    assert.ok(facts.content.includes(rule));
+    assert.match(facts.content, /道德底线=不杀无辜/);
+    assert.match(facts.content, /a：.*误判=师父在闭关.*情绪=余怒8.*心智8/);
+    assert.match(facts.content, /b：.*\[suspected\]师父已死/);
+    assert.doesNotMatch(facts.content, /a：.*师父已死|未来消息|无归属|心智25/);
+  }
 });

@@ -31,4 +31,9 @@ test("a private motive and a mistaken belief survive parsing without granting kn
   assert.deepEqual(parsed.perspective.knowledge.information.map(x => x.fact), ["a"]);
   assert.equal(buildRuntimeCharacterHardFactsList([parsed])[0].moralLine, "不伤及孩子");
   assert.throws(() => buildCharacterPerspective(role, undefined, { ...mind, characterId: "b" }, []), /owner/);
+  const { buildPerspectiveText } = require("../dist/prompting/prompts/novel/context/characterPerspective");
+  const line = buildPerspectiveText([parsed], "full");
+  assert.match(line, /私下想要=试探.*改变选择的条件=看到真凭实据/);
+  assert.doesNotMatch(line, /真实身世/);
+  assert.equal(buildPerspectiveText([role], "full"), "");
 });

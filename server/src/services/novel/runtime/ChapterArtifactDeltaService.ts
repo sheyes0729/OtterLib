@@ -269,6 +269,7 @@ export class ChapterArtifactDeltaService {
         chapterGoal: chapter.taskSheet?.trim() || chapter.expectation?.trim() || "无明确章节目标",
         ...ledgerContext,
         locationTrackingEnabled: Boolean(locationStates),
+        characterPerspectiveEnabled: input.artifactSyncPolicy === "director_v2",
         characterCandidateResolutionEnabled: input.artifactSyncPolicy === "director_v2" && !!input.directorRunId,
         characterLocationText: locationStates ? formatCharacterLocationContext(characters, locationStates) : "",
         ...timelineInput,

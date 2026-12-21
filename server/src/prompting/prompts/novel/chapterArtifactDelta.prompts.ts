@@ -854,6 +854,7 @@ export interface ChapterArtifactDeltaPromptInput {
   chapterGoal: string;
   characterRosterText: string;
   characterStateText?: string;
+  characterPerspectiveEnabled?: boolean;
   locationTrackingEnabled?: boolean;
   characterCandidateResolutionEnabled?: boolean;
   characterLocationText?: string;
@@ -972,7 +973,7 @@ export const chapterArtifactDeltaPrompt: PromptAsset<
   ChapterArtifactDeltaOutput
 > = {
   id: "novel.chapter.artifact_delta.extract",
-  version: "v10",
+  version: "v11",
   cacheBoundary: {messageIndex:1,contentBlockIndex:0},
   taskType: "fact_extraction",
   mode: "structured",
@@ -1043,6 +1044,9 @@ export const chapterArtifactDeltaPrompt: PromptAsset<
       "26. 每个子项的说明优先用一句短句；证据优先保留一条足以支持变化的正文短摘录，不抄整段。payoffDeltas.evidence 只输出一条；只有多个独立事实无法由一条证据覆盖时才增加其他维度的证据。",
       "27. stateDeltas 保留本章相关角色的章末有效状态；信息归属、人物误判、伤势、资源归属、资源不可用条件与保护秘密不能为缩短输出而删除。readerKnows、holderKnows 等布尔字段必须反映真实信息边界，值为 false 时必须显式填写，不能省略后变为默认 true。",
       "28. characterMindDeltas 描述人物主观理解和意图，不重复客观资源台账；relationStates 描述章末关系，relationDynamics 只描述有证据的关系阶段转变。必要的不同维度可以引用同一事件，但不得各自复述整段剧情。",
+      ...(input.characterPerspectiveEnabled ? [
+        "按最终正文记录变化。计划、威胁、否定、推测或读者独知的信息不得升级为人物已知事实。informationStates 逐人给出持有人和知情状态。一次破戒不能改写信念，只在正文支持时记录愧疚、代偿、麻木或辩解。心智变化的 evidence 必须包含对应原文短句。",
+      ] : []),
       "29. 角色状态、关系状态和资源的 summary 会供后续章节读取，有有效变化时保留一句短摘要。资源风险等级、未来使用窗口等会改变后续行动边界的字段须按证据保留，不能将关键字段当作冗余省略。",
       "30. 每条 characterResourceDeltas 给出 reviewDecision：commit 表示正文摘录清楚支持且与现有资源一致的变化；hold 表示归属、消耗、信息可见性或证据有疑问，需要暂缓核对。普通丢失、消耗或损坏不必仅因事件类型就 hold；不能凭推测批准，高风险或低置信度必须 hold。evidence 使用可在正文找到的原文短摘录。",
       "31. 位置连续性回填开启时，characterLocationDeltas 只记录本章实际有空间行动或位置证据的角色，每角色最多一条章末记录；未出场角色不输出，继承最后确认位置。字段必须使用 characterId、characterName、fromLocation、locationName、movementType（禁止写成 moveType；未移动或首次确认用 stay，实际移动用 move，不确定用 uncertain，转述用 reported）、timeContext（必填：present/flashback/dream/plan/hearsay）、continuityStatus（consistent/unexplained/conflicting）、evidence。使用名单真实 characterId/characterName，locationName 写章末地点；fromLocation 按章前记录填写，不能将当前视角场景套给其他人。关闭时返回 []。",
