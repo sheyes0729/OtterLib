@@ -9,6 +9,7 @@ import { registerNovelCharacterForwardAdjustmentRoutes } from "../characters/htt
 import { registerNovelCharacterInfluenceRoutes } from "../characters/http/novelCharacterInfluenceRoutes";
 import { registerNovelCharacterDialogueRoutes } from "../characters/http/novelCharacterDialogueRoutes";
 import { registerNovelCharacterMindRoutes } from "../characters/http/novelCharacterMindRoutes";
+import { registerNovelPreSceneGateRoutes } from "../characters/http/novelPreSceneGateRoutes";
 import { registerNovelCharacterPreparationRoutes } from "../characters/http/novelCharacterPreparationRoutes";
 import { registerNovelCharacterResourceRoutes } from "../characters/http/novelCharacterResourceRoutes";
 import { registerNovelCharacterSyncRoutes } from "../characters/http/novelCharacterSyncRoutes";
@@ -145,6 +146,11 @@ export function registerNovelHttpRoutes(router: Router, services: NovelHttpServi
   registerNovelCharacterMindRoutes({
     router,
     novelService,
+  });
+
+  registerNovelPreSceneGateRoutes({
+    router,
+    chapterParamsSchema,
   });
 
   registerNovelCharacterInfluenceRoutes({

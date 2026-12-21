@@ -1,4 +1,4 @@
-import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
+import type { GenerationContextPackage, PreSceneAdjudication, PreSceneGate, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
 import { createHash } from "node:crypto";
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
@@ -27,13 +27,6 @@ function compact(value: unknown): string {
 
 function artifactId(novelId: string, chapterId: string): string {
   return `${novelId}:${PRE_SCENE_GATE_ARTIFACT_TYPE}:${chapterId}`;
-}
-
-export interface StoredPreSceneGate {
-  chapterId: string;
-  chapterOrder: number;
-  recordedAt: string;
-  gate: PreSceneGate;
 }
 
 export async function persistPreSceneGate(input: {

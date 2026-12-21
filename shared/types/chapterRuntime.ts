@@ -8,11 +8,13 @@ import { preSceneGateSchema } from "./chapterRuntime/preSceneGateSchemas.js";
 export {
   preSceneAdjudicationSchema,
   preSceneGateSchema,
+  storedPreSceneGateSchema,
 } from "./chapterRuntime/preSceneGateSchemas.js";
 export type {
   PreSceneAdjudication,
   PreSceneGate,
   PreSceneGateDecision,
+  StoredPreSceneGate,
 } from "./chapterRuntime/preSceneGateSchemas.js";
 import { styleSignalPolicySchema } from "./styleEngine.js";
 import { carryoverSourceProperNounsSchema } from "./creativeCarryoverContract.js";

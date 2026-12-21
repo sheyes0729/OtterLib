@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ChevronDown, ShieldCheck } from "lucide-react";
+import { getChapterPreSceneGate } from "@/api/directorNext";
+import { queryKeys } from "@/api/queryKeys";
+import { i18n as uiI18n, useTranslation as useUiTranslation } from "@/i18n";
+import { cn } from "@/lib/utils";
+import type { WorkspaceCharacter } from "./model";
+
+export function PreSceneGatePanel({ novelId, chapterId, characters }: {
+  novelId: string;
+  chapterId: string;
+  characters: WorkspaceCharacter[];
+}) {
+  useUiTranslation("directorNext");
+  const [open, setOpen] = useState(false);
+  const query = useQuery({
+    queryKey: queryKeys.novels.chapterPreSceneGate(novelId, chapterId),
+    queryFn: () => getChapterPreSceneGate(novelId, chapterId),
+    enabled: Boolean(novelId && chapterId),
+    retry: false,
+  });
+  const record = query.data?.data ?? null;
+  if (!record) return null;
+  const gate = record.gate;
+  const hasAuthorReview = gate.adjudication?.authorReviewRequired || gate.conflicts.some((item) => item.requiresAuthorReview);
+  const characterById = new Map(characters.map((character) => [character.id, character]));
+
+  return (
+    <section className={cn(
+      "app-page-enter overflow-hidden rounded-lg bg-muted/25",
+      hasAuthorReview && "bg-warning/[0.08]",
+    )} aria-label={uiI18n.t("preSceneGatePanelTitle", { ns: "directorNext" })}>
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {hasAuthorReview ? <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden="true" /> : <ShieldCheck className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+          <span className="truncate font-medium">{uiI18n.t("preSceneGatePanelTitle", { ns: "directorNext" })}</span>
+          <span className="text-xs text-muted-foreground">{uiI18n.t(`preSceneGateStatus_${gate.adjudication?.status ?? gate.status}`, { ns: "directorNext" })}</span>
+        </span>
+        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <div className="space-y-4 border-t border-border/50 px-3.5 py-3 text-xs leading-5">
+          <p className="text-muted-foreground">{gate.adjudication?.summary || gate.summary}</p>
+          {gate.decisions.map((decision) => {
+            const character = characterById.get(decision.characterId);
+            return (
+              <div key={decision.characterId} className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-medium text-foreground">{decision.characterName}</h3>
+                  {decision.emotionalStance ? <span className="text-muted-foreground">{decision.emotionalStance}</span> : null}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Info label={uiI18n.t("preSceneGateFoundation", { ns: "directorNext" })} value={character?.moralLine || uiI18n.t("preSceneGateNoFoundation", { ns: "directorNext" })} />
+                  <Info label={uiI18n.t("preSceneGateDynamicState", { ns: "directorNext" })} value={[character?.currentState, character?.currentGoal ? `${uiI18n.t("actionGoalLabel", { ns: "directorNext" })}${character.currentGoal}` : "", decision.pressure].filter(Boolean).join("；") || uiI18n.t("noStateDescription", { ns: "directorNext" })} />
+                  <Info label={uiI18n.t("preSceneGateKnownFacts", { ns: "directorNext" })} value={decision.knownFacts.join("；") || uiI18n.t("preSceneGateNone", { ns: "directorNext" })} />
+                  <Info label={uiI18n.t("preSceneGateBlindSpots", { ns: "directorNext" })} value={decision.blindSpots.join("；") || uiI18n.t("preSceneGateNone", { ns: "directorNext" })} />
+                </div>
+                <p><span className="text-muted-foreground">{uiI18n.t("preSceneGatePreferredAction", { ns: "directorNext" })}</span>{decision.preferredAction}</p>
+                {decision.refusalReason ? <p><span className="text-muted-foreground">{uiI18n.t("preSceneGateRefusalReason", { ns: "directorNext" })}</span>{decision.refusalReason}</p> : null}
+                {gate.adjudication?.adjustments.filter((item) => item.characterId === decision.characterId).map((item) => (
+                  <p key={`${item.characterId}-${item.adjustedApproach}`} className="rounded-md bg-background/70 px-2.5 py-2"><span className="text-muted-foreground">{uiI18n.t("preSceneGateAdjudication", { ns: "directorNext" })}</span>{item.adjustedApproach} · {item.rationale}</p>
+                ))}
+              </div>
+            );
+          })}
+          {hasAuthorReview ? <p className="rounded-md bg-warning/10 px-2.5 py-2 text-warning">{uiI18n.t("preSceneGateAuthorReview", { ns: "directorNext" })}</p> : null}
+          <p className="text-[11px] text-muted-foreground">{uiI18n.t("preSceneGateReadOnlyNote", { ns: "directorNext" })}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return <p><span className="text-muted-foreground">{label}</span>{value}</p>;
+}

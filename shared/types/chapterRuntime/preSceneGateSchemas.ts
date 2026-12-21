@@ -58,6 +58,14 @@ export const preSceneGateSchema = z.object({
   adjudication: preSceneAdjudicationSchema.nullable().optional(),
 });
 
+export const storedPreSceneGateSchema = z.object({
+  chapterId: z.string(),
+  chapterOrder: z.number().int().nonnegative(),
+  recordedAt: z.string(),
+  gate: preSceneGateSchema,
+});
+
 export type PreSceneGate = z.infer<typeof preSceneGateSchema>;
 export type PreSceneGateDecision = z.infer<typeof preSceneGateDecisionSchema>;
 export type PreSceneAdjudication = z.infer<typeof preSceneAdjudicationSchema>;
+export type StoredPreSceneGate = z.infer<typeof storedPreSceneGateSchema>;
