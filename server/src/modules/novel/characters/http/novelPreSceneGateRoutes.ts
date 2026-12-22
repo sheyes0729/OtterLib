@@ -6,6 +6,11 @@ import type { ZodTypeAny } from "zod";
 import { AppError } from "../../../../middleware/errorHandler";
 import { prisma } from "../../../../db/prisma";
 import { persistPreSceneGateResolution } from "../../../../services/novel/runtime/preSceneGate";
+import { growthDecisionSchema, type GrowthDecision } from "@ai-novel/shared/types/chapterRuntime";
+import { decideGrowth, readGrowth } from "../../../../services/novel/characters/growth";
+import { withSqliteRetry } from "../../../../db/sqliteRetry";
+import { novelEventBus } from "../../../../events/publisher";
+import { queueRagUpsert } from "../../../../services/novel/novelCoreSupport";
 
 interface RegisterNovelPreSceneGateRoutesInput {
   router: Router;
@@ -14,6 +19,25 @@ interface RegisterNovelPreSceneGateRoutesInput {
 }
 
 export function registerNovelPreSceneGateRoutes(input: RegisterNovelPreSceneGateRoutesInput): void {
+  const path = "/:id/chapters/:chapterId/character-growth";
+  input.router.get(path, validate({ params: input.chapterParamsSchema }), async (req, res, next) => {
+    try {
+      const { id, chapterId } = req.params as { id: string; chapterId: string };
+      res.json({ success: true, data: await readGrowth(prisma, id, chapterId) });
+    } catch (error) { next(error); }
+  });
+  input.router.post(path, validate({ params: input.chapterParamsSchema, body: growthDecisionSchema }), async (req, res, next) => {
+    try {
+      const { id, chapterId } = req.params as { id: string; chapterId: string };
+      const data = await withSqliteRetry(() => prisma.$transaction(tx =>
+        decideGrowth(tx, id, chapterId, req.body as GrowthDecision)), { label: "character.growth" });
+      if (data.approved) {
+        queueRagUpsert("character", data.characterId);
+        await novelEventBus.emit({ type: "character:changed", payload: { novelId: id, characterId: data.characterId } });
+      }
+      res.json({ success: true, data });
+    } catch (error) { next(error); }
+  });
   input.router.get(
     "/:id/chapters/:chapterId/pre-scene-gate",
     validate({ params: input.chapterParamsSchema }),

@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { createCharacterNameIndex } from "@ai-novel/shared/characters";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
 import { runStructuredPrompt } from "../../../../prompting/core/promptRunner";
+import { sceneChoicePrompt } from "../../../../prompting/prompts/novel/sceneChoice.prompts";
+import { isolateSceneChoice, sceneCandidates } from "./sceneChoice";
 import { prisma } from "../../../../db/prisma";
 import { PRE_SCENE_GATE_ARTIFACT_TYPE, PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE } from "../../../../modules/director";
 import {
@@ -16,6 +18,7 @@ import {
 } from "../../../../prompting/prompts/novel/preSceneAdjudication.prompts";
 
 type GateOptions = {
+  canDeepen?: () => Promise<boolean>;
   novelId: string;
   provider?: LLMProvider;
   model?: string;
@@ -257,6 +260,7 @@ function formatGateForAdjudication(gate: PreSceneGate): string {
   return [
     `Gate status=${gate.status}`,
     `Gate summary=${gate.summary}`,
+    gate.focus ? "关键场景独立选择=" + JSON.stringify(gate.focus) : "",
     ...gate.decisions.map((decision) => [
       `- ${decision.characterId} / ${decision.characterName}`,
       `  immediateWant=${decision.immediateWant}`,
@@ -297,7 +301,7 @@ function mergeObservability(base: PreSceneGateObservability, result: { meta: { t
   const usage = result.meta.tokenUsage;
   return {
     ...base,
-    adjudicationPromptVersion: preSceneAdjudicationPrompt.version,
+    contextFingerprint: createHash("sha256").update(base.contextFingerprint + contextFingerprint(result)).digest("hex"),
     callCount: base.callCount + 1,
     estimatedInputTokens: base.estimatedInputTokens + result.context.blocks
       .filter((block) => result.context.selectedBlockIds.includes(block.id))
@@ -324,6 +328,7 @@ async function adjudicateGate(
     contextBlocks: buildPreSceneAdjudicationContextBlocks({
       mission: [
         `章节目标：${writeContext.chapterMission.objective}`,
+        gate.focus ? "对应场景：" + JSON.stringify(writeContext.scenePlan?.scenes[gate.focus.sceneIndex - 1]).slice(0, 900) : "",
         `章节预期：${writeContext.chapterMission.expectation}`,
         writeContext.chapterMission.summary ? `章节概要：${writeContext.chapterMission.summary}` : "",
         writeContext.chapterMission.taskSheet ? `任务单：${writeContext.chapterMission.taskSheet}` : "",
@@ -346,7 +351,8 @@ async function adjudicateGate(
     },
   });
   if (contextPackage.preSceneGateObservability) {
-    contextPackage.preSceneGateObservability = mergeObservability(contextPackage.preSceneGateObservability, result);
+    contextPackage.preSceneGateObservability = { ...mergeObservability(contextPackage.preSceneGateObservability, result),
+      adjudicationPromptVersion: preSceneAdjudicationPrompt.version };
   }
   const participants = writeContext.participants;
   const byId = new Map(participants.map((item) => [item.id, item]));
@@ -387,6 +393,7 @@ export async function ensurePreSceneGate(
     contextBlocks: buildPreSceneGateContextBlocks({
       mission: [
         `章节标题：${writeContext.chapterMission.title}`,
+        writeContext.scenePlan?.scenes.length ? "场景卡（编号从 1 开始）\n" + sceneCandidates(writeContext) : "",
         `章节目标：${writeContext.chapterMission.objective}`,
         `章节预期：${writeContext.chapterMission.expectation}`,
         writeContext.chapterMission.summary ? `章节概要：${writeContext.chapterMission.summary}` : "",
@@ -412,8 +419,39 @@ export async function ensurePreSceneGate(
     },
   });
   contextPackage.preSceneGateObservability = toObservability(result, preSceneGatePrompt.version);
-  const gate = normalizeGate(result.output, contextPackage);
-  if (gate.status !== "aligned" || gate.conflicts.length > 0) {
+  const { nomination, ...chapter } = result.output;
+  const gate = normalizeGate(chapter, contextPackage);
+  if (nomination) {
+    const observation = contextPackage.preSceneGateObservability;
+    const isolated = isolateSceneChoice(writeContext, gate, nomination);
+    if (!isolated) observation.focusStatus = "invalid_target";
+    else if (options.canDeepen && !(await options.canDeepen())) observation.focusStatus = "budget_limited";
+    else {
+      observation.focusPromptVersion = sceneChoicePrompt.version;
+      try {
+        const choice = await runStructuredPrompt({
+          asset: sceneChoicePrompt, promptInput: {}, contextBlocks: [isolated.block],
+          options: { provider: options.provider, model: options.model, temperature: 0.25, reasoningEnabled: false,
+            maxTokens: 600, novelId: options.novelId, chapterId: contextPackage.chapter.id,
+            stage: "chapter_scene_choice", sceneIndex: nomination.sceneIndex, triggerReason: "chapter_initial_draft" },
+        });
+        contextPackage.preSceneGateObservability = mergeObservability(observation, choice);
+        gate.focus = { ...choice.output, ...isolated.identity };
+        gate.adjudication = await adjudicateGate(gate, contextPackage, options);
+        contextPackage.preSceneGateObservability.focusStatus = "completed";
+      } catch (error) {
+        delete gate.focus;
+        const stats = contextPackage.preSceneGateObservability;
+        stats.focusStatus = "unavailable";
+        stats.callCount++;
+        stats.promptTokens = stats.completionTokens = stats.totalTokens = null;
+        console.warn("[scene-choice] keeping chapter decision", contextPackage.chapter.id,
+          error instanceof Error ? error.message : String(error));
+      }
+    }
+  }
+  if (!gate.adjudication && contextPackage.preSceneGateObservability.callCount < 3
+    && (gate.status !== "aligned" || gate.conflicts.length > 0)) {
     gate.adjudication = await adjudicateGate(gate, contextPackage, options);
   }
   contextPackage.preSceneGate = gate;

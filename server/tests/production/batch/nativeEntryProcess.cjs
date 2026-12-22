@@ -65,7 +65,7 @@ function installNativeTransport(respond){
 }
 async function main(){
  if(!process.env.KERNEL_TEST_REPLAY)await prepareNativeFixture();
- const ooc = ['character-ooc','character-stale','character-manual'].includes(process.env.KERNEL_TEST_CASE);
+ const ooc = ['character-ooc','character-stale','character-manual','character-growth'].includes(process.env.KERNEL_TEST_CASE);
  if(ooc && !process.env.KERNEL_TEST_REPLAY) await db.character.update({where:{id:'hero'},data:{moralLine:'从不偷看私信'}});
  const{calls}=installNativeTransport(ooc ? require('./characterReviewFixture.cjs').respond : undefined);
  const {createDirectorProductionOptions}=require('../../../dist/app/director/productionComposition');
@@ -102,6 +102,11 @@ async function main(){
     status:'completed',usage:{totalTokens:16000},startedAt:new Date(0),finishedAt:new Date(1)});
  }
  const result=await options.stepRegistry.get('chapter_batch')(context);
+ if(process.env.KERNEL_TEST_CASE==='character-growth'){
+  const writer=calls.find(row=>row.task==='writer');
+  assert.match(writer?.text??'',/第2场《线索推进2》仅供主角表演参考/);
+  assert.match(writer.text,/先向守卫核实药方/);
+ }
  const units=await db.productionUnitRun.findMany({where:{ownerKey:`director_next:${contract.runId}:chapter_batch`}});
  console.log(JSON.stringify({result,http,calls:calls.map(row=>row.task),outputTokens:calls.map(row=>({task:row.task,maxTokens:row.maxTokens})),units:units.map(row=>({progress:JSON.parse(row.progressJson),artifacts:JSON.parse(row.stageArtifactsJson)})),
   chapters:await db.chapter.findMany({where:{novelId:'novel-1'},select:{content:true,generationState:true,chapterStatus:true}}),jobs:await db.generationJob.count(),

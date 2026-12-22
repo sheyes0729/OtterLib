@@ -191,6 +191,7 @@ function buildPreSceneGateContextBlock(writeContext: ChapterWriteContext): Promp
       "以下是写作前对参与角色的局部判断。它约束人物如何选择和犹豫，不是强制剧情命令。人物底色和已知范围优先于章节细纲。",
       `闸门状态：${gate.status}`,
       `总体判断：${gate.summary}`,
+      gate.focus ? `第${gate.focus.sceneIndex}场《${gate.focus.title}》仅供${gate.focus.characterName}表演参考：${gate.focus.action}。收益：${gate.focus.benefit}。代价：${gate.focus.cost}。改变心意的条件：${gate.focus.condition}。不要补写解释性独白，不得将条件当成事实。` : "",
       decisions,
       conflicts.length ? `冲突标记：\n${conflicts.join("\n")}` : "",
       gate.directorNotes.length ? `导演备注：${gate.directorNotes.join("；")}` : "",

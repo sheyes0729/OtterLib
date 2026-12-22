@@ -26,6 +26,7 @@ export function nativeWriterContext({ db, budget }: NativeStageDependencies): Re
         provider: run.snapshots.model.provider,
         model: run.snapshots.model.model,
         temperature: 0.25,
+        canDeepen: async () => (await budget.read(run.progress.unit)).remaining >= draftBudget + 600 + 1800,
       }) : prepared.contextPackage.preSceneGate;
       if (gate) {
         await persistPreSceneGate({

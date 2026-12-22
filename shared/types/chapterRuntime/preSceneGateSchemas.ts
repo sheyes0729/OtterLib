@@ -6,6 +6,8 @@ const optionalText = z.string().trim().max(260).nullable().optional();
 export const preSceneGateObservabilitySchema = z.object({
   contextFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   gatePromptVersion: z.string().trim().min(1),
+  focusPromptVersion: z.string().optional(),
+  focusStatus: z.enum(["completed", "unavailable", "budget_limited", "invalid_target"]).optional(),
   adjudicationPromptVersion: z.string().trim().nullable().optional(),
   callCount: z.number().int().nonnegative(),
   estimatedInputTokens: z.number().int().nonnegative(),
@@ -60,7 +62,22 @@ export const preSceneAdjudicationSchema = z.object({
   authorReviewRequired: z.boolean().default(false),
 });
 
+export const sceneChoiceSchema = z.object({
+  inclination: z.enum(["act", "hesitate", "refuse"]),
+  action: z.string().trim().min(1).max(120),
+  benefit: z.string().trim().min(1).max(100),
+  cost: z.string().trim().min(1).max(100),
+  condition: z.string().trim().min(1).max(120),
+});
+
 export const preSceneGateSchema = z.object({
+  focus: sceneChoiceSchema.extend({
+    sceneIndex: z.number().int().positive(),
+    sceneKey: z.string().min(1),
+    title: z.string().min(1),
+    characterId: shortText,
+    characterName: shortText,
+  }).optional(),
   version: z.literal("v1"),
   status: z.enum(["aligned", "adjusted", "conflict"]),
   summary: shortText,

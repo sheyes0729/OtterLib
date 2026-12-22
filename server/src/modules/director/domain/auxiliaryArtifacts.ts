@@ -27,6 +27,7 @@ export const BATCH_STAGE_SUMMARY_ARTIFACT_TYPE = "director_batch_stage_summary";
 export const BATCH_STAGE_SUMMARY_SETTINGS_TYPE = "director_batch_stage_summary_settings";
 export const BOOK_EDIT_QUEUE_ARTIFACT_TYPE = "book_edit_queue";
 export const PRE_SCENE_GATE_ARTIFACT_TYPE = "chapter_pre_scene_gate";
+export const CHARACTER_GROWTH_ARTIFACT_TYPE = "chapter_character_growth";
 export const PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE = "chapter_pre_scene_gate_resolution";
 
 export const AUXILIARY_DIRECTOR_ARTIFACT_TYPES = [
@@ -42,6 +43,7 @@ export const AUXILIARY_DIRECTOR_ARTIFACT_TYPES = [
   BATCH_STAGE_SUMMARY_SETTINGS_TYPE,
   BOOK_EDIT_QUEUE_ARTIFACT_TYPE,
   PRE_SCENE_GATE_ARTIFACT_TYPE,
+  CHARACTER_GROWTH_ARTIFACT_TYPE,
   PRE_SCENE_GATE_RESOLUTION_ARTIFACT_TYPE,
 ] as const;
 

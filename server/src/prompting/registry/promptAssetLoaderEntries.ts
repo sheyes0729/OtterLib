@@ -9,8 +9,9 @@ export interface PromptAssetLoaderEntry {
 }
 
 export const promptAssetLoaderEntries: PromptAssetLoaderEntry[] = [
-  { key: "novel.chapter.pre_scene_gate@v1", load: () => require("../prompts/novel/preSceneGate.prompts").preSceneGatePrompt as UnknownPromptAsset },
-  { key: "novel.chapter.pre_scene_adjudication@v1", load: () => require("../prompts/novel/preSceneAdjudication.prompts").preSceneAdjudicationPrompt as UnknownPromptAsset },
+  { key: "novel.chapter.pre_scene_gate@v2", load: () => require("../prompts/novel/preSceneGate.prompts").preSceneGatePrompt as UnknownPromptAsset },
+  { key: "novel.chapter.scene_choice@v1", load: () => require("../prompts/novel/sceneChoice.prompts").sceneChoicePrompt as UnknownPromptAsset },
+  { key: "novel.chapter.pre_scene_adjudication@v2", load: () => require("../prompts/novel/preSceneAdjudication.prompts").preSceneAdjudicationPrompt as UnknownPromptAsset },
   { key: "outline.volume_review@v1", load: () => require("../prompts/outline/volumeReview.prompt").outlineVolumeReviewPrompt as UnknownPromptAsset },
   { key: "novel.director.cast_dialogue@v1", load: () => require("../prompts/novel/character/castReviewDialogue.prompt").castReviewDialoguePrompt as UnknownPromptAsset },
   { key: "novel.director.character_profile_dialogue@v2", load: () => require("../prompts/novel/character/characterProfileDialogue.prompt").characterProfileDialoguePrompt as UnknownPromptAsset },
@@ -370,7 +371,7 @@ export const promptAssetLoaderEntries: PromptAssetLoaderEntry[] = [
     load: () => require("../prompts/novel/coreGeneration.prompts").novelChapterHookPrompt as UnknownPromptAsset,
   },
   {
-    key: "novel.chapter.acceptance_assessment@v25",
+    key: "novel.chapter.acceptance_assessment@v26",
     load: () => require("../prompts/novel/chapterAcceptance.prompts").chapterAcceptanceAssessmentPrompt as UnknownPromptAsset,
   },
   {

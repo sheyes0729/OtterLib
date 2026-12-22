@@ -30,6 +30,7 @@ import { ChapterVersionsDialog } from "./history/ChapterVersionsDialog";
 import { resolveWorkspaceChapterProvenance } from "./chapterProvenance";
 import { ChapterChangeReportPanel } from "./changes/ChapterChangeReportPanel";
 import { PreSceneGatePanel } from "./PreSceneGatePanel";
+import { CharacterGrowthPanel } from "./CharacterGrowthPanel";
 import { locateEvidenceParagraph } from "./changes/proseEvidenceLocate";
 import {
   ChapterDraftSessionBanner,
@@ -876,6 +877,10 @@ export function ChapterReader({
       ) : null}
 
       {!isPreview ? <PreSceneGatePanel novelId={novelId} chapterId={chapter.id} characters={characters} /> : null}
+      {!isPreview && !isEditing && !isWriting && edition.content?.trim() ? (
+        <CharacterGrowthPanel key={chapter.id} novelId={novelId} chapterId={chapter.id}
+          revision={`${chapter.updatedAt}:${chapter.wordCount}`} />
+      ) : null}
 
       {showReviewDebt && chapter.qualityDebt ? (
         <div className="app-page-enter space-y-2 rounded-lg bg-warning/[0.08] px-3.5 py-3 text-sm" role="status">

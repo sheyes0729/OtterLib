@@ -13,7 +13,7 @@ import type {
 } from "@ai-novel/shared/types/director/workspaceStatus";
 import type {DirectorRuntimeStatus, DirectorRecordWarning} from "@ai-novel/shared/types/director/runtimeStatus";
 import type { CharacterForwardPlanNotice } from "@ai-novel/shared/types/characterForwardAdjustment";
-import type { StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
+import type { GrowthDecision, GrowthRecord, StoredPreSceneGate } from "@ai-novel/shared/types/chapterRuntime";
 
 export type DirectorMode = "queued" | "running" | "waiting_gate" | "paused" | "completed" | "failed" | "cancelled";
 export type DirectorDriver = "auto" | "assisted";
@@ -172,6 +172,19 @@ export async function getChapterContractPreview(novelId:string,chapterId:string)
   return (await apiClient.get<ApiResponse<import("@ai-novel/shared/types/director/chapterContract/preview").ChapterContractPreview>>(
     `/director-next/novels/${encodeURIComponent(novelId)}/chapters/${encodeURIComponent(chapterId)}/contract-preview`,
     {errorPresentation:"inline"})).data;
+}
+
+const growthPath = (novelId: string, chapterId: string) =>
+  `/novels/${encodeURIComponent(novelId)}/chapters/${encodeURIComponent(chapterId)}/character-growth`;
+
+export async function getChapterGrowth(novelId: string, chapterId: string) {
+  return (await apiClient.get<ApiResponse<GrowthRecord[]>>(growthPath(novelId, chapterId),
+    { errorPresentation: "inline" })).data;
+}
+
+export async function decideChapterGrowth(novelId: string, chapterId: string, decision: GrowthDecision) {
+  return (await apiClient.post<ApiResponse<{ characterId: string; approved: boolean }>>(growthPath(novelId, chapterId),
+    decision, { errorPresentation: "inline" })).data;
 }
 
 export async function getChapterPreSceneGate(novelId: string, chapterId: string): Promise<ApiResponse<StoredPreSceneGate | null>> {

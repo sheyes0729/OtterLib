@@ -10,7 +10,7 @@ export interface PreSceneAdjudicationPromptInput {
 
 export const preSceneAdjudicationPrompt: PromptAsset<PreSceneAdjudicationPromptInput, PreSceneAdjudication> = {
   id: "novel.chapter.pre_scene_adjudication",
-  version: "v1",
+  version: "v2",
   taskType: "planner",
   mode: "structured",
   language: "zh",
@@ -24,6 +24,7 @@ export const preSceneAdjudicationPrompt: PromptAsset<PreSceneAdjudicationPromptI
   render: (input, context) => [
     new SystemMessage([
       "你是章节导演裁决器。你只处理人物底色与章节安排之间的局部冲突。",
+      "若有关键场景独立选择，结合对应场景的实际阻力裁决。拒绝与犹豫必须得到尊重，必要时改变实现方式或使用现有筹码。不得把未来结果或他人秘密提前交给角色。无法调和就标记需要作者介入，禁止改底色。",
       "只输出合法 JSON，不输出 Markdown、解释或隐藏思维链。",
       "人物底色、道德红线和信息盲区优先。允许改变事件实现方式、补充合理筹码或延后兑现，但不能自动改变人物底色。",
       "如果存在可以安全调和的方案，status=adjusted 并给出逐角色 adjustments。只有无法调和时才 status=conflict，并把 authorReviewRequired 设为 true。",
