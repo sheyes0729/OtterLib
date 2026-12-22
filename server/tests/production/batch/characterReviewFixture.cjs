@@ -11,9 +11,19 @@ const newRule = "他改了自己的规矩，只有救命才准拆信。";
 const growthBody = body.replace(quote, "孩子就快断气，药方夹在信中。" + quote + "他当面致歉。" + newRule);
 function respond(configuration, text, output) {
   const growth = process.env.KERNEL_TEST_CASE === "character-growth";
+  if (growth && configuration.taskType === "planner" && text.includes("压力类型仅是假设处境")) {
+    return { inclination:"refuse", action:"先向守卫核实", benefit:"不窥探隐私", cost:"可能耽误救人", condition:"确定有人遇险" };
+  }
+  if (growth && configuration.taskType === "planner" && text.includes("章节导演裁决器")) {
+    return { status:"adjusted", summary:"先核实再救人", adjustments:[{
+      characterId:"hero", characterName:"主角", originalExpectation:"立即拆信",
+      adjustedApproach:"先向守卫核实药方", rationale:"确保确有救命需要", preservesFoundation:true,
+    }] };
+  }
   if (growth && configuration.taskType === "writer") return growthBody;
   if (configuration.taskType === "writer") return body;
   if (configuration.taskType === "planner") return {
+    ...(growth ? {nomination:{sceneIndex:2,characterId:"hero",pressure:"boundary"}} : {}),
     version: "v1", status: "aligned", summary: "归还钥匙", decisions: [
       { characterId: "hero", characterName: "主角", immediateWant: "进城", pressure: "守卫盘问",
         options: [{ label: "归还", benefit: "通行", cost: "失去钥匙", foundationFit: "aligned" }],

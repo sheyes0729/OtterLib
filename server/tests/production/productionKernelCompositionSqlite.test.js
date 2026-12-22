@@ -65,6 +65,13 @@ test('real entry saves a quality pause and resumes only reconciliation after the
 test('native V2 publishes evidence from selected prose but leaves the original foundation intact',async t=>{
  const f=await setup(t);
  const data=await invoke(f,'character-growth');
+ const row=await f.db.directorNextArtifact.findFirstOrThrow({where:{novelId:'novel-1',type:'chapter_pre_scene_gate',scope:'chapter-1'}});
+ const gate=require('@ai-novel/shared/types/chapterRuntime').storedPreSceneGateSchema.parse(JSON.parse(row.contentRef));
+ assert.equal(gate.gate.focus.sceneKey,'scene-2');
+ assert.equal(gate.gate.focus.inclination,'refuse');
+ assert.equal(gate.gate.adjudication.adjustments[0].adjustedApproach,'先向守卫核实药方');
+ assert.equal(gate.observability.callCount,3);
+ assert.equal(data.calls.filter(task=>task==='planner').length,3);
  assert.equal(data.result.stopSignal,undefined,JSON.stringify(data.result));
  assert.ok(!data.calls.includes('repair'));
  const {readGrowth}=require('../../dist/services/novel/characters/growth');
