@@ -10,17 +10,23 @@ import { ensurePreSceneGate, persistPreSceneGate } from "../../../../services/no
 import type { NativeStageDependencies } from "./types";
 
 /** Same platform contract, sanitization and broker as the native chapter writer. */
-export function nativeWriterContext({ db }: NativeStageDependencies): RegisteredChapterWriterDependencies["resolveContext"] {
+export function nativeWriterContext({ db, budget }: NativeStageDependencies): RegisteredChapterWriterDependencies["resolveContext"] {
   return async (run, prepared) => {
     const chapterWriteContext = prepared.contextPackage.chapterWriteContext;
     if (!chapterWriteContext) throw new Error("Chapter runtime context is required before chapter generation.");
+    // The optional gate runs during description, before the kernel reserves the writer call.
+    // Leave top-ups, blocking and resume to the existing writer budget check.
+    const draftBudget = run.snapshots.profile.outputBudgets.draft;
+    const canPlan = draftBudget && prepared.contextPackage.characterPerspectiveEnabled && !prepared.contextPackage.preSceneGate
+      && chapterWriteContext.participants.length > 0
+      && (await budget.read(run.progress.unit)).remaining >= draftBudget;
     try {
-      const gate = await ensurePreSceneGate(prepared.contextPackage, {
+      const gate = canPlan ? await ensurePreSceneGate(prepared.contextPackage, {
         novelId: run.progress.unit.novelId,
         provider: run.snapshots.model.provider,
         model: run.snapshots.model.model,
         temperature: 0.25,
-      });
+      }) : prepared.contextPackage.preSceneGate;
       if (gate) {
         await persistPreSceneGate({
           novelId: run.progress.unit.novelId,
