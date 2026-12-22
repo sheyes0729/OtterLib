@@ -65,7 +65,9 @@ function installNativeTransport(respond){
 }
 async function main(){
  if(!process.env.KERNEL_TEST_REPLAY)await prepareNativeFixture();
- const{calls}=installNativeTransport();
+ const ooc = ['character-ooc','character-stale','character-manual'].includes(process.env.KERNEL_TEST_CASE);
+ if(ooc && !process.env.KERNEL_TEST_REPLAY) await db.character.update({where:{id:'hero'},data:{moralLine:'从不偷看私信'}});
+ const{calls}=installNativeTransport(ooc ? require('./characterReviewFixture.cjs').respond : undefined);
  const {createDirectorProductionOptions}=require('../../../dist/app/director/productionComposition');
  const options=createDirectorProductionOptions();
  const contract=options.contractFactory({runId:'live-entry',novelId:'novel-1',driver:'auto',stepIdsInScope:['chapter_batch'],launchInput:{

@@ -5,7 +5,7 @@ test('dynamic examples and advanced templates retain tail hint placement',()=>{f
 
 test('updated production assets resolve through registry at their exact versions', () => {
   const { getRegisteredPromptAsset } = require('../dist/prompting/registry');
-  for (const [id, version] of [['novel.chapter.writer', 'v11'], ['novel.chapter.acceptance_assessment', 'v24'], ['novel.review.patch', 'v12'], ['novel.review.chapter', 'v3'], ['novel.review.repair', 'v4'], ['novel.chapter.artifact_delta.extract', 'v11'], ['novel.payoff_ledger.sync', 'v8'], ['style.detection', 'v10'], ['style.rewrite', 'v4']]) {
+  for (const [id, version] of [['novel.chapter.writer', 'v11'], ['novel.chapter.acceptance_assessment', 'v25'], ['novel.review.patch', 'v13'], ['novel.review.chapter', 'v3'], ['novel.review.repair', 'v4'], ['novel.chapter.artifact_delta.extract', 'v11'], ['novel.payoff_ledger.sync', 'v8'], ['style.detection', 'v10'], ['style.rewrite', 'v4']]) {
     const asset = getRegisteredPromptAsset(id, version);
     assert.ok(asset, `${id}@${version} must be registered`);
     assert.equal(asset.version, version);
@@ -31,7 +31,7 @@ test('no rendered prompt places a system message after the first non-system mess
     assertSystemOnlyAtPrefix(template.messages.map((m) => m.role), `creationFlow:${key}`);
   }
 
-  const patchAsset = getRegisteredPromptAsset('novel.review.patch', 'v12');
+  const patchAsset = getRegisteredPromptAsset('novel.review.patch', 'v13');
   const withHint = preparePromptExecution({
     asset: patchAsset,
     promptInput: {
@@ -51,8 +51,8 @@ test('no rendered prompt places a system message after the first non-system mess
       issuesJson: '[]',
     },
   }).messages;
-  assertSystemOnlyAtPrefix(withHint.map((m) => m._getType()), 'novel.review.patch@v12(withHint)');
-  assertSystemOnlyAtPrefix(withoutHint.map((m) => m._getType()), 'novel.review.patch@v12(withoutHint)');
+  assertSystemOnlyAtPrefix(withHint.map((m) => m._getType()), 'novel.review.patch@v13(withHint)');
+  assertSystemOnlyAtPrefix(withoutHint.map((m) => m._getType()), 'novel.review.patch@v13(withoutHint)');
   assert.equal(withHint[0].content, withoutHint[0].content, 'modeHint must not invalidate messageIndex=0 cache prefix');
   assert.ok(String(withHint.at(-1).content).includes('修复重点：只做局部补丁，保持原有节奏'));
 });

@@ -4,6 +4,7 @@ import { isAdaptationProperNounPatch } from "../../../../prompting/prompts/novel
 import type { ChapterAcceptanceAssessmentOutput } from "../../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import type { AcceptanceVerdict } from "../../domain";
 import { hashProductionContent } from "../../application";
+import { isLocalOoc, isReviewOoc } from "../../../../prompting/prompts/novel/acceptance";
 
 /** Projects the validated assessment and deterministic chapter findings into the production policy. */
 export function projectAcceptance(input: {
@@ -22,7 +23,9 @@ export function projectAcceptance(input: {
   const adaptationPatch = assessment.riskTags.includes(ADAPTATION_SOURCE_PROPER_NOUN_LEAK)
     && assessment.repairDirectives.some(directive => isAdaptationProperNounPatch(directive, assessment.blockingIssues));
   const issues: AcceptanceVerdict["issues"][number][] = assessment.blockingIssues.map(issue => ({
-    code: issue.code, severity: issue.severity, patchable: patch && (issue.category !== "voice" || isStyleIssueRewritable(issue)),
+    code: issue.code, severity: issue.severity, patchable: patch && !isReviewOoc(issue.code)
+      && (issue.category !== "voice" || isStyleIssueRewritable(issue)),
+    ...(isLocalOoc(issue.code) ? { nonBlocking: true as const } : {}),
     ...(adaptationPatch && issue.code === ADAPTATION_SOURCE_PROPER_NOUN_LEAK ? { nonBlocking: true as const } : {}),
   }));
   for (const code of ["acceptance_gate_unavailable", "style_review_unavailable"]) {

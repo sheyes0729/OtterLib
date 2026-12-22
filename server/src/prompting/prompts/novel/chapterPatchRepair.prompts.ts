@@ -15,6 +15,7 @@ export interface ChapterPatchRepairPromptInput {
   issuesJson: string;
   modeHint?: string;
   styleProtection?: string;
+  characterTargets?: Array<{ code: string; quote: string; patch: boolean }>;
 }
 
 export const chapterPatchRepairPrompt: PromptAsset<
@@ -22,7 +23,7 @@ export const chapterPatchRepairPrompt: PromptAsset<
   ChapterPatchRepairPlan
 > = {
   id: "novel.review.patch",
-  version: "v12",
+  version: "v13",
   taskType: "repair",
   mode: "structured",
   language: "zh",
@@ -112,6 +113,10 @@ export const chapterPatchRepairPrompt: PromptAsset<
         "",
         "【问题清单】",
         input.issuesJson,
+        ...(input.characterTargets?.length ? [
+          "【人物纠正范围】" + JSON.stringify(input.characterTargets),
+          "仅 patch=true 可改。issueIds 引用对应 code，targetExcerpt 逐字使用该 quote，只替换这一句。其他补丁不得触碰该句或待复核原句。保留人物底线、事件结果和读者先知，只调整行动、对白、消息来源或已有筹码，不编造新线索，不增加解释性独白。替换不超过原句加80字且最多240字。无法安全修正时保留原句。",
+        ] : []),
         input.styleProtection ? `【写法修改许可与保护】\n${input.styleProtection}` : "",
         "",
         "请输出局部补丁 JSON。",

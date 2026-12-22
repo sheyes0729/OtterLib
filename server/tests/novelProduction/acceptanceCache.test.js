@@ -118,10 +118,19 @@ test("cache identity renders effective context, overrides and model without vola
     "../../../../prompting/context/promptContextResolution": { resolvePromptContextBlocksForAsset: async () => ({ blocks: [state.context] }) },
     "../../../../prompting/prompts/novel/chapterLayeredContext": { buildChapterReviewContextBlocks: () => [] },
     "../../../../prompting/prompts/novel/chapterAcceptance.prompts": { chapterAcceptanceAssessmentPrompt: asset,
+      characterReviewSources: require('../../dist/prompting/prompts/novel/chapterAcceptance.prompts').characterReviewSources,
       resolveChapterAcceptanceOutputTokens: require('../../dist/prompting/prompts/novel/chapterAcceptance.prompts').resolveChapterAcceptanceOutputTokens },
   });
   const input = { novelId: "n", chapterId: "c", novelTitle: "N", chapterTitle: "C", chapterOrder: 1, content: "draft", contextPackage: { generatedAt: "old" } };
   const original = await buildAcceptanceCacheIdentity(input);
+  const characterInput = { ...input, contextPackage: { characterPerspectiveEnabled: true, chapterWriteContext: {
+    participants: [{ id: 'mo', name: '陈默', perspective: { foundation: { moralLine: '不窥探隐私' },
+      knowledge: { knownFacts: [], misbeliefs: [], information: [] } } }],
+  } } };
+  const characterIdentity = await buildAcceptanceCacheIdentity(characterInput);
+  assert.notEqual(characterIdentity, original);
+  characterInput.contextPackage.chapterWriteContext.participants[0].perspective.foundation.moralLine = '不欺骗客户';
+  assert.notEqual(await buildAcceptanceCacheIdentity(characterInput), characterIdentity);
   assert.match(original, /^[a-f0-9]{64}$/);
   assert.equal(await buildAcceptanceCacheIdentity({ ...input, contextPackage: { generatedAt: "new" } }), original);
   for (const key of Object.keys(state)) {

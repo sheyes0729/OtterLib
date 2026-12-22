@@ -1,8 +1,9 @@
 import type { ChapterAcceptanceAssessmentInput } from "../../../../../services/novel/runtime/ChapterAcceptanceAssessmentService";
 import type { ChapterPatchRepairInput } from "../../../../../services/novel/chapterPatchRepairService";
+import { characterPatchScope } from "../../../../../services/novel/runtime/repair/characterPatchScope";
 import type { PromptExecutionContext } from "../../../../../prompting/context/types";
 import type { PromptContextBlock } from "../../../../../prompting/core/promptTypes";
-import { chapterAcceptanceAssessmentPrompt, resolveChapterAcceptanceOutputTokens } from "../../../../../prompting/prompts/novel/chapterAcceptance.prompts";
+import { chapterAcceptanceAssessmentPrompt, characterReviewSources, resolveChapterAcceptanceOutputTokens } from "../../../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import { chapterPatchRepairPrompt } from "../../../../../prompting/prompts/novel/chapterPatchRepair.prompts";
 import { buildChapterReviewContextBlocks, buildChapterPatchRepairContextBlocks } from "../../../../../prompting/prompts/novel/chapterLayeredContext";
 import { isStyleIssueRewritable } from "@ai-novel/shared/types/styleEngine";
@@ -23,6 +24,7 @@ export async function buildKernelAcceptancePromptRequest(input: ChapterAcceptanc
   return {asset:chapterAcceptanceAssessmentPrompt,promptInput:{
     novelTitle:input.novelTitle,chapterOrder:input.chapterOrder,chapterTitle:input.chapterTitle,targetWordCount:input.targetWordCount ?? null,
     content:input.content,previousChapterContent:input.contextPackage.previousChapterContent,
+    characterSources:characterReviewSources(input.contextPackage),
     styleReviewEnabled:isAcceptanceStyleReviewEnabled(input.contextPackage),styleRuleIds:getAcceptanceStyleRuleIds(input.contextPackage),
     expectedNarrativePov:getAcceptanceNarrativePov(input.contextPackage),repairReviewBaseline:input.repairReviewBaseline,
     styleRewriteBaseline:input.styleRewriteBaseline,styleSignals:buildAcceptanceStyleSignals(input.contextPackage,input.content),
@@ -34,6 +36,7 @@ export async function buildKernelAcceptancePromptRequest(input: ChapterAcceptanc
 }
 
 export function buildKernelPatchPromptRequest(input: ChapterPatchRepairInput) {
+  const characterTargets = characterPatchScope(input.runtimePackage);
   const repairContext = input.repairContext ?? input.runtimePackage?.context.chapterRepairContext;
   const issuesJson = input.issuesJson ?? JSON.stringify(input.issues);
   const styleIssues = input.runtimePackage?.styleReview?.report?.violations ?? [];
@@ -46,7 +49,8 @@ export function buildKernelPatchPromptRequest(input: ChapterPatchRepairInput) {
   const protectedTerms = repairContext?.writeContext.characterHardFacts?.map(item=>item.name) ?? [];
   return {asset:chapterPatchRepairPrompt,promptInput:{
     novelTitle:input.novelTitle,chapterTitle:input.chapterTitle,chapterContent:input.content,issuesJson,modeHint:input.modeHint,
-    styleProtection:styleIssues.length ? JSON.stringify({allowedIssueIds,styleIssueIds:allowedStyleIds,
+    characterTargets,
+    styleProtection:styleIssues.length || characterTargets ? JSON.stringify({allowedIssueIds,styleIssueIds:allowedStyleIds,
       reportOnly:styleIssues.filter(issue=>!isStyleIssueRewritable(issue)),protectedTerms,
       ...STYLE_REWRITE_WHOLE_CHAPTER_BUDGET}) : undefined,
   },contextBlocks:repairContext ? buildChapterPatchRepairContextBlocks(repairContext,issuesJson) : undefined,

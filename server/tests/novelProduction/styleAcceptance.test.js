@@ -34,6 +34,7 @@ function service(result, writingLanguage) {
     '../../../prompting/prompts/novel/chapterLayeredContext': { buildChapterReviewContextBlocks: () => [] },
     '../../../prompting/prompts/novel/chapterLayeredContextShared': { resolveTargetWordRange: () => ({ minWordCount: null, maxWordCount: null }) },
     '../../../prompting/prompts/novel/chapterAcceptance.prompts': prompt,
+    '../../../prompting/prompts/novel/acceptance': require('../../dist/prompting/prompts/novel/acceptance'),
     '../../state/OpenConflictService': { openConflictService: {} },
     '../novelP0Utils': { normalizeScore: score => score, ruleScore: () => output().score },
     './proseQuality/ProseQualityDetector': { detectProseQuality: () => ({ findings: [] }) },

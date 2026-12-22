@@ -16,12 +16,14 @@ import { buildChapterReviewContextBlocks } from "../../../prompting/prompts/nove
 import { resolveTargetWordRange } from "../../../prompting/prompts/novel/chapterLayeredContextShared";
 import {
   chapterAcceptanceAssessmentPrompt,
+  characterReviewSources,
   type ChapterAcceptanceAssessmentOutput,
   type ChapterAcceptancePromptInput,
   resolveChapterAcceptanceOutputTokens,
 } from "../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import { openConflictService } from "../../state/OpenConflictService";
 import { normalizeScore } from "../novelP0Utils";
+import { isLocalOoc, isReviewOoc } from "../../../prompting/prompts/novel/acceptance";
 import { detectProseQuality } from "./proseQuality/ProseQualityDetector";
 import { buildAcceptanceCacheIdentity, isAcceptanceStyleReviewEnabled, applyAcceptanceStyleContext, buildAcceptanceStyleReport,
   getAcceptanceStyleRuleIds, applyAcceptanceStyleRepairPolicy, buildAcceptanceStyleSignals, getAcceptanceNarrativePov, describeAcceptanceFailure,
@@ -163,7 +165,7 @@ function reconcileLengthAssessment(
     return output;
   }
   const actualWordCount = countChapterCharacters(content);
-  const blockingIssues = output.blockingIssues.filter((issue) => !shouldDropLengthIssue({
+  const blockingIssues = output.blockingIssues.filter((issue) => isLocalOoc(issue.code) || isReviewOoc(issue.code) || !shouldDropLengthIssue({
     issue,
     actualWordCount,
     minWordCount: range.minWordCount,
@@ -175,7 +177,9 @@ function reconcileLengthAssessment(
   return {
     ...output,
     blockingIssues,
-    repairDirectives: output.repairDirectives.filter((directive) => !isLengthDirective(directive)),
+    repairDirectives: output.repairDirectives.filter((directive) => !isLengthDirective(directive)
+      || (directive.target === "character" && blockingIssues.some(issue =>
+        (isLocalOoc(issue.code) || isReviewOoc(issue.code)) && issue.fixSuggestion === directive.instruction))),
     riskTags: output.riskTags.filter((tag) => !includesAnyMarker(tag, [...UNDER_LENGTH_MARKERS, ...OVER_LENGTH_MARKERS])),
   };
 }
@@ -186,6 +190,7 @@ export function normalizeAssessment(
   targetWordCount?: number | null,
 ): ChapterAcceptanceAssessmentOutput {
   const reconciled = reconcileLengthAssessment(output, content, targetWordCount);
+  const characterCount = reconciled.blockingIssues.filter(issue => isLocalOoc(issue.code) || isReviewOoc(issue.code)).length;
   const score = normalizeScore(reconciled.score);
   const missingObligations = reconciled.missingObligations ?? [];
   const hasHighRisk = reconciled.blockingIssues.some((issue) => issue.severity === "high" || issue.severity === "critical");
@@ -224,10 +229,11 @@ export function normalizeAssessment(
     continuePolicy,
     riskTags: Array.from(new Set(reconciled.riskTags.map((item) => item.trim()).filter(Boolean))),
     blockingIssues: [
-      ...reconciled.blockingIssues.filter(issue => issue.code !== "style_review_unavailable").slice(0, 5),
+      ...reconciled.blockingIssues.filter(issue => issue.code !== "style_review_unavailable")
+        .slice(0, 5 + characterCount),
       ...reconciled.blockingIssues.filter(issue => issue.code === "style_review_unavailable").slice(0, 1),
     ],
-    repairDirectives: reconciled.repairDirectives.slice(0, 4),
+    repairDirectives: reconciled.repairDirectives.slice(0, 4 + characterCount),
     missingObligations: missingObligations.slice(0, 8),
   };
 }
@@ -371,6 +377,7 @@ export class ChapterAcceptanceAssessmentService {
         chapterTitle: input.chapterTitle,
         targetWordCount: input.targetWordCount ?? null,
         content: input.content,
+        characterSources: characterReviewSources(input.contextPackage),
         previousChapterContent: input.contextPackage.previousChapterContent,
         styleReviewEnabled: isAcceptanceStyleReviewEnabled(input.contextPackage),
         styleRuleIds: getAcceptanceStyleRuleIds(input.contextPackage),
