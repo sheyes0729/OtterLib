@@ -11,6 +11,7 @@ import { repairVerificationSchema, buildRepairReviewChecklist, validateRepairRev
 export { ChapterRepairVerificationError } from "./acceptance";
 import { continuityCheckSchema, validateContinuityReview } from "./acceptance";
 import { characterCheckSchema, characterReviewSources, renderCharacterReview, validateCharacterReview } from "./acceptance";
+import { growthEvidenceSchema } from "@ai-novel/shared/types/chapterRuntime";
 export { characterReviewSources } from "./acceptance";
 
 export const chapterAcceptanceIssueCategorySchema = z.enum([
@@ -246,6 +247,7 @@ export const chapterAcceptanceAssessmentSchema = z.object({
   continuePolicy: z.preprocess(normalizeContinuePolicy, z.enum(["continue", "repair_once", "pause"])),
   repairVerification: repairVerificationSchema.optional(),
   characterChecks: z.array(characterCheckSchema).max(3).optional(),
+  growthEvidence: z.array(growthEvidenceSchema).max(3).optional(),
   continuityChecks: z.preprocess(
     (value) => (Array.isArray(value) ? value.slice(0, 4) : value),
     z.array(continuityCheckSchema).max(4),
@@ -256,7 +258,7 @@ export const chapterAcceptanceAssessmentSchema = z.object({
 
 export type ChapterAcceptanceAssessmentOutput = z.infer<typeof chapterAcceptanceAssessmentSchema>;
 
-export const chapterAcceptanceModelSchema = chapterAcceptanceAssessmentSchema.omit({styleReviewFailure: true}).extend({
+export const chapterAcceptanceModelSchema = chapterAcceptanceAssessmentSchema.omit({styleReviewFailure: true, growthEvidence: true}).extend({
   repairDirectives: z.array(repairDirectiveModelSchema).default([]),
   styleReview: acceptanceStyleReviewModelSchema.nullable().describe("必填：写法检测开启时返回风险报告对象，即使结论为人工确认也不得遗漏；检测关闭时为 null。"),
 });
@@ -317,7 +319,7 @@ export const chapterAcceptanceAssessmentPrompt: PromptAsset<
   ChapterAcceptanceModelOutput
 > = {
   id: "novel.chapter.acceptance_assessment",
-  version: "v25",
+  version: "v26",
   cacheBoundary: {messageIndex:0,contentBlockIndex:0},
   taskType: "review",
   mode: "structured",

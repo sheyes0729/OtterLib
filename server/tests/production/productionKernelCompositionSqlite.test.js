@@ -62,6 +62,19 @@ test('real entry saves a quality pause and resumes only reconciliation after the
  assert.equal(resumed.chapters[0].content,first.chapters[0].content);assert.equal(resumed.chapters[0].chapterStatus,'completed');
 });
 
+test('native V2 publishes evidence from selected prose but leaves the original foundation intact',async t=>{
+ const f=await setup(t);
+ const data=await invoke(f,'character-growth');
+ assert.equal(data.result.stopSignal,undefined,JSON.stringify(data.result));
+ assert.ok(!data.calls.includes('repair'));
+ const {readGrowth}=require('../../dist/services/novel/characters/growth');
+ const rows=await readGrowth(f.db,'novel-1','chapter-1');
+ assert.equal(rows.length,1,JSON.stringify(data.units[0].progress));
+ assert.equal(rows[0].status,'pending');
+ assert.ok(data.chapters[0].content.includes(rows[0].change.supportingQuote));
+ assert.equal((await f.db.character.findUniqueOrThrow({where:{id:'hero'}})).moralLine,'从不偷看私信');
+});
+
 test('native V2 verifies and commits a local character correction without changing other prose',async t=>{
  const f=await setup(t);
  const data=await invoke(f,'character-ooc');

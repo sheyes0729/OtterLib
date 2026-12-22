@@ -52,6 +52,7 @@ import {
 } from "../../../prompting/prompts/novel/chapterLayeredContext";
 import { novelFactService } from "../fact/NovelFactService";
 import { batchContextCache } from "./BatchContextCache";
+import { chapterFoundations } from "../characters/growth/records";
 import { readChapterMinds } from "../characterMind/ChapterMindSnapshotReader";
 import { readNovelDirectorIdentity } from "../../../modules/novel/director-routing/ownership";
 import { buildCharacterPerspective, participantSourceFingerprint } from "../characters/perspective";
@@ -435,8 +436,9 @@ export class GenerationContextAssembler {
       ...(usePerspectives ? { sourceChapterOrder: item.sourceChapterOrder, sourceContentHash: item.sourceContentHash } : {}),
     }));
     const minds = new Map(characterMindStates.map(item => [item.characterId, item]));
+    const foundations = usePerspectives ? await chapterFoundations(prisma, novelId, effectiveOrder, novel.characters) : novel.characters;
     const mappedCharacterRoster = usePerspectives ? baseRoster.map((item, index) => ({
-      ...item, perspective: buildCharacterPerspective(novel.characters[index], canonicalCharacterMap.get(item.id),
+      ...item, perspective: buildCharacterPerspective(foundations[index], canonicalCharacterMap.get(item.id),
         minds.get(item.id), canonicalState.narrative.informationStates ?? []),
     })) : baseRoster;
     const mappedCharacterHardFacts = buildRuntimeCharacterHardFactsList(mappedCharacterRoster, pendingCharacterHardFactReviews);

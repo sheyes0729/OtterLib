@@ -1,4 +1,5 @@
 import type { AuditType, Prisma } from "@prisma/client";
+import { publishGrowth } from "../../../../services/novel/characters/growth/records";
 import { chapterAcceptanceAssessmentSchema } from "../../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import type { UnitRun } from "../../application";
 import { InvalidProductionRequestError } from "../../application";
@@ -44,6 +45,11 @@ export async function publishSelectedAssessment(tx: Prisma.TransactionClient, ru
   }
   if (!grouped.size) grouped.set("mode_fit",[]);
   const {novelId,chapterId,order} = run.progress.unit;
+  if (available && assessment.growthEvidence?.length) {
+    const content = stage === "verify" ? run.artifacts.candidate : run.artifacts.original;
+    if (!content) throw new InvalidProductionRequestError("Missing selected character growth source");
+    await publishGrowth(tx, { novelId, chapterId, order, content, runId: run.id, evidence: assessment.growthEvidence });
+  }
   // Every report describes the current selected version. Do not leave another category's old-version report visible.
   await tx.auditReport.deleteMany({where:{novelId,chapterId}});
   const conflicts: Array<{key: string; issueId: string; type: string; title: string; summary: string; severity: string; evidence: string; hint: string}> = [];
