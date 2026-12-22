@@ -7,6 +7,7 @@ import {
 import { preSceneGateObservabilitySchema, preSceneGateSchema } from "./chapterRuntime/preSceneGateSchemas.js";
 export {
   preSceneAdjudicationSchema,
+  sceneChoiceSchema,
   preSceneGateSchema,
   preSceneGateObservabilitySchema,
   storedPreSceneGateSchema,

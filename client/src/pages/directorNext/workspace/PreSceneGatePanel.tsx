@@ -61,6 +61,17 @@ export function PreSceneGatePanel({ novelId, chapterId, characters }: {
       {open ? (
         <div className="space-y-4 border-t border-border/50 px-3.5 py-3 text-xs leading-5">
           <p className="text-muted-foreground">{gate.adjudication?.summary || gate.summary}</p>
+          {gate.focus ? (
+            <div className="space-y-1 bg-muted/40 px-3 py-2">
+              <p className="font-medium">{uiI18n.t("focusScene", { ns: "directorNext", index: gate.focus.sceneIndex,
+                title: gate.focus.title, name: gate.focus.characterName })}</p>
+              <p>{uiI18n.t(`focusChoice_${gate.focus.inclination}`, { ns: "directorNext" })} · {gate.focus.action}</p>
+              <p>{uiI18n.t("focusTradeoff", { ns: "directorNext", gain: gate.focus.benefit, cost: gate.focus.cost })}</p>
+              <p>{uiI18n.t("focusCondition", { ns: "directorNext", condition: gate.focus.condition })}</p>
+            </div>
+          ) : record.observability?.focusStatus && record.observability.focusStatus !== "completed" ? (
+            <p className="text-muted-foreground">{uiI18n.t(`focusSkip_${record.observability.focusStatus}`, { ns: "directorNext" })}</p>
+          ) : null}
           {gate.decisions.map((decision) => {
             const character = characterById.get(decision.characterId);
             return (

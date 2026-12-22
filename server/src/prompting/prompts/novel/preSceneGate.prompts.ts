@@ -10,7 +10,7 @@ export interface PreSceneGatePromptInput {
 
 export const preSceneGatePrompt: PromptAsset<PreSceneGatePromptInput, PreSceneGateResponse> = {
   id: "novel.chapter.pre_scene_gate",
-  version: "v1",
+  version: "v2",
   taskType: "planner",
   mode: "structured",
   language: "zh",
@@ -30,6 +30,7 @@ export const preSceneGatePrompt: PromptAsset<PreSceneGatePromptInput, PreSceneGa
       "options 必须至少包含一个符合人物底色的安全选项。benefit 和 cost 写成短句。foundationFit=violates 只能用于明确触碰底线的方案。",
       "不要把 preferredAction 写成强制剧情命令。它是本章写作时应优先尊重的角色倾向。",
       "常规破戒只记录拒绝理由和代价，不得自动修改人物底色或宣称人物已经成长。",
+      "仅当场景卡明确包含关系转向、触碰底线、重大取舍或知情边界冲突，且独立判断会改变行动方式时，提名最重要的一处 nomination。按场景编号 sceneIndex 和 decisions 中的真实 characterId 选择当事人。pressure 用 boundary（底线）、trust（信任）、sacrifice（牺牲）或 disclosure（知情）。普通阻力、假设、未发生或无卡时填 null。",
       `当前章节：第 ${input.chapterOrder} 章《${input.chapterTitle}》。`,
     ].join("\n")),
     new HumanMessage([
