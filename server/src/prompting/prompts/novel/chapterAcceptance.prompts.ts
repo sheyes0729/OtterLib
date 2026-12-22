@@ -10,6 +10,8 @@ import { CHAPTER_PROSE_QUALITY_AUDIT_RULES } from "@ai-novel/shared/types/chapte
 import { repairVerificationSchema, buildRepairReviewChecklist, validateRepairReview, acceptanceStyleReviewSchema, acceptanceStyleReviewModelSchema, validateAcceptanceStyleReview, recoverAcceptanceStyleReview } from "./acceptance";
 export { ChapterRepairVerificationError } from "./acceptance";
 import { continuityCheckSchema, validateContinuityReview } from "./acceptance";
+import { characterCheckSchema, characterReviewSources, renderCharacterReview, validateCharacterReview } from "./acceptance";
+export { characterReviewSources } from "./acceptance";
 
 export const chapterAcceptanceIssueCategorySchema = z.enum([
   "continuity",
@@ -243,6 +245,7 @@ export const chapterAcceptanceAssessmentSchema = z.object({
   }),
   continuePolicy: z.preprocess(normalizeContinuePolicy, z.enum(["continue", "repair_once", "pause"])),
   repairVerification: repairVerificationSchema.optional(),
+  characterChecks: z.array(characterCheckSchema).max(3).optional(),
   continuityChecks: z.preprocess(
     (value) => (Array.isArray(value) ? value.slice(0, 4) : value),
     z.array(continuityCheckSchema).max(4),
@@ -260,6 +263,7 @@ export const chapterAcceptanceModelSchema = chapterAcceptanceAssessmentSchema.om
 type ChapterAcceptanceModelOutput = z.infer<typeof chapterAcceptanceModelSchema>;
 
 export interface ChapterAcceptancePromptInput {
+  characterSources?: ReturnType<typeof characterReviewSources>;
   novelTitle: string;
   chapterOrder: number;
   chapterTitle: string;
@@ -313,7 +317,7 @@ export const chapterAcceptanceAssessmentPrompt: PromptAsset<
   ChapterAcceptanceModelOutput
 > = {
   id: "novel.chapter.acceptance_assessment",
-  version: "v24",
+  version: "v25",
   cacheBoundary: {messageIndex:0,contentBlockIndex:0},
   taskType: "review",
   mode: "structured",
@@ -361,16 +365,17 @@ export const chapterAcceptanceAssessmentPrompt: PromptAsset<
       `上次检查结果未通过证据合同核对：${validationError}\n请重新核对当前正文后返回完整 JSON。证据必须连续复制正文原句，不添加引号、行号、省略号或概括；修文复验须原样回传清单中的正文身份，完整核对所有唯一条目。不要为使格式通过而改变语义结论。`,
     )],
   },
-  postValidateFailureRecovery: ({rawOutput, promptInput}) => recoverAcceptanceStyleReview({
+  postValidateFailureRecovery: ({rawOutput, promptInput}) => recoverAcceptanceStyleReview(validateCharacterReview({
     ...rawOutput, styleReview: rawOutput.styleReview ? {...rawOutput.styleReview,
       issueCodes: rawOutput.blockingIssues.filter(issue => issue.category === "voice").map(issue => issue.code),
     } : rawOutput.styleReview,
-  }, promptInput),
+  }, promptInput), promptInput),
   postValidate: (raw, input) => {
     const output = { ...raw, styleReview: raw.styleReview ? { ...raw.styleReview,
       issueCodes: raw.blockingIssues.filter(issue => issue.category === "voice").map(issue => issue.code),
     } : raw.styleReview };
-    return validateAcceptanceStyleReview(validateContinuityReview(validateRepairReview(output, input), input), input);
+    const reviewed = validateCharacterReview(output, input);
+    return validateAcceptanceStyleReview(validateContinuityReview(validateRepairReview(reviewed, input), input), input);
   },
   render: (input, context) => [
     new SystemMessage([
@@ -382,7 +387,7 @@ export const chapterAcceptanceAssessmentPrompt: PromptAsset<
       "",
       "判断原则：",
       "1. 默认支持继续推进；普通可优化问题不要升级为暂停。",
-      "2. 只有严重越过章节任务、关键连续性断裂、角色行为严重失真、受保护信息提前泄露、正文无法阅读时，才使用 needs_manual_review。",
+      "2. 只有严重越过章节任务、关键连续性断裂、角色行为严重失真、受保护信息提前泄露、正文无法阅读时，才使用 needs_manual_review。提供人物一致性核对材料时，人物失真单独填写 characterChecks，不因此暂停、重规划或重复开修文指令。",
       "3. 仅对必须在本章立刻解决的硬合同缺口、明显事实/位置/连续性冲突或高影响写作问题使用 repairable，并给出 repairDirectives；若只是普通润色空间、次要表达优化或低风险提醒，不要输出 blockingIssues / repairDirectives，改用 accepted 或 continue_with_risk 并放入 riskTags / observations。",
       "4. 章节可以继续但存在后续风险时使用 continue_with_risk，并用 riskTags 说明风险。",
       "5. blockingIssues 只保留确实需要处理的 0-5 条核心问题，每条必须有明确证据和可执行修复建议；轻微改进建议不写入 blockingIssues。",
@@ -426,6 +431,7 @@ export const chapterAcceptanceAssessmentPrompt: PromptAsset<
       "",
       "分层上下文：",
       renderCacheContextSections(context).dynamic,
+      ...renderCharacterReview(input),
       "",
       "正文：",
       input.content,

@@ -62,6 +62,43 @@ test('real entry saves a quality pause and resumes only reconciliation after the
  assert.equal(resumed.chapters[0].content,first.chapters[0].content);assert.equal(resumed.chapters[0].chapterStatus,'completed');
 });
 
+test('native V2 verifies and commits a local character correction without changing other prose',async t=>{
+ const f=await setup(t);
+ const data=await invoke(f,'character-ooc');
+ const {candidate}=require('./batch/characterReviewFixture.cjs');
+ assert.equal(data.result.stopSignal,undefined,JSON.stringify(data.result));
+ assert.equal(data.calls.filter(task=>task==='repair').length,1,JSON.stringify({calls:data.calls,progress:data.units[0]?.progress}));
+ assert.equal(data.calls.slice(0,data.calls.indexOf('fact_extraction')).filter(task=>task==='review').length,2,
+  JSON.stringify({calls:data.calls,verdict:data.units[0].progress.candidate?.verdict}));
+ assert.equal(data.units[0].progress.selected,'candidate',JSON.stringify(data.units[0].progress));
+ assert.equal(data.chapters[0].content,candidate);
+ assert.equal(await f.db.auditReport.count({where:{chapterId:'chapter-1',auditType:'character'}}),0);
+ assert.equal((await f.db.character.findUniqueOrThrow({where:{id:'hero'}})).moralLine,'从不偷看私信');
+});
+
+test('native V2 leaves a character decision to the author with its evidence and continues without repair',async t=>{
+ const f=await setup(t);
+ const data=await invoke(f,'character-manual');
+ assert.equal(data.result.stopSignal,undefined,JSON.stringify(data.result));
+ assert.ok(!data.calls.includes('repair'));
+ assert.equal(data.chapters[0].content,require('./batch/characterReviewFixture.cjs').body);
+ const report=await f.db.auditReport.findFirstOrThrow({where:{chapterId:'chapter-1',auditType:'character'},include:{issues:true}});
+ assert.equal(report.issues[0].code,'character_ooc_review:hero:foundation');
+ assert.equal(report.issues[0].evidence,'主角趁机偷看了守卫的家信。');
+ assert.match(report.issues[0].fixSuggestion,/请作者确认破戒的代价/);
+});
+
+test('native V2 verifies stale character evidence cannot replace usable prose or trigger another rewrite',async t=>{
+ const data=await invoke(await setup(t),'character-stale');
+ const {body}=require('./batch/characterReviewFixture.cjs');
+ assert.equal(data.result.stopSignal,undefined,JSON.stringify(data.result));
+ assert.equal(data.calls.filter(task=>task==='repair').length,1);
+ assert.equal(data.units[0].progress.selected,'original');
+ assert.equal(data.units[0].progress.candidate.verdict.gateAvailable,false);
+ assert.ok(data.units[0].progress.debts.some(item=>item.code==='character_ooc_local:hero:foundation'));
+ assert.equal(data.chapters[0].content,body);
+});
+
 test('real entry persists an unsent budget denial and consumes the source-page chapter grant without creating a legacy job',async t=>{
  const f=await setup(t),first=await invoke(f,'budget');
  assert.match(first.result.stopSignal.reason,/额度/);assert.deepEqual(first.calls,[]);assert.equal(first.chapters[0].content,'');

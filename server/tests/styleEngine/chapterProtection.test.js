@@ -18,6 +18,7 @@ function fixture(issueId, replacement = '张三打开木门，') {
     '../../prompting/prompts/novel/chapterLayeredContext': { buildChapterPatchRepairContextBlocks: () => [] },
     '../../prompting/prompts/novel/chapterPatchRepair.prompts': { chapterPatchRepairPrompt: {} },
     '../styleEngine/rewrite': require('../../dist/services/styleEngine/rewrite'),
+    './runtime/repair/characterPatchScope': require('../../dist/services/novel/runtime/repair/characterPatchScope'),
   });
   return { ...module, requests, instance: new module.ChapterPatchRepairService() };
 }

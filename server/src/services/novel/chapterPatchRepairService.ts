@@ -12,6 +12,7 @@ import { AppError } from "../../middleware/errorHandler";
 import { runStructuredPrompt } from "../../prompting/core/promptRunner";
 import { buildChapterPatchRepairContextBlocks } from "../../prompting/prompts/novel/chapterLayeredContext";
 import { chapterPatchRepairPrompt } from "../../prompting/prompts/novel/chapterPatchRepair.prompts";
+import { characterPatchScope, validateCharacterPatches } from "./runtime/repair/characterPatchScope";
 import { isStyleIssueRewritable, type StyleRewriteGuard, type StyleRewriteBaseline } from "@ai-novel/shared/types/styleEngine";
 import { guardStylePatches, isStyleRewriteBlocked, STYLE_REWRITE_WHOLE_CHAPTER_BUDGET } from "../styleEngine/rewrite";
 
@@ -72,7 +73,8 @@ export class ChapterPatchRepairService {
     if (input.repairMode === "detect_only") {
       throw new ChapterPatchRepairFailedError("当前为只检测模式，未执行章节修复。");
     }
-    if (input.repairMode === "heavy_repair") {
+    const characterTargets = characterPatchScope(input.runtimePackage);
+    if (input.repairMode === "heavy_repair" && !characterTargets) {
       throw new ChapterPatchRepairFailedError("当前修复模式允许整章重写，跳过局部补丁。");
     }
 
@@ -102,7 +104,8 @@ export class ChapterPatchRepairService {
           chapterContent: input.content,
           issuesJson,
           modeHint: input.modeHint,
-          styleProtection: styleIssues.length ? JSON.stringify({ allowedIssueIds, styleIssueIds: allowedStyleIds,
+          characterTargets,
+          styleProtection: styleIssues.length || characterTargets ? JSON.stringify({ allowedIssueIds, styleIssueIds: allowedStyleIds,
             reportOnly: styleIssues.filter(issue => !isStyleIssueRewritable(issue)), protectedTerms,
             ...STYLE_REWRITE_WHOLE_CHAPTER_BUDGET }) : undefined,
         },
@@ -137,6 +140,7 @@ export class ChapterPatchRepairService {
           noChangeReason: generated.output.summary,
         };
       }
+      if (characterTargets) validateCharacterPatches(input.content, generated.output, characterTargets);
       applied = applyChapterPatchRepairPlan(input.content, generated.output);
     } catch (error) {
       throw createPatchPlanError(error, input, "validation", generated.output);
@@ -150,7 +154,7 @@ export class ChapterPatchRepairService {
 
     // A shared repair can carry both factual and expression fixes. Once style
     // issues are present, bind every patch to the server's actual issue set.
-    const protection = styleIssues.length ? guardStylePatches({ original: input.content,
+    const protection = styleIssues.length || characterTargets ? guardStylePatches({ original: input.content,
       plan: generated.output, allowedIssueIds, styleIssueIds: allowedStyleIds, protectedTerms }) : undefined;
     if (protection && isStyleRewriteBlocked(protection.guard)) {
       throw new ChapterPatchRepairFailedError("表达修文超出许可或保护范围，保留原稿。",

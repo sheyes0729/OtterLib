@@ -5,6 +5,7 @@ import type { StyleRewriteGuard, StyleRewriteBaseline } from "@ai-novel/shared/t
 import { runTextPrompt } from "../../../../prompting/core/promptRunner";
 import { buildChapterRepairContextBlocks } from "../../../../prompting/prompts/novel/chapterLayeredContext";
 import { chapterRepairPrompt } from "../../../../prompting/prompts/novel/review.prompts";
+import { characterPatchScope } from "./characterPatchScope";
 import {
   ChapterPatchRepairService,
   type PatchRepairMode,
@@ -210,7 +211,7 @@ export async function prepareChapterRepairExecution(
   const issueCodes = resolveIssueCodes(input.runtimePackage);
   // Expression cleanup never grants a full-chapter rewrite permission.
   const hasStyleIssues = Boolean(input.runtimePackage?.styleReview?.report?.violations.length);
-  const activeRepairMode = hasStyleIssues && input.options.repairMode === "heavy_repair"
+  const activeRepairMode = (hasStyleIssues || characterPatchScope(input.runtimePackage)) && input.options.repairMode === "heavy_repair"
     ? "light_repair" : input.options.repairMode ?? "light_repair";
   const modeHint = getRepairModeHint(activeRepairMode, issueCodes);
 

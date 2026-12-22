@@ -3,7 +3,7 @@ import { resolveLLMClientOptions } from "../../../../llm/factory";
 import { prepareEffectivePromptExecution } from "../../../../prompting/execution";
 import { resolvePromptContextBlocksForAsset } from "../../../../prompting/context/promptContextResolution";
 import { buildChapterReviewContextBlocks } from "../../../../prompting/prompts/novel/chapterLayeredContext";
-import { chapterAcceptanceAssessmentPrompt, resolveChapterAcceptanceOutputTokens } from "../../../../prompting/prompts/novel/chapterAcceptance.prompts";
+import { chapterAcceptanceAssessmentPrompt, characterReviewSources, resolveChapterAcceptanceOutputTokens } from "../../../../prompting/prompts/novel/chapterAcceptance.prompts";
 import type { ChapterAcceptanceAssessmentInput } from "../ChapterAcceptanceAssessmentService";
 import { applyAcceptanceStyleContext, isAcceptanceStyleReviewEnabled, getAcceptanceStyleRuleIds, buildAcceptanceStyleSignals, getAcceptanceNarrativePov } from "./styleReview";
 
@@ -32,6 +32,7 @@ export async function buildAcceptanceCacheIdentity(input: ChapterAcceptanceAsses
     novelTitle: input.novelTitle, chapterTitle: input.chapterTitle, chapterOrder: input.chapterOrder,
     targetWordCount: input.targetWordCount ?? null, content: input.content,
     previousChapterContent: input.contextPackage.previousChapterContent,
+    characterSources: characterReviewSources(input.contextPackage),
     repairReviewBaseline: input.repairReviewBaseline,
     styleRewriteBaseline: input.styleRewriteBaseline,
     styleReviewEnabled: isAcceptanceStyleReviewEnabled(input.contextPackage),

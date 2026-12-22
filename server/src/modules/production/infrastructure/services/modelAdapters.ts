@@ -1,4 +1,5 @@
 import type { ChapterRuntimePackage } from "@ai-novel/shared/types/chapterRuntime";
+import { isLocalOoc } from "../../../../prompting/prompts/novel/acceptance";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
 import type { ChapterAcceptanceAssessmentService } from "../../../../services/novel/runtime/ChapterAcceptanceAssessmentService";
 import type { ChapterPatchRepairService } from "../../../../services/novel/chapterPatchRepairService";
@@ -56,6 +57,8 @@ export function createChapterModelAdapters(deps: ChapterModelAdapterDependencies
     knownRepairFailure(error, assessment) {
       if (!deps.isKnownPatchFailure(error) || !error || typeof error !== "object") return null;
       if ("plan" in error && error.plan) return "patch_plan_not_applicable";
+      if (assessment?.assessment.blockingIssues.some(issue => isLocalOoc(issue.code))
+        && "cause" in error && isUnusableStructuredModelResponse(error.cause)) return "patch_plan_not_applicable";
       // A malformed optional name patch is chapter debt. Invocation fences and transport errors still propagate.
       if (hasOnlyAdaptationProperNounIssue(assessment?.assessment) && "cause" in error && isUnusableStructuredModelResponse(error.cause)) {
         return "adaptation_proper_noun_patch_invalid";
