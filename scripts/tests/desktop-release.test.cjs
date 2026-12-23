@@ -561,7 +561,18 @@ test("non-publish desktop pack verify builds three platforms without Release upl
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run?.includes("--win --x64 --publish never")));
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run === "node desktop/scripts/verify-desktop-package.cjs"));
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run?.includes("write-build-manifest.cjs --platform win-x64")));
-  assert.deepEqual(pack.jobs["pack-mac"].strategy.matrix.arch, ["x64", "arm64"]);
+  const release = req("js-yaml").load(fs.readFileSync(path.join(root, ".github/workflows/desktop-release.yml"), "utf8"));
+  const macMatrix = pack.jobs["pack-mac"].strategy.matrix;
+  assert.deepEqual(macMatrix.include.map(entry => entry.arch).sort(), ["arm64", "x64"]);
+  const intel = macMatrix.include.find(entry => entry.arch === "x64");
+  const silicon = macMatrix.include.find(entry => entry.arch === "arm64");
+  assert.match(intel.runner, /^macos-\d+-intel$/);
+  assert.equal(silicon.runner, intel.runner.replace(/-intel$/, ""));
+  assert.deepEqual(release.jobs["build-mac"].strategy.matrix, macMatrix);
+  assert.equal(release.jobs["verify-mac-package"]["runs-on"], silicon.runner);
+  for (const job of [pack.jobs["pack-mac"], release.jobs["build-mac"]]) {
+    assert.equal(job["runs-on"], "${{ matrix.runner }}");
+  }
   const macSteps = pack.jobs["pack-mac"].steps.map(step => step.run || "");
   const dmg = macSteps.findIndex(run => run.includes("--mac dmg --${{ matrix.arch }} --publish never"));
   const seal = macSteps.findIndex(run => run.includes("verify-mac-signature.cjs --dist desktop/build/dist --arch ${{ matrix.arch }}"));

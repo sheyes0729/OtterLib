@@ -85,13 +85,17 @@ jobs:
 
   build-mac:
     if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-') }}
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        arch: [x64, arm64]
+        include:
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
     env:
       AI_NOVEL_RELEASE_CHANNEL: release
       AI_NOVEL_DATABASE_MODE: sqlite
@@ -282,7 +286,7 @@ jobs:
 
   verify-mac-package:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
     permissions:
       contents: read

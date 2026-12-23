@@ -53,7 +53,7 @@ PostgreSQL live gate proof (`.tmp/pg-live-gate.json`) is run-scoped release evid
 
 ## 平台与原生运行时
 
-Windows 保留 x64 NSIS 和便携包；Mac 通过 macos-latest 的独立 x64/arm64 任务产生未签名 DMG，运行时禁用自动更新并使用 icns 图标；Linux 通过 ubuntu-latest 产生 x64 AppImage 并使用 PNG 图标。Mac 用户通过下载新版安装包升级，不能依赖需要签名的自动更新链。
+Windows 保留 x64 NSIS 和便携包；Mac 在 `macos-15-intel`（x64）和 `macos-15`（arm64）上分别构建 DMG，应用使用 ad-hoc 签名及 icns 图标；Linux 通过 ubuntu-latest 产生 x64 AppImage 并使用 PNG 图标。Mac 用户通过下载新版安装包升级，运行时禁用自动更新。
 
 桌面构建显式固定 SQLite，避免开发者的 PostgreSQL 环境影响生成客户端。每个 afterPack 验证最终包中 better-sqlite3 的 PE/Mach-O/ELF 架构及 Prisma SQLite schema；原生模块由 electron-builder 针对当前 Electron 版本和目标架构重建，不能直接复用宿主 Node 的 SQLite 二进制。生成的 Prisma 客户端、WASM 运行时和迁移目录仍由原 staging 入口复制，不自行拼装另一份客户端。
 

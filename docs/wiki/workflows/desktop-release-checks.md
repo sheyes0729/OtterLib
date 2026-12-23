@@ -57,6 +57,7 @@
 - Windows：真实 Prisma 生产 probe（`windows-publish-path-verify`）、PE／布局验证（`verify-desktop-package`）、NSIS／portable 打包与构建期签名。
 - 已在 Ubuntu `test:all`／`test:quality` 覆盖的迁移与 quality 门禁不在 Windows 发布路径重复执行。
 - macOS／Linux：本平台打包契约与原生构建检查保留在对应 `build-*` job。
+- Mac 的预检和正式构建使用相同的原生架构矩阵。`--mac --x64` 只指定产物架构，不能把 `macos-latest` 调度到 Intel。若任务没有执行步骤、`runner_id=0`，并显示 `The job was not acquired by Runner`，先核对[托管执行机容量和标签](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。调整镜像时同步两份工作流及手动预检。重跑须选 **Re-run all jobs**，因为清单与上传产物绑定同一次 `run_attempt`，不可混用上次成功的 Windows / Linux 产物。
 - macOS 代码签名与封签守卫：`desktop/electron-builder.config.cjs` 在未提供 Apple Developer ID 证书（`CSC_LINK` / `MAC_CSC_LINK`）时必须显式设置 `mac.identity: "-"`、`hardenedRuntime: false`、`timestamp: "none"`，不得改回 `identity: null`；否则产物缺少 `Contents/_CodeSignature/CodeResources` 完整封签，仅剩编译期 `linker-signed` 半签名，会在 Apple Silicon（arm64）上触发「已损坏」或直接 `SIGKILL`。`build-mac` 与 `verify-mac-package` 在打包后、写 `build-manifest.json` 之前必须运行 `desktop/scripts/packaging/verify-mac-signature.cjs`，校验 `CodeResources` 非空、`codesign --verify --deep --strict` 通过，并显式拒绝 `linker-signed` 与 `Sealed Resources=none`。
 - Linux AppImage：Sharp 的 `.node` 和同架构 `libvips-cpp.so.*` 必须按原有相邻依赖结构部署在 `app.asar.unpacked`。ELF loader 按 Sharp 的相对 RPATH 从磁盘加载共享库，无法读取 ASAR 内的文件。`afterPack` 必须校验两者的磁盘路径和 ELF 架构，不能只看归档文件清单。
 
