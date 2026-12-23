@@ -43,6 +43,7 @@ function graphFixture(output, streaming = false) {
       buildChapterWriterContextBlocks: () => [], sanitizeWriterContextBlocks: blocks => ({ allowedBlocks: blocks, removedBlockIds: [] }),
     },
     '../../prompting/prompts/novel/chapterWriter.prompts': { chapterWriterPrompt: {} },
+    './runtime/preSceneGate': { ensurePreSceneGate: async () => null, persistPreSceneGate: async () => {} },
     '../../llm/modelRouter': { resolveModel: async () => ({ routeMaxTokens: undefined, maxTokens: 16384 }) },
     '@ai-novel/shared/types/novel': { normalizeWritingLanguage: value => value ?? 'zh' },
     './steering/bookSteeringDirectives': {

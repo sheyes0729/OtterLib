@@ -357,6 +357,7 @@ test("executePipeline stops remaining chapters after a replan recommendation", a
       issues: [],
       pass: true,
       runtimePackage: {
+        context: {},
         replanRecommendation: {
           recommended: true,
           action: "stop_for_replan",
@@ -476,6 +477,7 @@ test("executePipeline records local patch recommendations as quality debt and co
       pass: true,
       runtimePackage: chapterId === "chapter-5"
         ? {
+          context: {},
           replanRecommendation: {
             recommended: true,
             action: "local_patch_plan",

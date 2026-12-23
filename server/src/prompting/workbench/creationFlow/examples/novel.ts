@@ -293,7 +293,11 @@ export const novelExamples: Record<string, unknown> = {
   "novel.character.castAuto.zhNormalize@v2": { payloadJson: "〈材料〉" },
   "novel.character.supplemental@v4": {},
   "novel.character.supplemental.zhNormalize@v2": { payloadJson: "〈材料〉" },
-  "novel.character.evolve@v1": {
+  "novel.chapter.pre_scene_gate@v2": { chapterOrder: 2, chapterTitle: "〈章名〉" },
+  "novel.chapter.scene_choice@v1": {},
+  "novel.chapter.pre_scene_adjudication@v2": { chapterOrder: 2, chapterTitle: "〈章名〉" },
+  "novel.character.evolve@v2": {
+    protectFoundation: true,
     novelTitle: "〈书名〉",
     bibleContent: "〈全书设定集〉",
     characterName: "〈人物姓名〉",

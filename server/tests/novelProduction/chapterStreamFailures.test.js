@@ -39,6 +39,7 @@ async function runScenario(mode) {
       sanitizeWriterContextBlocks: blocks => ({allowedBlocks: blocks, removedBlockIds: []}),
     },
     '../../prompting/prompts/novel/chapterWriter.prompts': {chapterWriterPrompt: {}},
+    './runtime/preSceneGate': {ensurePreSceneGate: async () => null, persistPreSceneGate: async () => {}},
     '../../llm/modelRouter': {resolveModel: async () => ({routeMaxTokens: undefined, maxTokens: 16384})},
     '@ai-novel/shared/types/novel': {normalizeWritingLanguage: value => value ?? 'zh'},
     './steering/bookSteeringDirectives': {
@@ -210,6 +211,7 @@ async function runTruncatedDiagnosticsScenario(resolvedModel) {
       sanitizeWriterContextBlocks: blocks => ({allowedBlocks: blocks, removedBlockIds: []}),
     },
     '../../prompting/prompts/novel/chapterWriter.prompts': {chapterWriterPrompt: {}},
+    './runtime/preSceneGate': {ensurePreSceneGate: async () => null, persistPreSceneGate: async () => {}},
     '../../llm/modelRouter': {resolveModel: async () => ({routeMaxTokens: undefined, maxTokens: 16384})},
     '@ai-novel/shared/types/novel': {normalizeWritingLanguage: value => value ?? 'zh'},
     './steering/bookSteeringDirectives': {
