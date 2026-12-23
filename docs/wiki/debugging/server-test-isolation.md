@@ -33,6 +33,8 @@
 
 ## 验证与证据边界
 
+V2 人物与章节的集成测试要区分“已验证过往章节”和“无来源旧记录”。前者必须给心智快照写入来源章 ID、当时章序和由 `buildChapterArtifactContentHash` 计算的正文版本；仅有声线原句标记和 `isCurrent` 不足以进入章前上下文。模拟章前博弈未运行时仍应提供 `runtimePackage.context`，把 `preSceneGate` 留空。若预算用例在保存正文后意外暂停，先查流水线错误是否来自缺少上下文的测试替身，再核对预算断言。
+
 默认环境与预迁移环境的全量结果不能直接归为版本回归。比较结果时必须核对 `DATABASE_URL`、`AI_NOVEL_RUNTIME`、独立生成的 client 与 preload，以及库是否预先建表。`dddef5cb` 的历史成功验收使用提前迁移的临时 SQLite 库和 desktop 模式；`0adfd5ba` 的默认验收没有这项前置准备。两个 tip 的普通测试分组、子进程环境继承、Prisma 初始化与运行时迁移入口未改变。
 
 `createApp()` 只装配应用，`startServer()` 才调用 `ensureRuntimeDatabaseReady()`，且该函数在 web 模式直接返回；导入 Prisma 只配置 adapter 和 pragmas，不建业务表。不能期待路由单元测试自动迁移空库。`autoDirectorChannelCallbacks.test.js` 的普通小说夹具必须隔离 `manuscriptProject.findUnique`；预迁移库上的空表会让遗漏的查询返回 `null`，掩盖隔离缺陷。应在未迁移的独立空库验证此类修复，且保留原有业务断言。

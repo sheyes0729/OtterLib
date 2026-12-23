@@ -206,7 +206,7 @@ test('a background worker that loses its lease during AI generation cannot write
 
 function mindFixture() {
   const writes = [];
-  const db = {characterMindSnapshot: {
+  const db = {chapter: {findFirst: async () => null}, characterMindSnapshot: {
     findMany: async () => [{characterId: 'actor'}], findFirst: async () => ({id: 'final-mind', isCurrent: true}),
     updateMany: async () => {writes.push('archive'); return {count: 1};},
     create: async () => {writes.push('replace'); return {id: 'created', evidenceJson: '[]', beliefsJson: '[]', misbeliefsJson: '[]', createdAt: new Date(), updatedAt: new Date()};},
@@ -216,6 +216,11 @@ function mindFixture() {
     '@ai-novel/shared/characters': {createCharacterNameIndex: () => {throw new Error('existing minds must not need name resolution');}},
     '../../../db/prisma': {prisma: db},
     '../runtime/artifactSync/contracts': {ChapterArtifactContentVersionError: class extends Error {}},
+    '../runtime/artifactSync/ChapterArtifactContentVersion': require('../../dist/services/novel/runtime/artifactSync/ChapterArtifactContentVersion'),
+    '../characters/characterEditBoundary': {lockNovelForCharacterEdit: async (tx, novelId) => {
+      assert.equal(tx, db);
+      assert.equal(novelId, 'book');
+    }},
     '../../../prompting/core/promptRunner': {runStructuredPrompt: async () => {throw new Error('completed minds must not trigger a model call');}},
     '../../../prompting/prompts/novel/characterMind.prompts': {characterMindSnapshotPrompt: {}, buildCharacterMindContextBlocks: () => []},
     '../characterDialogue/voiceContext': loadSource('services/novel/characterDialogue/voiceContext.ts', {}),
@@ -231,14 +236,14 @@ test('guarded bootstrap does no work when all requested minds already exist', as
 
 test('a mind filled by resource backfill while AI runs cannot be replaced by deferred bootstrap', async () => {
   const {service, writes} = mindFixture();
-  const result = await service.persistSnapshots('book', [{characterId: 'actor', sourceChapterId: null, sourceType: 'bootstrap',
+  const result = await service.persistSnapshots('book', [{characterId: 'actor', sourceChapterId: null, sourceChapterOrder: 0, sourceContentHash: null, sourceType: 'bootstrap',
     snapshot: {currentInterpretation: '旧推断', evidence: ['初始资料']}}], {onlyMissing: true});
   assert.deepEqual(result, []); assert.deepEqual(writes, []);
 });
 
 test('mind ownership is checked inside the write transaction', async () => {
   const {service, writes} = mindFixture();
-  await assert.rejects(service.persistSnapshots('book', [{characterId: 'actor', sourceChapterId: null, sourceType: 'bootstrap',
+  await assert.rejects(service.persistSnapshots('book', [{characterId: 'actor', sourceChapterId: null, sourceChapterOrder: 0, sourceContentHash: null, sourceType: 'bootstrap',
     snapshot: {currentInterpretation: '旧推断', evidence: ['初始资料']}}], {
       onlyMissing: true, assertWriteOwnership: async () => {throw new Error('old epoch');},
     }), /old epoch/);

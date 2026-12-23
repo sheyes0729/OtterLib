@@ -457,6 +457,8 @@ async function runSingleTierSimulation({ chapterCount, deps }) {
       novelId: novel.id,
       characterId: protagonist.id,
       sourceChapterId: firstChapter.id,
+      sourceChapterOrder: firstChapter.order,
+      sourceContentHash: buildChapterArtifactContentHash(firstChapter.content),
       sourceType: "chapter_artifact",
       currentInterpretation: "核查灵谷账目底线绝不妥协",
       evidenceJson: JSON.stringify([encodedVoiceQuote, "常规思路依据：坚守等价契约"]),

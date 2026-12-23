@@ -116,7 +116,7 @@ async function exercise({ initialTokens = 0, checkpoints, chapterTokens = 100_00
     chapter.chapterStatus = reviewedRisk ? 'needs_repair' : 'completed';
     chapter.artifactSyncCheckpoints = [{ contentHash: buildChapterArtifactContentHash(chapter.content), metadataJson: JSON.stringify({ outcome: 'completed' }) }];
     return { retryCountUsed: 0, reviewExecuted: reviewedRisk, pass: !reviewedRisk, score, issues: reviewedRisk ? issues : [],
-      ...(futurePlanningTokens ? { runtimePackage: { failureClassification: { code: 'draft_obligation_unmet', blockingObligations: [] }, audit: { openIssues: [], reports: [] }, replanRecommendation: {
+      ...(futurePlanningTokens ? { runtimePackage: { context: { preSceneGate: null }, failureClassification: { code: 'draft_obligation_unmet', blockingObligations: [] }, audit: { openIssues: [], reports: [] }, replanRecommendation: {
         recommended: true, scope: 'local_window', action: 'local_replan', blockingIssueIds: [],
         affectedChapterOrders: [2], reason: '后续章节需与已保存正文对齐',
       } } } : {}) };

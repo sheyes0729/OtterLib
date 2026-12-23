@@ -17,6 +17,7 @@ const { prisma } = require("../../dist/db/prisma");
 const promptRunner = require("../../dist/prompting/core/promptRunner");
 const { CharacterDialogueService } = require("../../dist/services/novel/characterDialogue/CharacterDialogueService");
 const { ChapterArtifactDeltaService } = require("../../dist/services/novel/runtime/ChapterArtifactDeltaService");
+const { buildChapterArtifactContentHash } = require("../../dist/services/novel/runtime/artifactSync/ChapterArtifactContentVersion");
 const { readChapterChangeReport } = require("../../dist/app/director/workspace/chapterChangeReport");
 const { encodeAttributedVoiceQuote } = require("../../dist/services/novel/characterDialogue/voiceContext");
 const { GenerationContextAssembler } = require("../../dist/services/novel/runtime/GenerationContextAssembler");
@@ -296,6 +297,8 @@ test("Stage 3: verified voice samples flow into prose generation & audit context
       novelId: novel.id,
       characterId: character.id,
       sourceChapterId: chapters[0].id,
+      sourceChapterOrder: chapters[0].order,
+      sourceContentHash: buildChapterArtifactContentHash(chapters[0].content),
       sourceType: "chapter_artifact",
       currentInterpretation: "核查账目底线",
       evidenceJson: JSON.stringify([encoded, "普通思路依据：坚守坊市底价"]),
@@ -365,7 +368,7 @@ test("Stage 3: verified voice samples flow into prose generation & audit context
   );
   await prisma.characterMindSnapshot.update({
     where: { id: afterEditMind.id },
-    data: { evidenceJson: JSON.stringify([postEditEncoded]) },
+    data: { evidenceJson: JSON.stringify([postEditEncoded]), sourceContentHash: buildChapterArtifactContentHash(editedCh1.content) },
   });
   await appServices.restoreFromSnapshot(novel.id, preEditSnap.id, {
     preserveManualLocked: true,
@@ -515,6 +518,8 @@ test("Stage 3 remediation (C1/C2/C3/C4): dedupes active/concurrent retries, pres
         novelId: novel.id,
         characterId: character.id,
         sourceChapterId: chapters[0].id,
+        sourceChapterOrder: chapters[0].order,
+        sourceContentHash: buildChapterArtifactContentHash(prose),
         sourceType: "chapter_artifact",
         currentInterpretation: "核验",
         evidenceJson: JSON.stringify([first, second]),
@@ -764,7 +769,6 @@ test("Stage 3 remediation round 4 (U6): writeDialogue and chapterChangeReport ve
   assert.deepEqual(report?.evidenceQuotes, ["程秩先查了账。"], "Fabricated second quote must be stripped");
 
   // Also test read-time safety: if DB already contains a fabricated quote alongside matching contentHash, report strips it and sets appliedInThisChapter=false when none match!
-  const { buildChapterArtifactContentHash } = require("../../dist/services/novel/runtime/artifactSync/ChapterArtifactContentVersion");
   await prisma.characterDialogueInfluence.update({
     where: { id: active.id },
     data: {
