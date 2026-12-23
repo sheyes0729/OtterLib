@@ -1,4 +1,4 @@
-# Non-publish three-platform desktop pack verification.
+# Non-publish Windows verification on beta; full platform matrix on PRs.
 # Builds real Win setup+portable, Mac x64/arm64 DMG, and Linux AppImage with
 # --publish never, then re-validates manifests and merged latest-mac.yml.
 # contents:read only — no Release upload, no tag, no GH_TOKEN publish path.
@@ -70,6 +70,7 @@ jobs:
           if-no-files-found: error
 
   pack-mac:
+    if: github.event_name == 'pull_request'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     permissions:
@@ -120,6 +121,7 @@ jobs:
           if-no-files-found: error
 
   pack-linux:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -159,6 +161,9 @@ jobs:
 
   verify-pack-contracts:
     needs: [pack-windows, pack-mac, pack-linux]
+    if: >-
+      ${{ !cancelled() && needs.pack-windows.result == 'success' &&
+      (github.event_name == 'push' || (needs.pack-mac.result == 'success' && needs.pack-linux.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -182,16 +187,23 @@ jobs:
           name: pack-verify-win-x64-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tmp/desktop-builds/win-x64
       - uses: actions/download-artifact@v6
+        if: github.event_name == 'pull_request'
         with:
           name: pack-verify-mac-x64-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tmp/desktop-builds/mac-x64
       - uses: actions/download-artifact@v6
+        if: github.event_name == 'pull_request'
         with:
           name: pack-verify-mac-arm64-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tmp/desktop-builds/mac-arm64
       - uses: actions/download-artifact@v6
+        if: github.event_name == 'pull_request'
         with:
           name: pack-verify-linux-x64-${{ github.run_id }}-${{ github.run_attempt }}
           path: .tmp/desktop-builds/linux-x64
+      - name: Verify Windows release assets
+        if: github.event_name == 'push'
+        run: node scripts/desktop-release/verify-pack-artifacts.cjs --platform win-x64
       - name: Re-validate manifests, digests, and merged latest-mac.yml
+        if: github.event_name == 'pull_request'
         run: node scripts/desktop-release/verify-pack-artifacts.cjs --builds-root .tmp/desktop-builds

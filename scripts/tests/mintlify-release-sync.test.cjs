@@ -11,7 +11,7 @@ const baselineVersion = "0.8.9";
 const baselineTag = `v${baselineVersion}`;
 const version = "0.8.10";
 const tag = "v" + version;
-const platforms = ["setup-x64.exe", "portable-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "linux-x86_64.AppImage"];
+const platforms = ["setup-x64.exe", "portable-x64.exe"];
 const summary = {
   zh: ["书级方案生成失败后可从失败卡恢复。"],
   en: ["Resume book planning from its failure card."],
@@ -96,6 +96,8 @@ test("updates the real bilingual page layouts from an isolated baseline and prep
     assert.ok(installation.includes("**v0.8.10**"));
     const links = [...installation.matchAll(/href="([^"]+\/releases\/download\/[^"]+)"/g)].map((match) => match[1]);
     assert.deepEqual(links, release.assets.map((asset) => asset.browser_download_url));
+    assert.match(installation, prefix ? /macOS \(Apple Silicon\)[\s\S]*?Installer not available yet/ : /macOS（Apple Silicon）[\s\S]*?暂未提供安装包/);
+    assert.match(installation, prefix ? /Linux \(AppImage\)[\s\S]*?Installer not available yet/ : /Linux（AppImage）[\s\S]*?暂未提供安装包/);
   }
   for (const [index, file] of ["changelog.mdx", "en/changelog.mdx"].entries()) {
     const updated = docs.read(file);
@@ -158,7 +160,7 @@ test("a non-stable, unpublished or incomplete release never writes pages", (t) =
     [{ ...release, draft: true }, tag, /draft/],
     [{ ...release, prerelease: true }, tag, /prerelease/],
     [{ ...release, published_at: null }, tag, /publication date/],
-    [{ ...release, assets: release.assets.slice(0, 4) }, tag, /missing.*linux/],
+    [{ ...release, assets: release.assets.slice(0, 1) }, tag, /missing.*portable/],
     [{ ...release, assets: release.assets.map((asset) => ({ ...asset, state: "starter" })) }, tag, /missing.*setup/],
     [{ ...release, assets: release.assets.map((asset) => ({ ...asset, browser_download_url: "https://example.com/file" })) }, tag, /missing.*setup/],
     [{ ...release, assets: release.assets.map(asset => ({ ...asset, browser_download_url: asset.browser_download_url.replace("/fixture/", "/other/") })) }, tag, /missing.*setup/],

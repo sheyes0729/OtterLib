@@ -421,9 +421,13 @@ function assertBuildManifest(repoRoot, env, head, version, platformKey, distDir)
   return manifest;
 }
 
-function assertAllBuildManifests(repoRoot, env, head, version, buildsRoot) {
+function assertAllBuildManifests(repoRoot, env, head, version, buildsRoot, platformKeys = Object.keys(platformBuildRequirements)) {
   const manifests = {};
-  for (const platformKey of Object.keys(platformBuildRequirements)) {
+  if (!Array.isArray(platformKeys) || platformKeys.length === 0 || new Set(platformKeys).size !== platformKeys.length) {
+    throw new Error("At least one unique release platform is required.");
+  }
+  for (const platformKey of platformKeys) {
+    if (!Object.hasOwn(platformBuildRequirements, platformKey)) throw new Error(`Unknown desktop build platform key: ${platformKey}`);
     manifests[platformKey] = assertBuildManifest(
       repoRoot,
       env,

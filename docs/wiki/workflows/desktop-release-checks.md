@@ -6,7 +6,7 @@
 
 ## Decision
 
-- `pg-live-gate`、`release-checks`、各 OS／arch `build-*` 尽可能并行。
+- Windows-only 正式版并行执行 `pg-live-gate`、`release-checks` 和 `build-windows`。签名后的安装版、blockmap、便携版与 `latest.yml` 必须同时通过清单复核；仅由工作流指定 `--platform win-x64`，不能按磁盘已有文件猜发布范围。
 - `release-checks` 只产出可移植证明，不依赖、不下载 PG proof。
 - 每个平台只 stage／pack 一次（`--publish never`）；Windows 签名在构建阶段完成。
 - 唯一上传入口 `publish-release` 在全部所需检查成功后，校验双证明 + 构建清单摘要，再上传既有产物与更新元数据；不再次 stage 或 electron-builder 重建。
@@ -56,17 +56,17 @@
 
 - Windows：真实 Prisma 生产 probe（`windows-publish-path-verify`）、PE／布局验证（`verify-desktop-package`）、NSIS／portable 打包与构建期签名。
 - 已在 Ubuntu `test:all`／`test:quality` 覆盖的迁移与 quality 门禁不在 Windows 发布路径重复执行。
-- macOS／Linux：本平台打包契约与原生构建检查保留在对应 `build-*` job。
-- Mac 的预检和正式构建使用相同的原生架构矩阵。`--mac --x64` 只指定产物架构，不能把 `macos-latest` 调度到 Intel。若任务没有执行步骤、`runner_id=0`，并显示 `The job was not acquired by Runner`，先核对[托管执行机容量和标签](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。调整镜像时同步两份工作流及手动预检。重跑须选 **Re-run all jobs**，因为清单与上传产物绑定同一次 `run_attempt`，不可混用上次成功的 Windows / Linux 产物。
-- macOS 代码签名与封签守卫：`desktop/electron-builder.config.cjs` 在未提供 Apple Developer ID 证书（`CSC_LINK` / `MAC_CSC_LINK`）时必须显式设置 `mac.identity: "-"`、`hardenedRuntime: false`、`timestamp: "none"`，不得改回 `identity: null`；否则产物缺少 `Contents/_CodeSignature/CodeResources` 完整封签，仅剩编译期 `linker-signed` 半签名，会在 Apple Silicon（arm64）上触发「已损坏」或直接 `SIGKILL`。`build-mac` 与 `verify-mac-package` 在打包后、写 `build-manifest.json` 之前必须运行 `desktop/scripts/packaging/verify-mac-signature.cjs`，校验 `CodeResources` 非空、`codesign --verify --deep --strict` 通过，并显式拒绝 `linker-signed` 与 `Sealed Resources=none`。
+- macOS／Linux 的原生构建检查保留在跨平台 PR 验收中。Windows 正式版及手动预检不调度这些执行机。
+- `--mac --x64` 只指定产物架构，不能把 `macos-latest` 调度到 Intel。若任务没有执行步骤、`runner_id=0`，并显示 `The job was not acquired by Runner`，先核对[托管执行机容量和标签](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。重跑须选 **Re-run all jobs**，因为清单与上传产物绑定同一次 `run_attempt`。
+- macOS 代码签名与封签守卫：`desktop/electron-builder.config.cjs` 在未提供 Apple Developer ID 证书（`CSC_LINK` / `MAC_CSC_LINK`）时必须显式设置 `mac.identity: "-"`、`hardenedRuntime: false`、`timestamp: "none"`，不得改回 `identity: null`；否则产物缺少 `Contents/_CodeSignature/CodeResources` 完整封签，仅剩编译期 `linker-signed` 半签名，会在 Apple Silicon（arm64）上触发「已损坏」或直接 `SIGKILL`。`pack-mac` 在打包后、写 `build-manifest.json` 之前必须运行 `desktop/scripts/packaging/verify-mac-signature.cjs`，校验 `CodeResources` 非空、`codesign --verify --deep --strict` 通过，并显式拒绝 `linker-signed` 与 `Sealed Resources=none`。
 - Linux AppImage：Sharp 的 `.node` 和同架构 `libvips-cpp.so.*` 必须按原有相邻依赖结构部署在 `app.asar.unpacked`。ELF loader 按 Sharp 的相对 RPATH 从磁盘加载共享库，无法读取 ASAR 内的文件。`afterPack` 必须校验两者的磁盘路径和 ELF 架构，不能只看归档文件清单。
 
 ### 非发布三平台打包验收
 
-`Desktop Pack Verify`（`.github/workflows/desktop-pack-verify.yml`）在目标为 `main` / `beta` 的 PR 和 `beta` 推送涉及桌面打包路径时，以 `contents: read` 真实打包 Win setup+portable、Mac x64／arm64 DMG、Linux AppImage（一律 `--publish never`），再由 `verify-pack-artifacts.cjs` 重算摘要、绑定 `latest*.yml`，并合并双架构 `latest-mac.yml`。该路径：
+`Desktop Pack Verify`（`.github/workflows/desktop-pack-verify.yml`）在涉及桌面打包路径的 `beta` 推送时仅打包并复核 Windows x64；目标为 `main` / `beta` 的 PR 额外验证 Mac x64／arm64 DMG、Linux AppImage 与双架构 `latest-mac.yml` 合并。均使用 `contents: read`、`--publish never`，由 `verify-pack-artifacts.cjs` 重算摘要并核对更新文件。该路径：
 
 - 不创建 tag、不上传 GitHub Release、不提供发布用 `GH_TOKEN`；
-- macOS 两种架构在生成清单前均执行与正式发布相同的签名与封签验证，确认实际产物中的 `OtterLib.app` 可被定位并通过 `codesign`；
+- PR 中 macOS 两种架构在生成清单前均执行签名与封签验证，确认实际产物中的 `OtterLib.app` 可被定位并通过 `codesign`；
 - 不替代正式 tag 发布的双证明（PG + release-checks）；
 - 与 `windows-publish-path-verify` 并行保留：后者继续覆盖 Windows Prisma 生产 probe，本 workflow 的 Windows job 保留 PE／布局验证。
 
@@ -81,6 +81,10 @@
 缺少 PG proof、缺少 checks 证明、失败状态、错误 head／run／attempt／version／os／arch／hash、缺更新文件、路径逃逸或符号链接，都必须拒绝上传。`workflow_dispatch` 不得进入上传。`publish-artifacts.cjs --dry-run` 可验证计划但不上传。非发布 pack verify 在摘要／双架构／所需包名失败时同样 fail-closed，且不得开启上传开关。
 
 ### Windows Prisma 子进程
+
+Windows 本地执行 `pnpm test:pg-live` 时，若只有 `pnpm.cmd` 而没有 `pnpm.exe`，直接 spawn `pnpm` 会报 ENOENT。通过 pnpm 脚本环境中的 `npm_execpath` 用 Node 启动 pnpm 的 JS 入口。PG 验收使用独立临时实例，结束后本地开发需重新生成 SQLite Client。
+
+PG 17 的外键拒绝通常映射为 Prisma `P2003`。PG 18 的 `ON DELETE RESTRICT` 可直接返回 SQLSTATE `23001`，此时还需核对具体的大纲绑定约束。两种路径都须确认直接删除被拒后原书和绑定仍在，再验证业务删除与重新开书。
 
 Windows 的 `.cmd` 批处理入口不能通过 `spawnSync(..., { shell: false })` 直接运行；典型证据是 `EINVAL` 且 status/signal 均为 null，此时 Prisma 尚未执行。官方 PostgreSQL 部署脚本从 server 工作区解析 `prisma/build/index.js`，用 `process.execPath` 和参数数组启动，避免 shell 解释路径空格与元字符，并保留超时、signal、stdout/stderr 和启动错误诊断。
 

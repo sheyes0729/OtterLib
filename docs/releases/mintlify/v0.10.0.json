@@ -3,12 +3,14 @@
     "獭祭 OtterLib 的首个独立版本可以与原版并排安装，书稿、设置和备份独立保存。需要带入旧作时，可手动恢复原版的完整备份。",
     "在导演 V2 章节阅读器查看人物诉求、信息盲区、关键选择与代价，对照原句采纳或保留人物设定。",
     "按章序核对人物已知线索和行为底线，自动修文优先局部纠正冲突，复验未通过时保留原稿。",
-    "修复桌面启动停滞和章节切换白屏。Windows 安装版和 Linux AppImage 从獭祭发布页检查正式更新。"
+    "补齐章前人物博弈、关键场景选择、场景冲突裁决和人物成长的提示词模板预览。",
+    "修复桌面启动停滞和章节切换白屏。本版提供 Windows x64 安装版和便携版，安装版从獭祭发布页检查正式更新。"
   ],
   "en": [
     "The first independent release of OtterLib installs alongside the original app with separate manuscripts, preferences and backups. To bring in existing work, manually restore a full backup from the original app.",
     "Review character goals, blind spots, choices and consequences in Director V2. Compare growth suggestions with the text and decide whether to change a character's profile.",
     "Check character knowledge and boundaries in chapter order. Automatic edits target local conflicts and preserve the draft when verification fails.",
-    "Fixed desktop startup stalls and blank chapter views. Windows installations and Linux AppImages check OtterLib releases for stable updates."
+    "Restored prompt previews for character motives, key scene choices, conflict resolution and character development.",
+    "Fixed desktop startup stalls and blank chapter views. This release offers Windows x64 installer and portable builds. The installed app checks OtterLib releases for stable updates."
   ]
 }

@@ -49,7 +49,7 @@ All you need to start is an idea. Director V2 connects your story direction, cha
 
 ### 2026-12-23 · v0.10.0
 
-Candidate for OtterLib’s first independent release. Check the OtterLib Releases page for published installers.
+The first independent OtterLib release provides Windows x64 installer and portable builds. macOS and Linux installers are not available yet.
 
 #### Added
 
@@ -64,7 +64,8 @@ Candidate for OtterLib’s first independent release. Check the OtterLib Release
 #### Fixed
 
 - Fixed the desktop app getting stuck at startup and the reader sometimes going blank when switching chapters with character decisions.
-- Windows installations and Linux AppImages check OtterLib releases for stable updates. Windows portable builds reuse the adjacent `OtterLib-data` folder across upgrades.
+- The Prompt Workbench now shows complete templates for character motives, key scene choices, conflict resolution and character development.
+- Windows installations check OtterLib releases for stable updates. Portable builds reuse the adjacent `OtterLib-data` folder across upgrades.
 
 [Full history and credits, including upstream versions](docs/releases/release-notes.md) · [Character feature plan](docs/plans/character-system-upgrade-plan.md) · [OtterLib releases](https://github.com/sheyes0729/OtterLib/releases)
 
@@ -137,20 +138,12 @@ New books use Director V2 by default. V1 is the legacy staged workspace, kept fo
 
 ### Download and install
 
-For everyday writing, the desktop app is recommended — no Node.js, pnpm, or manual server startup needed.
+For Windows x64, use the desktop app without installing Node.js or pnpm or starting a server manually. Check GitHub Releases for published builds.
 
 | Option | Download file | Who it's for |
 | --- | --- | --- |
 | Windows installer | `OtterLib-<version>-setup-x64.exe` | Long-term use; follow the install wizard |
 | Windows portable | `OtterLib-<version>-portable-x64.exe` | Run from a standalone folder and keep the adjacent `OtterLib-data` folder |
-| macOS installer | `OtterLib-<version>-mac-arm64.dmg` / `OtterLib-<version>-mac-x64.dmg` | Apple Silicon (M-series) → `arm64`; Intel Mac → `x64` |
-| Linux portable | `OtterLib-<version>-linux-x86_64.AppImage` | Linux desktop users; make it executable and run |
-
-> **First launch on macOS**: current macOS builds use full ad-hoc signing and are not yet Apple Developer notarized. After dragging `OtterLib.app` into Applications, if the system says it cannot verify the developer or blocks opening, click **Open Anyway** in **System Settings → Privacy & Security**, or run the de-quarantine command once in Terminal before launching:
->
-> ```bash
-> xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
-> ```
 
 **[Go to the desktop download page →](https://github.com/sheyes0729/OtterLib/releases)**
 

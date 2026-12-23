@@ -43,11 +43,17 @@ const rawUrl = urlFor(rawDbName);
 const officialUrl = urlFor(officialDbName);
 
 function run(command, args, options = {}) {
+  // Windows cannot directly spawn pnpm.cmd. Use the CLI that launched this script.
+  if (process.platform === "win32" && command === "pnpm" && /\.[cm]?js$/i.test(process.env.npm_execpath ?? "")) {
+    args = [process.env.npm_execpath, ...args];
+    command = process.execPath;
+  }
   const result = spawnSync(command, args, {
     encoding: "utf8",
     stdio: "inherit",
     ...options,
   });
+  if (result.error) throw result.error;
   return result;
 }
 

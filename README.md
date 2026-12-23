@@ -49,7 +49,7 @@
 
 ### 2026-12-23 · v0.10.0
 
-欢迎使用獭祭 OtterLib 的首个独立版本。AI 帮你把素材一字摆开，故事怎么写，由你决定。
+獭祭 OtterLib 的首个独立版本面向 Windows x64，提供安装版和便携版。
 
 #### 新增
 
@@ -64,11 +64,12 @@
 #### 修复
 
 - 修复桌面版可能停在启动页、切换带有章前人物博弈记录的章节时阅读器可能白屏的问题。
-- Windows 安装版和 Linux AppImage 从獭祭的发布页检查正式更新。Windows 便携版更换程序后，继续使用同目录的 OtterLib-data 文件夹。
+- 提示词工作台可查看章前人物博弈、关键场景选择、场景冲突裁决和人物成长的完整模板。
+- Windows 安装版从獭祭发布页检查正式更新。便携版更换程序后，继续使用同目录的 OtterLib-data 文件夹。
 
 [查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看本仓库的桌面安装包](https://github.com/sheyes0729/OtterLib/releases)
 
-以上为候选版说明。正式桌面版以 GitHub Release 的 **v0.10.0** 发布状态为准，五平台安装包以本仓库实际上传为准。更新历史包含上游版本（如 `v0.8.3` 打包失败、无安装包），不表示本仓库已发布这些版本。
+正式桌面版以 GitHub Release 的 **v0.10.0** 发布状态为准，仅提供 Windows x64 安装版和便携版。完整更新历史包含上游版本（如 `v0.8.3` 打包失败、无安装包）。
 
 ## 赞助与支持
 
@@ -139,20 +140,12 @@ V2 单章默认上限为 **100,000 Tokens**，累计包含该章的生成、检�
 
 ### 下载安装
 
-普通写作推荐桌面版，无需安装 Node.js、pnpm 或手动启动服务端。
+Windows x64 用户推荐使用桌面版，无需安装 Node.js、pnpm 或手动启动服务端。macOS 和 Linux 暂无安装包。
 
 | 选择 | 下载文件 | 适合谁 |
 | --- | --- | --- |
 | Windows 安装版 | `OtterLib-<版本>-setup-x64.exe` | 长期使用，按安装向导完成安装 |
 | Windows 便携版 | `OtterLib-<版本>-portable-x64.exe` | 在独立文件夹运行，保留旁边的 `OtterLib-data` |
-| macOS 安装包 | `OtterLib-<版本>-mac-arm64.dmg` / `OtterLib-<版本>-mac-x64.dmg` | Apple Silicon（M 系列）选 `arm64`，Intel Mac 选 `x64` |
-| Linux 便携包 | `OtterLib-<版本>-linux-x86_64.AppImage` | Linux 桌面用户直接赋权运行 |
-
-> **macOS 首次启动提示**：当前 macOS 安装包采用完整 ad-hoc 签名，尚未接入 Apple Developer 公证。将 `OtterLib.app` 拖入「应用程序」后，如系统提示「无法验证开发者」或阻止打开，可在**系统设置 → 隐私与安全性**点击**仍要打开**，或在终端执行一次去隔离命令后再启动：
->
-> ```bash
-> xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
-> ```
 
 **[前往桌面版下载页 →](https://github.com/sheyes0729/OtterLib/releases)**
 

@@ -26,16 +26,16 @@ keywords:
     免安装，数据跟随程序目录
   </Card>
 
-  <Card title="macOS（Apple Silicon）" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-arm64.dmg">
-    M 系列芯片
+  <Card title="macOS（Apple Silicon）" icon="apple">
+    暂未提供安装包
   </Card>
 
-  <Card title="macOS（Intel）" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-x64.dmg">
-    Intel 芯片
+  <Card title="macOS（Intel）" icon="apple">
+    暂未提供安装包
   </Card>
 
-  <Card title="Linux（AppImage）" icon="linux" href="https://github.com/sheyes0729/OtterLib/releases#linux-x86_64.AppImage">
-    x86_64，赋予执行权限后直接运行
+  <Card title="Linux（AppImage）" icon="linux">
+    暂未提供安装包
   </Card>
 
   <Card title="所有版本与更新说明" icon="github" href="https://github.com/sheyes0729/OtterLib/releases">
@@ -43,54 +43,19 @@ keywords:
   </Card>
 </CardGroup>
 
-<Tip>
-  不确定 Mac 是哪种芯片：点左上角苹果菜单 → 关于本机，「芯片」一栏显示 Apple M1/M2/M3/M4 就选 arm64，显示 Intel 就选 x64。
-</Tip>
-
-## 各平台安装步骤
+## Windows x64 安装步骤
 
 <Tabs>
-  <Tab title="Windows">
-    **安装版**
+  <Tab title="安装版">
 
     1. 双击 `setup-x64.exe`，按向导操作。可以自定义安装目录，默认创建桌面和开始菜单快捷方式。
     2. 如果出现「Windows 已保护你的电脑」提示，点 **更多信息 → 仍要运行**。
     3. 安装完成后会自动启动。
 
-    **便携版**
+  </Tab>
+  <Tab title="便携版">
 
     把便携版放进一个单独的文件夹再运行。数据会保存在同目录下的 `OtterLib-data` 文件夹中，移动时连同这个文件夹一起复制。
-  </Tab>
-  <Tab title="macOS">
-    1. 双击 `.dmg`，把 OtterLib 拖进「应用程序」。
-    2. 首次打开如果被系统拦截，到 **系统设置 → 隐私与安全性**，在下方找到被阻止的应用，点 **仍要打开**。
-    3. 如果提示「已损坏，无法打开」，打开「终端」执行下面的命令，执行完再重新打开应用：
-
-    ```bash
-    xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
-    ```
-
-    **怎样打开终端**（任选一种）：
-
-    - 按 **Command + 空格** 打开聚焦搜索，输入「终端」或 `Terminal`，按回车。
-    - 打开 **访达 → 应用程序 → 实用工具**，双击「终端」。
-    - 打开 **启动台**，在「其他」文件夹里点「终端」。
-
-    终端窗口打开后，把上面整行命令复制粘贴进去，按回车。命令执行成功时不会有任何输出，这是正常的。然后回到「应用程序」重新打开 OtterLib。
-
-    <Note>
-      如果提示 `No such file or directory`，说明应用不在「应用程序」文件夹里：先完成第 1 步把应用拖进「应用程序」，或把命令中的路径换成应用的实际位置（可以输入 `xattr -dr com.apple.quarantine ` 后，直接把应用图标拖进终端窗口自动填入路径）。
-    </Note>
-
-    当前 Mac 安装包未做 Apple 签名与公证，所以首次打开需要手动放行。
-  </Tab>
-  <Tab title="Linux">
-    ```bash
-    chmod +x OtterLib-*-linux-x86_64.AppImage
-    ./OtterLib-*-linux-x86_64.AppImage
-    ```
-
-    部分发行版运行 AppImage 需要先安装 FUSE（例如 Ubuntu 22.04 及以上安装 `libfuse2`）。
   </Tab>
 </Tabs>
 
@@ -125,7 +90,6 @@ keywords:
 | --- | --- |
 | Windows 安装版 | 启动时自动检查新版本。点顶部栏的版本号打开「版本与更新」，可以手动 **检查更新**，下载完成后点 **重启安装** |
 | Windows 便携版 | 不支持应用内更新。下载新版便携包替换旧程序，保留 `OtterLib-data` 文件夹 |
-| macOS | 不支持应用内更新。下载新版 `.dmg` 覆盖安装，数据不受影响 |
 
 ## 备份与迁移
 

@@ -10,7 +10,7 @@ const {
   assertUpdateMetadataMatchesManifest,
 } = require("../desktop-release/guard.cjs");
 const { resolvePublishMode, normalizeBuildEnvironment } = require("../../desktop/scripts/run-electron-builder.cjs");
-const { mergeMacLatestYml, collectUploadPlan } = require("../desktop-release/publish-artifacts.cjs");
+const { mergeMacLatestYml, collectUploadPlan, parseCli } = require("../desktop-release/publish-artifacts.cjs");
 
 function fixture(t, version = "1.2.3") {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "anw-release-guard-test-"));
@@ -172,7 +172,7 @@ test("all supported publish flag spellings share the guard and ambiguous flags a
   assert.throws(() => resolvePublishMode(["--publish", "never", "-p", "always"]), /exactly one/);
 });
 
-test("workflow publishes only on pushed version tags and manual dispatch is verification only", () => {
+test("workflow publishes only Windows packages on pushed version tags and manual dispatch is verification only", () => {
   const repoRoot = path.resolve(__dirname, "../..");
   const req = createRequire(require.resolve("electron-builder/package.json", { paths: [path.join(repoRoot, "desktop")] }));
   const workflow = req("js-yaml").load(fs.readFileSync(path.join(repoRoot, ".github/workflows/desktop-release.yml"), "utf8"));
@@ -180,18 +180,21 @@ test("workflow publishes only on pushed version tags and manual dispatch is veri
   assert.equal(workflow.permissions.contents, "read");
   assert.equal(workflow.jobs["release-checks"].needs, undefined);
   assert.ok(!workflow.jobs["release-checks"].steps.some(step => step.uses?.startsWith("actions/download-artifact")));
-  for (const name of ["build-windows", "build-mac", "build-linux"]) {
-    assert.match(workflow.jobs[name].if, /event_name == 'push'/);
-    assert.match(workflow.jobs[name].if, /ref_type == 'tag'/);
-    assert.equal(workflow.jobs[name].permissions?.contents, "read");
-    assert.ok(workflow.jobs[name].steps.some(step => step.run?.includes("--publish never")));
-    assert.ok(!workflow.jobs[name].steps.some(step => /\bGH_TOKEN\b/.test(JSON.stringify(step)) && step.run?.includes("publish always")));
-    assert.ok(!Object.keys(workflow.jobs[name].env || {}).includes("GH_TOKEN"));
-  }
+  const win = workflow.jobs["build-windows"];
+  assert.match(win.if, /event_name == 'push'/);
+  assert.match(win.if, /ref_type == 'tag'/);
+  assert.equal(win.permissions.contents, "read");
+  assert.ok(win.steps.some(step => step.run?.includes("--publish never")));
+  assert.doesNotMatch(JSON.stringify(win), /GH_TOKEN|--publish always/);
   const publish = workflow.jobs["publish-release"];
-  assert.deepEqual(publish.needs, ["pg-live-gate", "release-checks", "build-windows", "build-mac", "build-linux"]);
+  assert.deepEqual(publish.needs, ["pg-live-gate", "release-checks", "build-windows"]);
   assert.equal(publish.permissions.contents, "write");
-  assert.ok(publish.steps.some(step => step.run === "node scripts/desktop-release/publish-artifacts.cjs"));
+  assert.ok(publish.steps.some(step => step.run === "node scripts/desktop-release/publish-artifacts.cjs --platform win-x64"));
+  assert.equal(workflow.jobs["build-mac"], undefined);
+  assert.equal(workflow.jobs["build-linux"], undefined);
+  assert.equal(workflow.jobs["verify-mac-package"], undefined);
+  const builds = publish.steps.filter(step => step.with?.name?.startsWith("desktop-build-"));
+  assert.deepEqual(builds.map(step => step.with.name), [win.steps.find(step => step.uses?.startsWith("actions/upload-artifact")).with.name]);
   assert.ok(!publish.steps.some(step => step.run?.includes("stage:desktop")));
   assert.ok(!publish.steps.some(step => step.run?.includes("run-electron-builder")));
   assert.ok(!publish.steps.some(step => step.run?.includes("publish:desktop:release")));
@@ -284,7 +287,7 @@ test("every desktop workflow requires provisioned PG and fail-closed upload proo
   assert.ok(publish.needs.includes("release-checks"));
   assert.ok(publish.steps.some(step => step.uses?.startsWith("actions/download-artifact") && step.with.name === upload.with.name));
   assert.ok(publish.steps.some(step => step.uses?.startsWith("actions/download-artifact") && step.with.name === releaseUpload.with.name));
-  assert.ok(publish.steps.some(step => step.run === "node scripts/desktop-release/publish-artifacts.cjs"));
+  assert.ok(publish.steps.some(step => step.run === "node scripts/desktop-release/publish-artifacts.cjs --platform win-x64"));
   assert.ok(!publish.steps.some(step => step.run === "pnpm typecheck"));
   assert.equal(release.jobs["verify-only"].needs, "pg-live-gate");
   assert.ok(release.jobs["verify-only"].steps.some(step => step.uses?.startsWith("actions/download-artifact") && step.with.name === upload.with.name));
@@ -368,6 +371,9 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
   const root = fixture(t);
   const buildsRoot = writeFakeBuildTree(root);
   assert.equal(Object.keys(assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot)).length, 4);
+  assert.deepEqual(Object.keys(assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot, ["win-x64"])), ["win-x64"]);
+  assert.throws(() => assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot, ["win-x64", "win-x64"]), /unique/);
+  assert.throws(() => assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot, ["win-arm64"]), /Unknown desktop build/);
 
   const winDir = path.join(buildsRoot, "win-x64");
   const manifestPath = path.join(winDir, "build-manifest.json");
@@ -510,7 +516,27 @@ test("publish artifact planner merges both mac arches, packages before metadata,
   ), /digest mismatch/);
 });
 
-test("local trigger/check keep PG gate and Windows probe remains outside removed quality step", () => {
+test("publish artifact planner accepts Windows-only manifests and uploads only Windows files", t => {
+  const root = fixture(t);
+  const buildsRoot = writeFakeBuildTree(root);
+  const { platforms } = parseCli(["--platform", "win-x64"]);
+  assert.throws(() => parseCli(["--platform", "linux-x64"]), /win-x64/);
+  assert.throws(() => parseCli(["--platform", "win-x64", "--platform", "win-x64"]), /win-x64/);
+  const manifests = assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot, platforms);
+  const plan = collectUploadPlan(buildsRoot, manifests);
+  assert.equal(plan.at(-1).name, "latest.yml");
+  assert.deepEqual(plan.map(item => item.name).sort(), [
+    "OtterLib-1.2.3-portable-x64.exe",
+    "OtterLib-1.2.3-setup-x64.exe",
+    "OtterLib-1.2.3-setup-x64.exe.blockmap",
+    "latest.yml",
+  ]);
+  assert.ok(plan.every(item => item.platformKey === "win-x64"));
+  fs.unlinkSync(path.join(buildsRoot, "win-x64", "OtterLib-1.2.3-portable-x64.exe"));
+  assert.throws(() => assertAllBuildManifests(root, ci, "tested-head", "1.2.3", buildsRoot, platforms), /portable/);
+});
+
+test("local trigger/check keep PG gate and the release packages Windows only", () => {
   const root = path.resolve(__dirname, "../..");
   const trigger = fs.readFileSync(path.join(root, "scripts/trigger-desktop-release.cjs"), "utf8");
   const check = fs.readFileSync(path.join(root, "scripts/desktop-release/check.cjs"), "utf8");
@@ -536,17 +562,15 @@ test("local trigger/check keep PG gate and Windows probe remains outside removed
   assert.ok(!winSteps.includes("test:quality"));
   assert.ok(release.jobs["release-checks"].steps.some(step => step.run === "node scripts/desktop-release/run.cjs"));
   assert.ok(releaseChecks.includes("pnpm --filter @ai-novel/server test:quality"));
-  for (const name of ["build-windows", "build-mac", "build-linux"]) {
-    assert.ok(release.jobs[name].steps.some(step => step.run === "pnpm stage:desktop"));
-    assert.ok(!release.jobs[name].steps.some(step => step.uses?.startsWith("actions/download-artifact")));
-  }
+  assert.ok(win.steps.some(step => step.run === "pnpm stage:desktop"));
+  assert.ok(!win.steps.some(step => step.uses?.startsWith("actions/download-artifact")));
   const winProbe = req("js-yaml").load(fs.readFileSync(path.join(root, ".github/workflows/windows-publish-path-verify.yml"), "utf8"));
   assert.ok(winProbe.jobs["windows-publish-path"].steps.some(step => (
     step.run === "node scripts/desktop-release/probe-win-pnpm-spawn.cjs"
   )));
 });
 
-test("non-publish desktop pack verify builds three platforms without Release upload", () => {
+test("read-only pack verification checks Windows on beta and all platforms on PRs", () => {
   const root = path.resolve(__dirname, "../..");
   const req = createRequire(require.resolve("electron-builder/package.json", { paths: [path.join(root, "desktop")] }));
   const pack = req("js-yaml").load(fs.readFileSync(path.join(root, ".github/workflows/desktop-pack-verify.yml"), "utf8"));
@@ -561,18 +585,13 @@ test("non-publish desktop pack verify builds three platforms without Release upl
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run?.includes("--win --x64 --publish never")));
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run === "node desktop/scripts/verify-desktop-package.cjs"));
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run?.includes("write-build-manifest.cjs --platform win-x64")));
-  const release = req("js-yaml").load(fs.readFileSync(path.join(root, ".github/workflows/desktop-release.yml"), "utf8"));
   const macMatrix = pack.jobs["pack-mac"].strategy.matrix;
   assert.deepEqual(macMatrix.include.map(entry => entry.arch).sort(), ["arm64", "x64"]);
   const intel = macMatrix.include.find(entry => entry.arch === "x64");
   const silicon = macMatrix.include.find(entry => entry.arch === "arm64");
   assert.match(intel.runner, /^macos-\d+-intel$/);
   assert.equal(silicon.runner, intel.runner.replace(/-intel$/, ""));
-  assert.deepEqual(release.jobs["build-mac"].strategy.matrix, macMatrix);
-  assert.equal(release.jobs["verify-mac-package"]["runs-on"], silicon.runner);
-  for (const job of [pack.jobs["pack-mac"], release.jobs["build-mac"]]) {
-    assert.equal(job["runs-on"], "${{ matrix.runner }}");
-  }
+  assert.equal(pack.jobs["pack-mac"]["runs-on"], "${{ matrix.runner }}");
   const macSteps = pack.jobs["pack-mac"].steps.map(step => step.run || "");
   const dmg = macSteps.findIndex(run => run.includes("--mac dmg --${{ matrix.arch }} --publish never"));
   const seal = macSteps.findIndex(run => run.includes("verify-mac-signature.cjs --dist desktop/build/dist --arch ${{ matrix.arch }}"));
@@ -580,6 +599,10 @@ test("non-publish desktop pack verify builds three platforms without Release upl
   assert.ok(dmg >= 0 && dmg < seal && seal < manifest, "Verify each macOS bundle before recording its manifest");
   assert.ok(pack.jobs["pack-linux"].steps.some(step => step.run?.includes("--linux AppImage --x64 --publish never")));
   assert.deepEqual(pack.jobs["verify-pack-contracts"].needs, ["pack-windows", "pack-mac", "pack-linux"]);
+  const verify = pack.jobs["verify-pack-contracts"];
+  for (const name of ["pack-mac", "pack-linux"]) assert.equal(pack.jobs[name].if, "github.event_name == 'pull_request'");
+  assert.match(verify.if, /needs.pack-windows.result == 'success'/);
+  assert.ok(verify.steps.some(step => step.if === "github.event_name == 'push'" && step.run === "node scripts/desktop-release/verify-pack-artifacts.cjs --platform win-x64"));
   assert.ok(pack.jobs["verify-pack-contracts"].steps.some(step => (
     step.run === "node scripts/desktop-release/verify-pack-artifacts.cjs --builds-root .tmp/desktop-builds"
   )));

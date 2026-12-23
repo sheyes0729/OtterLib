@@ -4,7 +4,7 @@ const path = require("node:path");
 const { resolveGithubRepository } = require("./desktop-release/repository.cjs");
 const { owner, repo: repository } = resolveGithubRepository();
 const releaseBase = `https://github.com/${owner}/${repository}/releases/download`;
-const platforms = ["setup-x64.exe", "portable-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "linux-x86_64.AppImage"];
+const platforms = ["setup-x64.exe", "portable-x64.exe"];
 const languages = [
   { prefix: "mintlify-docs", summaryKey: "zh", homepageLabels: 1, downloadCopy: /(?<=桌面版：\*\*)(?:待发布|v\d+\.\d+\.\d+)(?=\*\*)/g },
   { prefix: "mintlify-docs/en", summaryKey: "en", homepageLabels: 2, downloadCopy: /(?<=Desktop release: \*\*)(?:Coming soon|v\d+\.\d+\.\d+)(?=\*\*)/g },

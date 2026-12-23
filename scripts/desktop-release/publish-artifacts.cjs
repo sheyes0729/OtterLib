@@ -31,12 +31,17 @@ function parseCli(argv) {
     options: {
       "dry-run": { type: "boolean", default: false },
       "builds-root": { type: "string", default: defaultBuildsRoot },
+      platform: { type: "string", multiple: true },
     },
     strict: true,
   });
+  if (values.platform && (values.platform.length !== 1 || values.platform[0] !== "win-x64")) {
+    throw new Error("Only --platform win-x64 is supported for a single-platform release.");
+  }
   return {
     dryRun: values["dry-run"] === true,
     buildsRoot: path.resolve(repoRoot, values["builds-root"]),
+    platforms: values.platform,
   };
 }
 
@@ -100,19 +105,24 @@ function collectUploadPlan(buildsRoot, manifests) {
       else packagePlan.push(item);
     }
   }
-  const mergedMacYml = mergeMacLatestYml(
-    path.join(buildsRoot, "mac-x64"),
-    path.join(buildsRoot, "mac-arm64"),
-    manifests,
-  );
-  const mergedPath = path.join(buildsRoot, "latest-mac.yml");
-  fs.writeFileSync(mergedPath, mergedMacYml, "utf8");
-  metadataPlan.push({
-    source: mergedPath,
-    name: "latest-mac.yml",
-    platformKey: "mac-merged",
-    sha256: null,
-  });
+  if (manifests["mac-x64"] || manifests["mac-arm64"]) {
+    if (!manifests["mac-x64"] || !manifests["mac-arm64"]) {
+      throw new Error("Both macOS architecture manifests are required when publishing macOS builds.");
+    }
+    const mergedMacYml = mergeMacLatestYml(
+      path.join(buildsRoot, "mac-x64"),
+      path.join(buildsRoot, "mac-arm64"),
+      manifests,
+    );
+    const mergedPath = path.join(buildsRoot, "latest-mac.yml");
+    fs.writeFileSync(mergedPath, mergedMacYml, "utf8");
+    metadataPlan.push({
+      source: mergedPath,
+      name: "latest-mac.yml",
+      platformKey: "mac-merged",
+      sha256: null,
+    });
+  }
   // Packages first, then update metadata, so published yml never precedes its bytes.
   const plan = [...packagePlan, ...metadataPlan];
   const names = new Set();
@@ -165,10 +175,10 @@ function main() {
   if (env.GITHUB_ACTIONS === "true" && env.GITHUB_REF_TYPE !== "tag" && !options.dryRun) {
     throw new Error("Public desktop uploads require a version tag, not workflow dispatch on a branch.");
   }
-  const tag = verifyUpload(repoRoot, { env, runChecks: () => {}, forceTests: false });
+  const tag = verifyUpload(repoRoot, { env });
   const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).trim();
   const version = readVersion(repoRoot);
-  const manifests = assertAllBuildManifests(repoRoot, env, head, version, options.buildsRoot);
+  const manifests = assertAllBuildManifests(repoRoot, env, head, version, options.buildsRoot, options.platforms);
   const plan = collectUploadPlan(options.buildsRoot, manifests);
   console.log(`[desktop-release] verified ${plan.length} release assets for ${tag}`);
   ensureRelease(tag, options.dryRun);

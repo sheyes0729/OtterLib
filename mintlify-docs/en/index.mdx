@@ -251,7 +251,7 @@ export const EnIntro = ({ theme }) => {
           <div className="em-box">
             <h3>How to use it</h3>
             <ul>
-              <li><a className="em-l" href="/en/installation">Desktop app</a> for Windows, macOS, and Linux</li>
+              <li><a className="em-l" href="/en/installation">Desktop app</a> for Windows x64, installer or portable</li>
               <li><a className="em-l" href="/en/developers/deployment">Self-host from source</a> on your own server or machine</li>
               <li><a className="em-l" href="/en/ani-book-skill">Ani Book Skill</a> to write long novels in Codex</li>
             </ul>
@@ -320,7 +320,7 @@ export const EnNews = ({ theme }) => {
 export const EnWhy = ({ theme }) => {
   const ac = theme !== "xian";
   const ITEMS = [
-    { t: "Open source, under your control", d: "AGPL-3.0. Desktop builds for Windows, macOS, and Linux, or self-host from source.", h: "/en/installation" },
+    { t: "Open source, under your control", d: "AGPL-3.0. Use the Windows x64 desktop app or self-host from source.", h: "/en/installation" },
     { t: "Bring your own models, one per task", d: "Connect your own providers and pick separate models for planning, drafting, review, and book breakdown. Ollama works too.", h: "/en/model-configuration" },
     { t: "Long novels stay consistent", d: "After each chapter, character states and foreshadowing flow back into the book's records, so planning, world, and inventory stay checkable.", h: "/en/guides/chapter-execution" },
     { t: "An auto director you can take over", d: "Confirm characters one by one, discuss each volume outline, adjust chapter tasks, or pause and resume from a checkpoint.", h: "/en/features/auto-director" },
@@ -1149,7 +1149,7 @@ export const AcCta = () => (
     <div className="ac-ck">YOUR LETTER HAS ARRIVED</div>
     <h2 className="ac-ch">Start writing your first book now</h2>
     <p className="ac-cp">The desktop version is great for starting to write right away; the source version is for development and self-hosting. Models use your own API configuration.</p>
-    <div className="ac-os"><span>Windows</span><span>macOS · Intel</span><span>macOS · Apple Silicon</span><span>Linux</span></div>
+    <div className="ac-os"><span>Windows x64 installer</span><span>Windows x64 portable</span></div>
     <a className="ac-env" href="/en/installation" aria-label="Download and install">
       <span className="ac-eb" />
       <span className="ac-letter"><small>OTTERLIB · LETTER OF ADMISSION</small><b>Download & Install →</b></span>
@@ -1633,7 +1633,7 @@ export const XnCta = () => (
     <div className="xn-ck">THE SECT GATES ARE OPEN</div>
     <h2 className="xn-ch">Start writing your first book now</h2>
     <p className="xn-cp">The desktop version is great for starting to write right away; the source version is for development and self-hosting. Models use your own API configuration.</p>
-    <div className="xn-os"><span>Windows</span><span>macOS · Intel</span><span>macOS · Apple Silicon</span><span>Linux</span></div>
+    <div className="xn-os"><span>Windows x64 installer</span><span>Windows x64 portable</span></div>
     <div>
       <a className="xn-portal" href="/en/installation" aria-label="Download and install">
         <svg viewBox="0 0 240 240" aria-hidden="true">

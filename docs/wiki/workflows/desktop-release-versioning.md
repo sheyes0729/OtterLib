@@ -24,7 +24,9 @@
 
 Actions 的构建、上传、公告与 Mintlify 同步使用当前仓库。源码本地构建由 `scripts/desktop-release/repository.cjs` 从 `desktop/package.json` 的 GitHub `homepage` 读取默认仓库，可用 `AI_NOVEL_GITHUB_OWNER` 和 `AI_NOVEL_GITHUB_REPO` 指定目标。换仓时还要核对 Git 远端、README、客户端、文档下载链接，以及区分大小写的 Pages 路径 `/OtterLib/`。首次发布后，使用未登录的浏览器确认 `releases/latest`、`releases.atom` 和更新资产可访问；桌面端不携带 GitHub 令牌。旧安装包内置原仓库地址，需手动安装新仓库的首版才能切换更新源。
 
-`AI_NOVEL_RELEASE_CHANNEL=release` 生成正式包，客户端默认只检查正式版，Windows 安装版读取 `latest.yml`，Linux AppImage 读取 `latest-linux.yml`。`AI_NOVEL_UPDATE_CHANNEL` 是运行时显式覆盖。`desktop-beta-v*` 不满足正式版上传守卫，不能用于正式发布。
+`AI_NOVEL_RELEASE_CHANNEL=release` 生成正式包，客户端默认只检查正式版，Windows 安装版读取 `latest.yml`。`AI_NOVEL_UPDATE_CHANNEL` 是运行时显式覆盖。`desktop-beta-v*` 不满足正式版上传守卫，不能用于正式发布。
+
+当前正式发布平台清单为 Windows x64 安装版与便携版。macOS 和 Linux 的本地打包能力仍保留，但不属于当前正式发布与文档下载清单。
 
 ### 正式版步骤
 
@@ -49,7 +51,7 @@ PostgreSQL live gate proof (`.tmp/pg-live-gate.json`) is run-scoped release evid
 
 `run-electron-builder.cjs` 默认添加 `--publish never`，避免 CI 环境隐式上传。显式 `--publish`、`--publish=...` 与 `-p` 共用同一验证入口，失败不调用上传；重复 publish 参数被拒绝。本地发布脚本仍经过此入口；CI 正式上传改走 `publish-artifacts.cjs`，只上传已校验的既有产物，不得再次 stage／重建。
 
-发布 workflow 仅允许 push 的版本 tag 进入上传任务。手动 workflow_dispatch 只执行检查与目录打包，不上传 GitHub Release。构建使用已提交的图标；品牌图标应在开发时生成、审核并提交，避免发布检查期间改写受版本控制的素材。发布说明更新脚本也必须拒绝与 package 版本不符的 tag。并行构建、双证明与构建清单规则见 [桌面发布检查证明边界](desktop-release-checks.md)。
+发布 workflow 仅允许 push 的版本 tag 进入上传任务。手动 workflow_dispatch 只执行检查与 Windows 目录打包，不上传 GitHub Release。当前上传命令显式指定 `--platform win-x64`；构建清单、更新元数据和 GitHub Release 资产均只接受 Windows 安装版与便携版。新增正式发布平台时，必须同步调整构建、上传验证、Mintlify 下载清单及相应契约测试，不能只在 Release 增加资产。构建使用已提交的图标；品牌图标应在开发时生成、审核并提交，避免发布检查期间改写受版本控制的素材。发布说明更新脚本也必须拒绝与 package 版本不符的 tag。并行构建、双证明与构建清单规则见 [桌面发布检查证明边界](desktop-release-checks.md)。
 
 ## 平台与原生运行时
 

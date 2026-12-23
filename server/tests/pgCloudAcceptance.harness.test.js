@@ -48,6 +48,7 @@ Object.assign(process.env, {
   AI_NOVEL_RUNTIME: "desktop",
   AI_NOVEL_DATABASE_MODE: "postgresql",
   AI_NOVEL_APP_DATA_DIR: temporaryRoot,
+  OTTERLIB_APP_DATA_DIR: temporaryRoot,
   DATABASE_URL: databaseUrl,
   RAG_ENABLED: process.env.RAG_ENABLED || "false",
 });
@@ -210,8 +211,16 @@ test("PG T1: 大纲开书小说可删除并保留大纲后重新开书", async (
   const f = await outlineFixture(t);
   await assert.rejects(
     () => prisma.novel.delete({ where: { id: f.binding.novelId } }),
-    (error) => error.code === "P2003",
+    (error) => {
+      if (error.code === "P2003") return true;
+      // PostgreSQL 18 reports ON DELETE RESTRICT as restrict_violation (23001).
+      assert.equal(error.cause?.originalCode, "23001", JSON.stringify(error.cause));
+      assert.match(error.message, /OutlineBookBinding_novelId_fkey/);
+      return true;
+    },
   );
+  assert.ok(await prisma.novel.findUnique({ where: { id: f.binding.novelId } }));
+  assert.equal(await prisma.outlineBookBinding.count({ where: { novelId: f.binding.novelId } }), 1);
   const other = await prisma.novel.create({ data: { title: "保留的其他小说" } });
   const otherProject = await prisma.outlineProject.create({
     data: { title: "其他大纲", boundNovelId: other.id },

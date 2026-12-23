@@ -19,9 +19,15 @@ test("desktop release notes are sourced from the full history and current packag
   assert.match(notes, /v0\.8\.3[\s\S]*?没有[\s\S]*?安装包/);
   assert.match(
     read("README.md"),
-    new RegExp(`正式桌面版以 GitHub Release 的 \\*\\*v${desktop.version.replaceAll(".", "\\.")}\\*\\*.*五平台`, "s"),
+    new RegExp(`正式桌面版以 GitHub Release 的 \\*\\*v${desktop.version.replaceAll(".", "\\.")}\\*\\*.*仅提供 Windows x64 安装版和便携版`),
   );
   assert.match(read("README.md"), /v0\.8\.3.*无安装包/s);
+  for (const file of ["README.md", "README.en.md"]) {
+    const readme = read(file);
+    assert.match(readme, /-setup-x64\.exe/);
+    assert.match(readme, /-portable-x64\.exe/);
+    assert.doesNotMatch(readme, /OtterLib-.*\.(dmg|AppImage)/);
+  }
 });
 
 test("v0.9.5 credits include adopted work and match both public summaries", () => {

@@ -26,16 +26,16 @@ Desktop release: **Coming soon**
     No installation, data stays beside the executable
   </Card>
 
-  <Card title="macOS (Apple Silicon)" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-arm64.dmg">
-    M series chips
+  <Card title="macOS (Apple Silicon)" icon="apple">
+    Installer not available yet
   </Card>
 
-  <Card title="macOS (Intel)" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-x64.dmg">
-    Intel chips
+  <Card title="macOS (Intel)" icon="apple">
+    Installer not available yet
   </Card>
 
-  <Card title="Linux (AppImage)" icon="linux" href="https://github.com/sheyes0729/OtterLib/releases#linux-x86_64.AppImage">
-    x86_64, run directly after granting execute permission
+  <Card title="Linux (AppImage)" icon="linux">
+    Installer not available yet
   </Card>
 
   <Card title="All Versions and Release Notes" icon="github" href="https://github.com/sheyes0729/OtterLib/releases">
@@ -43,54 +43,19 @@ Desktop release: **Coming soon**
   </Card>
 </CardGroup>
 
-<Tip>
-  Not sure which Mac chip you have: click the Apple menu in the top-left corner → About This Mac. If the "Chip" field shows Apple M1/M2/M3/M4, choose arm64. If it shows Intel, choose x64.
-</Tip>
-
-## Installation Steps by Platform
+## Installing on Windows x64
 
 <Tabs>
-  <Tab title="Windows">
-    **Installer**
+  <Tab title="Installer">
 
     1. Double-click `setup-x64.exe` and follow the wizard. You can customize the installation directory; desktop and Start menu shortcuts are created by default.
     2. If a "Windows protected your PC" prompt appears, click **More info → Run anyway**.
     3. The app will launch automatically after installation.
 
-    **Portable**
+  </Tab>
+  <Tab title="Portable">
 
     Place the portable executable in a dedicated folder before running it. Data is saved in the adjacent `OtterLib-data` folder. Copy that folder along with the program when moving it.
-  </Tab>
-  <Tab title="macOS">
-    1. Double-click the `.dmg` and drag OtterLib into "Applications".
-    2. If blocked by the system on first open, go to **System Settings → Privacy & Security**, find the blocked app at the bottom, and click **Still Open**.
-    3. If prompted "damaged, cannot open", open Terminal, run the following command, then reopen the app:
-
-    ```bash
-    xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
-    ```
-
-    **How to open Terminal** (any one of these):
-
-    - Press **Command + Space** to open Spotlight, type `Terminal`, and press Return.
-    - Open **Finder → Applications → Utilities** and double-click Terminal.
-    - Open **Launchpad** and click Terminal in the "Other" folder.
-
-    Once the Terminal window opens, paste the whole command above and press Return. A successful run prints nothing, which is normal. Then go back to Applications and open OtterLib again.
-
-    <Note>
-      If you see `No such file or directory`, the app is not in the Applications folder. Finish step 1 to drag it into Applications first, or replace the path in the command with the app's actual location (type `xattr -dr com.apple.quarantine ` and then drag the app icon into the Terminal window to fill in the path).
-    </Note>
-
-    The current Mac installer is not signed or notarized by Apple, so manual approval is required on first open.
-  </Tab>
-  <Tab title="Linux">
-    ```bash
-    chmod +x OtterLib-*-linux-x86_64.AppImage
-    ./OtterLib-*-linux-x86_64.AppImage
-    ```
-
-    Some distributions require FUSE to be installed first to run AppImage (for example, Ubuntu 22.04 and above install `libfuse2`).
   </Tab>
 </Tabs>
 
@@ -125,7 +90,6 @@ Logs are in the `logs` folder under the data directory. Uninstalling the Windows
 | --- | --- |
 | Windows Installer | Automatically checks for new versions on startup. Click the version number in the top bar to open "Version & Update", where you can manually **Check for updates**, and click **Restart to install** after download |
 | Windows Portable | Does not support in-app updates. Replace the program and keep the `OtterLib-data` folder |
-| macOS | Does not support in-app updates. Download the new `.dmg` and overwrite the installation; data is unaffected |
 
 ## Backup and Migration
 

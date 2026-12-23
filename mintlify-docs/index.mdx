@@ -282,7 +282,7 @@ export const HomeIntro = ({ paper = false }) => {
           <div className="hm-col">
             <h3>怎么用</h3>
             <ul>
-              <li><a href="/installation">桌面版</a>：Windows、macOS、Linux</li>
+              <li><a href="/installation">桌面版</a>：Windows x64 安装版与便携版</li>
               <li><a href="/developers/deployment">源码部署</a>：自己的服务器或本机</li>
               <li><a href="/ani-book-skill">Ani Book Skill</a>：在 Codex 里写长篇</li>
             </ul>
@@ -352,7 +352,7 @@ export const HomeNews = ({ paper = false }) => {
 
 export const HomeWhy = ({ paper = false }) => {
   const ITEMS = [
-    { t: "开源，自己掌控", d: "AGPL-3.0 开源。桌面版覆盖 Windows、macOS 和 Linux，也可以从源码自行部署。", h: "/installation" },
+    { t: "开源，自己掌控", d: "AGPL-3.0 开源。可使用 Windows x64 桌面版，也可以从源码自行部署。", h: "/installation" },
     { t: "模型自带，按任务分工", d: "接入你自己的模型供应商，为规划、正文、审阅、拆书分别指定模型，也支持 Ollama 本地模型。", h: "/model-configuration" },
     { t: "长篇写到后面也记得住", d: "每章写完，角色状态和伏笔回灌到资料区；故事规划、世界设定、伏笔与背包都能随时对照。", h: "/guides/chapter-execution" },
     { t: "自动导演，随时接管", d: "逐人确认角色、逐卷讨论卷纲、逐章调整任务，也可以停下来从检查点继续或接管。", h: "/features/auto-director" },
@@ -673,7 +673,7 @@ export const BnCta = () => (
     `}</style>
     <h2 className="bn-ch2">现在开始写你的第一本书</h2>
     <p className="bn-cp">桌面版适合直接开始写作，源码版适合开发和自行部署。模型使用你自己的 API 配置。</p>
-    <div className="bn-os"><span>Windows</span><span>macOS · Intel</span><span>macOS · Apple Silicon</span><span>Linux</span></div>
+    <div className="bn-os"><span>Windows x64 安装版</span><span>Windows x64 便携版</span></div>
     <a className="bn-cb" href="/installation">下载与安装 →</a>
     <p className="bn-cp" style={{ fontSize: "14px", marginTop: "22px" }}>先看看再决定？<a href="https://demo.biznovelstudio.com" style={{ color: "#86efac" }}>打开在线 Demo</a> · 习惯用 Codex？<a href="/ani-book-skill" style={{ color: "#86efac" }}>试试 Ani Book Skill</a></p>
   </div>
@@ -2221,7 +2221,7 @@ export const XzCta = () => (
     <div className="xz-ck">十 · 落款</div>
     <h2 className="xz-ch">现在开始写你的第一本书</h2>
     <p className="xz-cp">桌面版适合直接开始写作，源码版适合开发和自行部署。模型使用你自己的 API 配置。</p>
-    <div className="xz-os"><span>Windows</span><span>macOS · Intel</span><span>macOS · Apple Silicon</span><span>Linux</span></div>
+    <div className="xz-os"><span>Windows x64 安装版</span><span>Windows x64 便携版</span></div>
     <a className="xz-go" href="/installation">下载<br />安装</a>
     <div className="xz-small">点击印章，前往下载与安装</div>
     <p className="xz-cp" style={{ fontSize: "14px", marginTop: "14px" }}>先看看再决定？<a href="https://demo.biznovelstudio.com" style={{ color: "#b4382a" }}>打开在线 Demo</a> · 习惯用 Codex？<a href="/ani-book-skill" style={{ color: "#b4382a" }}>试试 Ani Book Skill</a></p>
