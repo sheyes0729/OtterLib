@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ModelSettingsDialog } from "@/pages/settings/models/ModelSettingsDialog";
 import { DemoModelContext, useDemoModelConnection } from "./useDemoModelConnection";
 import { formatDemoTokenBudget, requiresModelCorrection } from "@/lib/demo";
+import { DEFAULT_REPORT_URL, DESKTOP_RELEASES_URL } from "@/lib/projectLinks";
 
 export interface DemoComplianceInfo {
   reportUrl: string | null;
@@ -53,8 +54,6 @@ export function DemoRuntime({ session, children }: { session: DemoSession; child
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
   }, [session.visitorId]);
-const DESKTOP_RELEASES_URL = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest";
-const DEFAULT_REPORT_URL = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues/new?labels=abuse-report&title=%5BDemo+%E8%BF%9D%E8%A7%84%E5%86%85%E5%AE%B9%E4%B8%BE%E6%8A%A5%5D";
   const reportUrl = session.compliance?.reportUrl || DEFAULT_REPORT_URL;
   const wipeHourLabel = String(session.compliance?.nightlyWipeHourUtc8 ?? 4).padStart(2, "0");
 

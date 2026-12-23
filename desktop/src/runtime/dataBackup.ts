@@ -9,7 +9,8 @@ import { resolveDesktopAppDataDir } from "./paths";
 
 export const RESTORE_BACKUP_ARG_PREFIX = "--ai-novel-restore-backup=";
 
-const BACKUP_FORMAT = "biz-novel-studio-backup";
+const BACKUP_FORMAT = "otterlib-backup";
+const LEGACY_BACKUP_FORMAT = "biz-novel-studio-backup";
 const BACKUP_FORMAT_VERSION = 1;
 const SQLITE_HEADER = Buffer.from("SQLite format 3\u0000", "utf8");
 const DESKTOP_DATABASE_FILE_NAME = "dev.db";
@@ -54,7 +55,7 @@ type SqliteDatabaseConstructor = new (
 const BetterSqlite3 = require("better-sqlite3") as SqliteDatabaseConstructor;
 
 export interface DesktopDataBackupManifest {
-  format: typeof BACKUP_FORMAT;
+  format: typeof BACKUP_FORMAT | typeof LEGACY_BACKUP_FORMAT;
   formatVersion: typeof BACKUP_FORMAT_VERSION;
   exportedAt: string;
   appVersion: string;
@@ -517,8 +518,8 @@ function parseManifest(raw: Buffer): DesktopDataBackupManifest {
     throw new Error("Backup manifest.json is malformed.");
   }
   const record = parsed as Partial<DesktopDataBackupManifest>;
-  if (record.format !== BACKUP_FORMAT || record.formatVersion !== BACKUP_FORMAT_VERSION) {
-    throw new Error("The selected archive is not a supported Biz Novel Studio backup package.");
+  if ((record.format !== BACKUP_FORMAT && record.format !== LEGACY_BACKUP_FORMAT) || record.formatVersion !== BACKUP_FORMAT_VERSION) {
+    throw new Error("The selected archive is not a supported OtterLib backup package.");
   }
   if (!record.database || record.database.path !== "data/dev.db" || typeof record.database.sha256 !== "string") {
     throw new Error("Backup manifest is missing database verification metadata.");
@@ -686,7 +687,7 @@ export function inspectDesktopDataBackup(zipPath: string): DesktopDataBackupInsp
 
     const dbInfo = inspectSqliteFile(tempDbPath);
     if (!dbInfo.valid) {
-      throw new Error("The database inside the backup archive is not a valid Biz Novel Studio database.");
+      throw new Error("The database inside the backup archive is not a valid OtterLib database.");
     }
 
     const imageEntries = entries.filter((entry) => entry.name.startsWith("storage/generated-images/"));

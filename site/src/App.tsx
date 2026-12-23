@@ -23,7 +23,7 @@ import bookshelfImage from "../../images/v2/微信截图_20260813220328.png";
 import chapterExecutionImage from "../../images/write/章节执行.png";
 import projectSettingsImage from "../../images/write/项目设定.png";
 
-const repoUrl = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant";
+const repoUrl = "https://github.com/sheyes0729/OtterLib";
 const releaseUrl = `${repoUrl}/releases/latest`;
 const productionFlow = [
   {
@@ -151,14 +151,14 @@ function App({ initialPath }: AppProps) {
 }
 
 function SiteNav({ page }: { page: "home" | "docs" }) {
-  const stars = useGithubStars("ExplosiveCoderflome", "AI-Novel-Writing-Assistant");
+  const stars = useGithubStars("sheyes0729", "OtterLib");
   return (
     <nav className="site-nav" aria-label="主导航">
-      <a className="brand" href={sitePath("/")} aria-label="AI 小说创作工作台首页">
+      <a className="brand" href={sitePath("/")} aria-label="獭祭 OtterLib 首页">
         <span className="brand-mark">
           <img src={appIcon} alt="" aria-hidden="true" />
         </span>
-        <span>AI 小说创作工作台</span>
+        <span>獭祭 OtterLib</span>
       </a>
       <div className="nav-links">
         <a href={docsPath()}>文档</a>
@@ -192,11 +192,11 @@ function HomePage() {
     <>
       <section id="top" className="hero" aria-labelledby="hero-title">
         <div className="hero-content">
-          <p className="eyebrow">Biz Novel Studio <span>为第一本小说而生</span></p>
+          <p className="eyebrow">OtterLib <span>AI 小说创作工作台</span></p>
           <h1 id="hero-title">说出你的故事，<br /><em>写成一本书。</em></h1>
           <p className="hero-copy">
-            从一个念头，到最后一章。<br />
-            AI 陪你构思、落笔，把第一部长篇写完。
+            “獭祭鱼”，说的是水獭把捕来的鱼一字摆开。<br />
+            让 AI 把人物、线索和典故摆到案头，故事怎么写，由你决定。
           </p>
           <div className="hero-actions">
             <a className="button primary" href={releaseUrl}>
@@ -317,7 +317,7 @@ function HomePage() {
       </section>
 
       <section className="cta-section">
-        <p className="eyebrow">Open source</p>
+        <p className="eyebrow">独立修改版 · <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">Based on Biz Novel Studio</a></p>
         <h2>让 AI 不只写一章，而是陪你把整本书推进到完成。</h2>
         <div className="cta-actions">
           <a className="button primary" href={releaseUrl}>

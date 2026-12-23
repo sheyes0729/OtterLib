@@ -7,7 +7,7 @@ name: Desktop Pack Verify
 on:
   pull_request:
     branches: [main, beta]
-    paths:
+    paths: &desktop-paths
       - ".github/workflows/desktop-pack-verify.yml"
       - ".github/workflows/desktop-release.yml"
       - ".github/workflows/windows-publish-path-verify.yml"
@@ -17,8 +17,8 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
   push:
-    branches:
-      - cursor/desktop-release-parallel-pack-54f3
+    branches: [beta]
+    paths: *desktop-paths
 
 permissions:
   contents: read

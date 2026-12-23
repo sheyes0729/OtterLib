@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const https = require("node:https");
 const path = require("node:path");
 const { assertReleaseTag } = require("./desktop-release/guard.cjs");
+const { resolveGithubRepository } = require("./desktop-release/repository.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
 const desktopPackagePath = path.join(repoRoot, "desktop", "package.json");
@@ -108,15 +109,18 @@ function extractReleaseNotesForVersion(markdown, version) {
   return block;
 }
 
-function buildReleaseBody(version, notesBlock) {
+function buildReleaseBody(version, notesBlock, owner, repo) {
   return [
-    "## 本版本更新说明",
+    `## 獭祭 OtterLib v${version}`,
     "",
     notesBlock,
     "",
     "---",
     "",
     `桌面客户端版本：v${version}`,
+    "",
+    `独立修改版 · [本版源码](https://github.com/${owner}/${repo}/tree/v${version}) · [AGPL-3.0-only](https://github.com/${owner}/${repo}/blob/v${version}/LICENSE)`,
+    "Based on [Biz Novel Studio](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant)",
   ].join("\n");
 }
 
@@ -183,16 +187,11 @@ async function main() {
   const version = readDesktopVersion();
   const tagName = resolveReleaseTag(version);
   const releaseNotes = extractReleaseNotesForVersion(fs.readFileSync(releaseNotesPath, "utf8"), version);
-  const body = buildReleaseBody(version, releaseNotes);
-
-  const owner = firstNonEmpty(process.env.AI_NOVEL_GITHUB_OWNER, process.env.GITHUB_REPOSITORY_OWNER);
-  const repo = firstNonEmpty(
-    process.env.AI_NOVEL_GITHUB_REPO,
-    process.env.GITHUB_REPOSITORY && process.env.GITHUB_REPOSITORY.split("/")[1],
-  );
+  const { owner, repo } = resolveGithubRepository();
+  const body = buildReleaseBody(version, releaseNotes, owner, repo);
   const token = firstNonEmpty(process.env.GH_TOKEN, process.env.GITHUB_TOKEN);
 
-  console.log(`[desktop-release-notes] tag=${tagName}`);
+  console.log(`[desktop-release-notes] repository=${owner}/${repo} tag=${tagName}`);
   console.log(`[desktop-release-notes] version=${version}`);
 
   if (options.dryRun) {
@@ -200,9 +199,6 @@ async function main() {
     return;
   }
 
-  if (!owner || !repo) {
-    throw new Error("GitHub owner/repo is missing. Set AI_NOVEL_GITHUB_OWNER and AI_NOVEL_GITHUB_REPO.");
-  }
   if (!token) {
     throw new Error("GitHub token is missing. Set GH_TOKEN or GITHUB_TOKEN.");
   }
@@ -223,7 +219,7 @@ async function main() {
     path: `/releases/${release.id}`,
     body: {
       body,
-      name: version,
+      name: `獭祭 OtterLib v${version}`,
     },
   });
 

@@ -125,6 +125,7 @@ function runReleaseChecks(repoRoot, { run = runPnpm, env = process.env } = {}) {
   fs.writeFileSync(testDatabase, "", { flag: "wx" });
   const options = { cwd: repoRoot, env: { ...env, NODE_ENV: "test", AI_NOVEL_RUNTIME: "web", AI_NOVEL_ACCESS_TOKEN: "",
     AI_NOVEL_DATABASE_MODE: "sqlite", AI_NOVEL_APP_DATA_DIR: path.join(testRoot, "app"),
+    OTTERLIB_APP_DATA_DIR: path.join(testRoot, "app"),
     DATABASE_URL: `file:${testDatabase.replace(/\\/g, "/")}` } };
   console.log(`[desktop-release] isolated tests: ${testRoot}`);
   for (const args of [
@@ -279,7 +280,7 @@ function listRequiredBuildFiles(distDir, platformKey, version) {
   });
   const matched = [];
   for (const suffix of requirement.requiredSuffixes) {
-    const found = names.filter((name) => name.endsWith(suffix) && name.includes(version));
+    const found = names.filter((name) => name === `OtterLib-${version}${suffix}`);
     if (found.length !== 1) {
       throw new Error(`Expected exactly one ${suffix} artifact for ${version} in ${distDir}; found ${found.length}.`);
     }
@@ -407,6 +408,9 @@ function assertBuildManifest(repoRoot, env, head, version, platformKey, distDir)
       throw new Error(`Trusted build manifest for ${platformKey} lists unexpected file ${file.name}.`);
     }
     const { target, stat } = resolveArtifactFile(distDir, file.name);
+    if (file.name !== requirement.updateFile && !requirement.requiredSuffixes.some(suffix => file.name === `OtterLib-${version}${suffix}`)) {
+      throw new Error(`Unexpected OtterLib artifact name: ${file.name}`);
+    }
     if (stat.size !== file.size
       || sha2File(target, "sha256") !== file.sha256
       || sha2File(target, "sha512") !== file.sha512) {

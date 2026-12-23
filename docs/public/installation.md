@@ -1,12 +1,12 @@
 # 安装与准备
 
-这篇文档帮助你在 Windows 上准备 AI 小说创作工作台（Biz Novel Studio），并确认模型、存储和知识库能力是否可用。
+这篇文档帮助你安装獭祭 OtterLib，并确认模型、存储和知识库能力是否可用。
 
 ## 推荐安装方式
 
 普通用户优先使用 GitHub Releases 页面提供的桌面版：
 
-1. 打开 [GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)。
+1. 打开 [GitHub Releases](https://github.com/sheyes0729/OtterLib/releases)。从原版切换时，先备份作品，再手动安装本仓库提供的版本。
 2. 下载 Windows 安装包或 portable 包。
 3. 运行应用，进入系统设置。
 4. 配置至少一个可用模型供应商。
@@ -16,7 +16,7 @@
 
 ### macOS 安装与首次启动
 
-macOS 用户可从 GitHub Releases 下载对应架构的 `.dmg` 安装包（Apple Silicon / M 系列芯片选择 `arm64`，Intel 芯片选择 `x64`），挂载后将 `Biz Novel Studio.app` 拖入「应用程序」。
+macOS 用户可从 GitHub Releases 下载对应架构的 `.dmg` 安装包（Apple Silicon / M 系列芯片选择 `arm64`，Intel 芯片选择 `x64`），挂载后将 `OtterLib.app` 拖入「应用程序」。
 
 由于当前 macOS 安装包使用完整 ad-hoc 签名、尚未经过 Apple 公证，首次打开如遇到系统安全拦截（「无法验证开发者」），请任选以下一种方式放行：
 
@@ -24,7 +24,7 @@ macOS 用户可从 GitHub Releases 下载对应架构的 `.dmg` 安装包（Appl
 2. 或在终端执行一次去隔离属性命令后再双击打开：
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
+xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
 ```
 
 ## 首次启动前准备
@@ -54,7 +54,16 @@ xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
 
 ## 数据保存位置
 
-桌面版默认把小说、任务状态、配置和本地数据库保存在应用数据目录中。你可以在故障排查文档中查看日志和数据备份建议。
+獭祭与原版可以并排安装。首次打开獭祭时，书架为空，原版的书稿和设置仍保存在原目录中。
+
+| 版本 | 默认数据目录 |
+| --- | --- |
+| Windows 安装版 | `%LOCALAPPDATA%\OtterLib` |
+| Windows 便携版 | 程序旁的 `OtterLib-data`，换新版时保留此文件夹 |
+| macOS | `~/Library/Application Support/OtterLib` |
+| Linux | `~/.OtterLib` |
+
+如需带入旧作，先在原版导出完整备份，再在獭祭里手动选择该备份恢复。恢复会替换獭祭当前的书稿和设置，不会合并两个书架。若已在獭祭写作，请先导出一份獭祭备份。
 
 重要项目建议定期备份。备份时优先保留：
 

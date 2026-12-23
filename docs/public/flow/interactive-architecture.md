@@ -2,7 +2,7 @@
 
 这张图展示从一句想法到完整小说的主要生产链，包括全书契约、世界与角色、卷章规划、写法引擎、反 AI 规则、章节生成、质量处理和写后状态同步。
 
-[打开交互架构图](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/architecture/auto-director-idea-to-novel.detailed.workflow.html)
+[打开交互架构图](https://sheyes0729.github.io/OtterLib/architecture/auto-director-idea-to-novel.detailed.workflow.html)
 
 ![自动导演：从想法到完整小说](../../architecture/diagram.webp)
 

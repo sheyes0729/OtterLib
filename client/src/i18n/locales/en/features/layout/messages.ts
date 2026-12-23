@@ -36,7 +36,7 @@ export default {
   "checkForUpdates": "Check for updates",
   "downloadUpdate": "Download update",
   "saveAndRestartInstall": "Save work and restart to install",
-  "aiNovelWritingWorkbench": "AI Novel Writing Workbench",
+  "aiNovelWritingWorkbench": "OtterLib",
   "startBook": "Start book",
   "closeMoreEntries": "Close more entries",
   "openMoreEntries": "Open more entries",

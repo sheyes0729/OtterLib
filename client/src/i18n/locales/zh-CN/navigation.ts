@@ -1,6 +1,7 @@
 export default {
-  brand: "AI 小说创作工作台",
-  brandLabel: "工作台标识",
+  brand: "獭祭",
+  brandSubtitle: "OtterLib · AI 小说创作工作台",
+  brandLabel: "獭祭标识",
   globalMenu: "全局菜单",
   projectNavigation: "项目导航",
   writingNavigation: "创作导航",

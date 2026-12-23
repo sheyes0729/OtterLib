@@ -20,6 +20,14 @@
 
 ## Release Steps
 
+### 更换 GitHub 仓库
+
+Actions 的构建、上传、公告与 Mintlify 同步使用当前仓库。源码本地构建由 `scripts/desktop-release/repository.cjs` 从 `desktop/package.json` 的 GitHub `homepage` 读取默认仓库，可用 `AI_NOVEL_GITHUB_OWNER` 和 `AI_NOVEL_GITHUB_REPO` 指定目标。换仓时还要核对 Git 远端、README、客户端、文档下载链接，以及区分大小写的 Pages 路径 `/OtterLib/`。首次发布后，使用未登录的浏览器确认 `releases/latest`、`releases.atom` 和更新资产可访问；桌面端不携带 GitHub 令牌。旧安装包内置原仓库地址，需手动安装新仓库的首版才能切换更新源。
+
+`AI_NOVEL_RELEASE_CHANNEL=release` 生成正式包，客户端默认只检查正式版，Windows 安装版读取 `latest.yml`，Linux AppImage 读取 `latest-linux.yml`。`AI_NOVEL_UPDATE_CHANNEL` 是运行时显式覆盖。`desktop-beta-v*` 不满足正式版上传守卫，不能用于正式发布。
+
+### 正式版步骤
+
 1. 发新版桌面包前，先运行 `pnpm release:desktop:bump X.Y.Z` 更新 `desktop/package.json`。
 2. 审查本次发布范围，先更新完整历史，再将最新更新块和历史链接同步到 README。候选提交中同时包含 [Mintlify 双语摘要](mintlify-release-document-sync.md)。
 3. 合入 `main` 后运行 `node scripts/trigger-desktop-release.cjs --dry-run`，确认工作区、分支、tag、类型检查和测试都通过。dry-run 也执行检查，但不创建 tag 或 push。相同干净提交已有本地通过记录时会复用该记录；需要重新验证时添加 `--force-tests`。

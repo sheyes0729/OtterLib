@@ -1,15 +1,15 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const owner = "ExplosiveCoderflome";
-const repository = "AI-Novel-Writing-Assistant";
+const { resolveGithubRepository } = require("./desktop-release/repository.cjs");
+const { owner, repo: repository } = resolveGithubRepository();
 const releaseBase = `https://github.com/${owner}/${repository}/releases/download`;
 const platforms = ["setup-x64.exe", "portable-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "linux-x86_64.AppImage"];
 const languages = [
-  { prefix: "mintlify-docs", summaryKey: "zh", homepageLabels: 1, downloadCopy: /(?<=下载 \*\*)v\d+\.\d+\.\d+(?=\*\*)/g },
-  { prefix: "mintlify-docs/en", summaryKey: "en", homepageLabels: 2, downloadCopy: /(?<=download \*\*)v\d+\.\d+\.\d+(?=\*\*)/g },
+  { prefix: "mintlify-docs", summaryKey: "zh", homepageLabels: 1, downloadCopy: /(?<=桌面版：\*\*)(?:待发布|v\d+\.\d+\.\d+)(?=\*\*)/g },
+  { prefix: "mintlify-docs/en", summaryKey: "en", homepageLabels: 2, downloadCopy: /(?<=Desktop release: \*\*)(?:Coming soon|v\d+\.\d+\.\d+)(?=\*\*)/g },
 ];
-const homepageBadge = /v\d+\.\d+\.\d+(?=\s*·\s*(?:开源|AGPL-3\.0))/g;
+const homepageBadge = /(?:待发布|Coming soon|v\d+\.\d+\.\d+)(?=\s*·\s*(?:开源|AGPL-3\.0))/g;
 
 function parseStableTag(tag) {
   const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(tag);
@@ -31,7 +31,7 @@ function verifiedDownloads(release, tag) {
   const downloads = new Map();
   const missing = [];
   for (const platform of platforms) {
-    const name = `Biz-Novel-Studio-${tag.slice(1)}-${platform}`;
+    const name = `OtterLib-${tag.slice(1)}-${platform}`;
     const url = `${releaseBase}/${tag}/${name}`;
     const asset = release.assets?.find((item) => (
       item.name === name && item.state === "uploaded" && item.size > 0 && item.browser_download_url === url
@@ -47,7 +47,7 @@ function replaceVersionCopy(source, pattern, tag, expected, currentTags) {
   let count = 0;
   const result = source.replace(pattern, (currentTag) => {
     count += 1;
-    currentTags.add(currentTag);
+    if (currentTag.startsWith("v")) currentTags.add(currentTag);
     return tag;
   });
   if (count !== expected) throw new Error(`Expected ${expected} version labels, found ${count}.`);
@@ -55,14 +55,15 @@ function replaceVersionCopy(source, pattern, tag, expected, currentTags) {
 }
 
 function updateInstallation(source, tag, downloads, downloadCopy, currentTags) {
-  const hrefPattern = /href=(["'])https:\/\/github\.com\/ExplosiveCoderflome\/AI-Novel-Writing-Assistant\/releases\/download\/(v\d+\.\d+\.\d+)\/Biz-Novel-Studio-(\d+\.\d+\.\d+)-([^"']+)\1/g;
+  // Before the first public release, cards point at the releases page with a platform fragment.
+  const hrefPattern = /href=(["'])https:\/\/github\.com\/[\w-]+\/[\w.-]+\/releases(?:#|\/download\/(v\d+\.\d+\.\d+)\/OtterLib-(\d+\.\d+\.\d+)-)([^"']+)\1/g;
   const found = new Set();
   const result = source.replace(hrefPattern, (whole, quote, currentTag, filenameVersion, platform) => {
     if (!downloads.has(platform)) return whole;
     if (found.has(platform)) throw new Error(`Duplicate download link for ${platform}.`);
     found.add(platform);
-    currentTags.add(currentTag);
-    currentTags.add(`v${filenameVersion}`);
+    if (currentTag) currentTags.add(currentTag);
+    if (filenameVersion) currentTags.add(`v${filenameVersion}`);
     return `href=${quote}${downloads.get(platform)}${quote}`;
   });
   const missing = platforms.filter((platform) => !found.has(platform));

@@ -124,7 +124,7 @@ export const desktopUpdaterStore = new SnapshotStore<DesktopUpdaterSnapshot>(
     availableVersion: null,
     progressPercent: null,
     bytesPerSecond: null,
-    channel: "beta",
+    channel: "latest",
     isPortable: false,
     isPackaged: false,
     isSupported: false,

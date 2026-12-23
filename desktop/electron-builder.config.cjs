@@ -1,4 +1,6 @@
 const path = require("node:path");
+const { desktopAppId, productName } = require("./package.json");
+const { desktopUpdateFeed } = require("./scripts/packaging/update-feed.cjs");
 
 function firstNonEmpty(...values) {
   for (const value of values) {
@@ -9,10 +11,8 @@ function firstNonEmpty(...values) {
   return "";
 }
 
-const releaseChannel = firstNonEmpty(process.env.AI_NOVEL_RELEASE_CHANNEL, "beta").toLowerCase();
-const isBetaRelease = releaseChannel === "beta";
-const githubOwner = firstNonEmpty(process.env.AI_NOVEL_GITHUB_OWNER, "ExplosiveCoderflome");
-const githubRepo = firstNonEmpty(process.env.AI_NOVEL_GITHUB_REPO, "AI-Novel-Writing-Assistant");
+const updateFeed = desktopUpdateFeed();
+const isBetaRelease = updateFeed.releaseType === "prerelease";
 const windowsSigningLink = firstNonEmpty(
   process.env.CSC_LINK,
   process.env.WIN_CSC_LINK,
@@ -42,11 +42,11 @@ if (isWindowsTarget && !isBetaRelease && !hasWindowsSigningMaterial && !allowUns
 
 // Installer / DMG / AppImage basenames must match GitHub Release + latest*.yml urls.
 // Do not use ${productName} here: spaces become disk names that diverge from hyphenated update metadata.
-const artifactBasename = "Biz-Novel-Studio";
+const artifactBasename = "OtterLib";
 
 module.exports = {
-  appId: "com.ai-novel.desktop",
-  productName: "Biz Novel Studio",
+  appId: desktopAppId,
+  productName,
   directories: {
     app: "build/app",
     output: "build/dist",
@@ -58,6 +58,8 @@ module.exports = {
     "node_modules/.prisma/**/*",
   ],
   extraResources: [
+    { from: "../NOTICE", to: "NOTICE" },
+    { from: "../LICENSE", to: "LICENSE" },
     { from: "builder/app-icon.icns", to: "icons/app-icon.icns" },
     { from: "builder/app-icon.png", to: "icons/app-icon.png" },
     {
@@ -82,16 +84,11 @@ module.exports = {
   beforePack: "./scripts/packaging/rebuild-native.cjs",
   afterPack: "./scripts/packaging/verify-native-runtime.cjs",
   extraMetadata: {
+    name: "otterlib",
     main: "dist/main.js",
+    aiNovelUpdateChannel: isBetaRelease ? "beta" : "latest",
   },
-  publish: [
-    {
-      provider: "github",
-      owner: githubOwner,
-      repo: githubRepo,
-      releaseType: isBetaRelease ? "prerelease" : "release",
-    },
-  ],
+  publish: [updateFeed],
   electronUpdaterCompatibility: ">=2.16",
   generateUpdatesFilesForAllChannels: false,
   win: {

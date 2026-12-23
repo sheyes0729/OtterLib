@@ -1,6 +1,7 @@
 export default {
-  brand: "AI Novel Studio",
-  brandLabel: "Workspace logo",
+  brand: "OtterLib",
+  brandSubtitle: "AI Novel Writing Workspace",
+  brandLabel: "OtterLib logo",
   globalMenu: "Menu",
   projectNavigation: "Project",
   writingNavigation: "Workspace",

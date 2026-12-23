@@ -9,7 +9,8 @@ const smokeRoot = path.join(repoRoot, "desktop", "build", "installer-smoke");
 const installDir = path.join(smokeRoot, "install");
 const dataDir = path.join(smokeRoot, "data");
 const markerFile = path.join(dataDir, "retained-marker.txt");
-const expectedExeName = "Biz Novel Studio.exe";
+const { productName, version } = require("../package.json");
+const expectedExeName = `${productName}.exe`;
 const desktopShortcutDir = path.join(process.env.USERPROFILE || "", "Desktop");
 const startMenuProgramsDir = path.join(
   process.env.APPDATA || "",
@@ -137,7 +138,7 @@ async function launchInstalledApp(installedExePath) {
     detached: false,
     env: {
       ...process.env,
-      AI_NOVEL_APP_DATA_DIR: dataDir,
+      OTTERLIB_APP_DATA_DIR: dataDir,
     },
     stdio: "ignore",
   });
@@ -177,15 +178,15 @@ async function uninstallSilently() {
 
 async function main() {
   ensureCleanDir(smokeRoot);
-  const installerPath = findNewestMatchingFile(distDir, (name) => /setup.*\.exe$/i.test(name) && !name.includes("portable"));
+  const installerPath = findNewestMatchingFile(distDir, (name) => name === `OtterLib-${version}-setup-x64.exe`);
   const installedExePath = path.join(installDir, expectedExeName);
   const logPath = path.join(dataDir, "logs", "desktop-main.log");
 
   console.log(`[verify:desktop:installer] using installer ${installerPath}`);
 
   await installSilently(installerPath);
-  const desktopShortcut = findShortcut(desktopShortcutDir, "Biz Novel Studio");
-  const startMenuShortcut = findShortcut(startMenuProgramsDir, "Biz Novel Studio");
+  const desktopShortcut = findShortcut(desktopShortcutDir, productName);
+  const startMenuShortcut = findShortcut(startMenuProgramsDir, productName);
 
   if (!desktopShortcut) {
     throw new Error("Desktop shortcut was not created by the NSIS installer.");

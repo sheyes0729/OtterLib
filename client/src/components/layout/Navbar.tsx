@@ -60,7 +60,7 @@ export default function Navbar(props: NavbarProps) {
             <DesktopReleaseNotesDialog />
             <ProjectHomepageLink />
           </div>
-          <span className="hidden truncate text-[11px] text-muted-foreground sm:block">Biz Novel Studio</span>
+          <span className="hidden truncate text-[11px] text-muted-foreground sm:block">{t("brandSubtitle")}</span>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">

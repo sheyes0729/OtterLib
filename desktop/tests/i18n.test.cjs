@@ -94,14 +94,20 @@ function loadMain(directory, systemLocaleOptions = {}) {
   const handles = new Map(), listeners = new Map(), messages = [], pickers = [], saves = [], windows = [];
   let bootstrap, failure;let updateSchedules = 0;let pickerCancelled = true;
   const processFixture = {env:{},argv:["desktop.exe"],platform:process.platform,arch:process.arch};
+  fs.copyFileSync(path.join(__dirname, "../builder/app-icon-128.png"), path.join(directory, "apple-touch-icon.png"));
   const databasePath = path.join(directory, "中文桌面.db"), sourcePath = path.join(directory, "中文来源.db"), backupDirectory = path.join(directory, "中文备份");
   const electron = {
     app: {
       isPackaged:true,
       getPath:()=>directory,
-      setPath(){},
-      setAppUserModelId(){},
-      requestSingleInstanceLock:()=>true,
+      paths: {},
+      setPath(key,value){this.paths[key]=value;},
+      setAppUserModelId(id){assert.equal(id,"io.github.sheyes0729.otterlib");},
+      requestSingleInstanceLock(){
+        assert.equal(this.paths.userData, directory);
+        assert.equal(this.paths.sessionData, directory);
+        return true;
+      },
       on(){},
       whenReady:()=>({then(callback){bootstrap=callback;return {catch(callback){failure=callback;}};}}),
       getVersion:()=>"0.8.7",
@@ -215,7 +221,8 @@ test("real native startup and dialogs follow the chosen language without changin
   const main=loadMain(directory);
   await main.bootstrap();
   assert.match(decodeURIComponent(main.windows[0].url), /<html lang="en">/);
-  assert.match(decodeURIComponent(main.windows[0].url), /preparing your local writing engine/);
+  assert.match(decodeURIComponent(main.windows[0].url), /Preparing your writing workspace/);
+  assert.match(decodeURIComponent(main.windows[0].url), /<title>OtterLib<\/title>/);
   assert.equal(JSON.parse(main.processFixture.env.AI_NOVEL_DESKTOP_RUNTIME).uiLocale,"en");
   const readEvent={};main.listeners.get("desktop:get-ui-locale")(readEvent);assert.equal(readEvent.returnValue,"en");
   assert.equal(main.handles.get("desktop:set-ui-locale")(null,"fr"),false);
@@ -237,7 +244,7 @@ test("real native startup and dialogs follow the chosen language without changin
   await main.handles.get("desktop:import-legacy-database")(null,{});assert.equal(main.messages.at(-1).buttons.join("|"),"导入并重启|取消");
   assert.equal(main.updateSchedules(),schedules);
   await main.failure(new Error("中文原始诊断"));
-  assert.equal(main.messages.at(-1).title,"AI 小说创作工作台启动失败");
+  assert.equal(main.messages.at(-1).title,"獭祭启动失败");
   assert.ok(main.messages.at(-1).detail.includes("中文原始诊断"));
   assert.equal(main.messages.at(-1).cancelId,2);
 });

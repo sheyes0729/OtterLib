@@ -24,12 +24,12 @@ function releaseFor(releaseTag = tag) {
     prerelease: false,
     published_at: "2026-11-17T18:00:00Z",
     assets: platforms.map((platform) => {
-      const name = "Biz-Novel-Studio-" + releaseTag.slice(1) + "-" + platform;
+      const name = "OtterLib-" + releaseTag.slice(1) + "-" + platform;
       return {
         name,
         state: "uploaded",
         size: 123456,
-        browser_download_url: "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/" + releaseTag + "/" + name,
+        browser_download_url: "https://github.com/fixture/novel/releases/download/" + releaseTag + "/" + name,
       };
     }),
   };
@@ -37,12 +37,12 @@ function releaseFor(releaseTag = tag) {
 
 function fixturePage(file, source) {
   if (file === "index.mdx" || file.endsWith("/index.mdx")) {
-    return source.replace(/v\d+\.\d+\.\d+(?=\s*·\s*(?:开源|AGPL-3\.0))/g, baselineTag);
+    return source.replace(/(?:待发布|Coming soon|v\d+\.\d+\.\d+)(?=\s*·\s*(?:开源|AGPL-3\.0))/g, baselineTag);
   }
   if (file.endsWith("installation.mdx")) {
     return source
       .replace(/v\d+\.\d+\.\d+/g, baselineTag)
-      .replace(/Biz-Novel-Studio-\d+\.\d+\.\d+-/g, `Biz-Novel-Studio-${baselineVersion}-`);
+      .replace(/OtterLib-\d+\.\d+\.\d+-/g, `OtterLib-${baselineVersion}-`);
   }
   if (file.endsWith("changelog.mdx")) {
     const firstEntry = source.indexOf("<Update");
@@ -75,7 +75,7 @@ function setup(t) {
       return spawnSync(process.execPath, [
         path.join(repoRoot, "scripts", "sync-mintlify-release.cjs"),
         "--tag", requestedTag, "--release-file", releaseFile, "--root", root, ...args,
-      ], { encoding: "utf8" });
+      ], { encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "true", GITHUB_REPOSITORY: "fixture/novel" } });
     },
   };
 }
@@ -128,7 +128,7 @@ test("a missing release summary is reported and downloads advance while history 
   const result = docs.run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /docs\/releases\/mintlify\/v0\.8\.10\.json/);
-  assert.match(docs.read("en/installation.mdx"), /download \*\*v0\.8\.10\*\*/);
+  assert.match(docs.read("en/installation.mdx"), /Desktop release: \*\*v0\.8\.10\*\*/);
   assert.equal(docs.read("changelog.mdx"), before[2]);
   assert.equal(docs.read("en/changelog.mdx"), before[5]);
   docs.writeSummary(summary);
@@ -161,6 +161,7 @@ test("a non-stable, unpublished or incomplete release never writes pages", (t) =
     [{ ...release, assets: release.assets.slice(0, 4) }, tag, /missing.*linux/],
     [{ ...release, assets: release.assets.map((asset) => ({ ...asset, state: "starter" })) }, tag, /missing.*setup/],
     [{ ...release, assets: release.assets.map((asset) => ({ ...asset, browser_download_url: "https://example.com/file" })) }, tag, /missing.*setup/],
+    [{ ...release, assets: release.assets.map(asset => ({ ...asset, browser_download_url: asset.browser_download_url.replace("/fixture/", "/other/") })) }, tag, /missing.*setup/],
   ]) {
     const result = docs.run(candidate, [], requestedTag);
     assert.equal(result.status, 1);
@@ -172,7 +173,7 @@ test("a non-stable, unpublished or incomplete release never writes pages", (t) =
 test("a duplicate platform in the English download cards fails before writing any page", (t) => {
   const docs = setup(t);
   const file = "en/installation.mdx";
-  fs.writeFileSync(docs.copy(file), docs.read(file).replace(/(Biz-Novel-Studio-[0-9.]+-)portable-x64\.exe/, "$1setup-x64.exe"));
+  fs.writeFileSync(docs.copy(file), docs.read(file).replace("portable-x64.exe", "setup-x64.exe"));
   const before = docs.snapshot();
   const result = docs.run();
   assert.equal(result.status, 1);

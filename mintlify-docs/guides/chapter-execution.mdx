@@ -1,6 +1,6 @@
 ---
 title: "章节执行原理"
-description: "理解 Biz Novel Studio 如何把章节任务单变成正文：上下文组装、正文生成、审核修复、状态回灌，以及知识库和 RAG 资料如何参与这一过程。"
+description: "理解獭祭如何把章节任务单变成正文：上下文组装、正文生成、审核修复、状态回灌，以及知识库和 RAG 资料如何参与这一过程。"
 sidebarTitle: "章节执行原理"
 icon: "arrows-spin"
 keywords:
@@ -15,7 +15,7 @@ keywords:
   - "知识库"
 ---
 
-Biz Novel Studio 的章节执行不是"给模型一个标题让它写"。它是一套从任务单到正文、再到审核修复和状态回灌的闭环链路。理解这套链路，可以帮助你在遇到质量问题时定位真正出问题的环节，而不是盲目点击重新生成。
+獭祭根据章节任务单组织资料、生成正文，随后审校和修文，并更新下一章需要的状态。了解每一步的输入和结果，有助于判断问题出在哪里。
 
 <Frame caption="章节执行环路">
   <img src="https://raw.githubusercontent.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/main/docs/public/flow/diagrams/chapter-execution-loop.svg" alt="章节执行环路" />

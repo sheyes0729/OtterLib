@@ -1,8 +1,8 @@
 import type chinese from "./zh-CN";
 
 export default {
-  appTitle: "AI Novel Writing Workspace",
-  splashDescription: "Biz Novel Studio is preparing your local writing engine.",
+  appTitle: "OtterLib",
+  splashDescription: "Preparing your writing workspace.",
   startingWorkspace: "Starting your writing workspace",
   preparingRuntime: "Preparing your local writing service and workspace.",
   startingEngine: "Starting the local writing engine",
@@ -18,7 +18,7 @@ export default {
   importingData: "Importing old local data",
   importingDataDetail: "Importing the selected old database into the desktop data directory.",
   startupFailed: "Desktop startup failed",
-  failureTitle: "AI Novel Writing Workspace could not start",
+  failureTitle: "OtterLib could not start",
   failureMessage: "The desktop app could not finish initialization.",
   failureDetail: "{{error}}\n\nLog directory:\n{{logDir}}\n\nLog file:\n{{logFile}}",
   openLogs: "Open log directory",

@@ -30,13 +30,51 @@ test("builder schema accepts DMG/AppImage and preserves Windows targets", async 
   for (const extension of ["ico", "icns", "png"]) assert.ok(fs.statSync(path.join(__dirname, `../builder/app-icon.${extension}`)).size > 0);
   // Disk artifact basenames must stay hyphenated so they match latest*.yml / GitHub Release urls.
   for (const artifactName of [config.mac.artifactName, config.linux.artifactName, config.nsis.artifactName, config.portable.artifactName]) {
-    assert.match(artifactName, /^Biz-Novel-Studio-\$\{version\}-/);
+    assert.match(artifactName, /^OtterLib-\$\{version\}-/);
     assert.ok(!artifactName.includes(" "), `artifactName must not include spaces: ${artifactName}`);
     assert.ok(!artifactName.includes("${productName}"), "artifactName must not expand productName with spaces");
   }
   assert.throws(() => normalizeBuildEnvironment({ AI_NOVEL_RELEASE_CHANNEL: "release" }, ["--win"]), /signing/);
   assert.equal(normalizeBuildEnvironment({ AI_NOVEL_RELEASE_CHANNEL: "release" }, ["--mac"]).AI_NOVEL_RELEASE_CHANNEL, "release");
   assert.equal(normalizeBuildEnvironment({ AI_NOVEL_RELEASE_CHANNEL: "release" }, ["--linux"]).AI_NOVEL_RELEASE_CHANNEL, "release");
+});
+
+test("Windows and macOS icon containers include real PNGs at each declared resolution", () => {
+  const icon = extension => fs.readFileSync(path.join(__dirname, `../builder/app-icon.${extension}`));
+  function assertPng(bytes, size) {
+    assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(bytes.readUInt32BE(16), size);
+    assert.equal(bytes.readUInt32BE(20), size);
+    assert.equal(bytes.toString("ascii", bytes.length - 8, bytes.length - 4), "IEND");
+  }
+  const win = icon("ico");
+  assert.equal(win.readUInt16LE(2), 1);
+  const sizes = [];
+  for (let i = 0; i < win.readUInt16LE(4); i++) {
+    const entry = 6 + 16 * i;
+    const size = win[entry] || 256;
+    const start = win.readUInt32LE(entry + 12);
+    assertPng(win.subarray(start, start + win.readUInt32LE(entry + 8)), size);
+    sizes.push(size);
+  }
+  assert.deepEqual(sizes, [16, 24, 32, 48, 64, 128, 256]);
+  const mac = icon("icns");
+  assert.equal(mac.toString("ascii", 0, 4), "icns");
+  assert.equal(mac.readUInt32BE(4), mac.length);
+  const resolutions = new Map();
+  for (let i = 8; i < mac.length;) {
+    const length = mac.readUInt32BE(i + 4);
+    assert.ok(length > 8 && i + length <= mac.length);
+    const png = mac.subarray(i + 8, i + length);
+    const size = png.readUInt32BE(16);
+    assertPng(png, size);
+    resolutions.set(mac.toString("ascii", i, i + 4), size);
+    i += length;
+  }
+  assert.equal(resolutions.get("ic10"), 1024);
+  assert.equal(resolutions.get("ic09"), 512);
+  assert.equal(resolutions.get("ic07"), 128);
+  assertPng(icon("png"), 512);
 });
 
 function binary(platform, arch) {
@@ -167,15 +205,15 @@ test("native rebuild stays inside the staged app for both target architectures",
 test("macOS signature verification contract rejects linker-only signatures and requires a CodeResources seal", t => {
   assert.equal(
     verifyMacSignature.resolveMacAppPath("/dist", "x64"),
-    path.join("/dist", "mac", "Biz Novel Studio.app"),
+    path.join("/dist", "mac", "OtterLib.app"),
   );
   assert.equal(
     verifyMacSignature.resolveMacAppPath("/dist", "arm64"),
-    path.join("/dist", "mac-arm64", "Biz Novel Studio.app"),
+    path.join("/dist", "mac-arm64", "OtterLib.app"),
   );
 
   assert.doesNotThrow(() => verifyMacSignature.assertMacSignatureDetails([
-    "Executable=/dist/mac-arm64/Biz Novel Studio.app/Contents/MacOS/Biz Novel Studio",
+    "Executable=/dist/mac-arm64/OtterLib.app/Contents/MacOS/OtterLib",
     "CodeDirectory v=20400 size=1000 flags=0x2(adhoc) hashes=25+7 location=embedded",
     "Signature=adhoc",
     "Sealed Resources version=2 rules=13 files=42",
@@ -197,7 +235,7 @@ test("macOS signature verification contract rejects linker-only signatures and r
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "anw-mac-sign-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const appPath = path.join(root, "Biz Novel Studio.app");
+  const appPath = path.join(root, "OtterLib.app");
   fs.mkdirSync(path.join(appPath, "Contents"), { recursive: true });
   assert.throws(() => verifyMacSignature.assertCodeResourcesSeal(appPath), /CodeResources/);
   fs.mkdirSync(path.join(appPath, "Contents", "_CodeSignature"), { recursive: true });

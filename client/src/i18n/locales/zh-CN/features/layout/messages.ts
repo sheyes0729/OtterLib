@@ -36,7 +36,7 @@ export default {
   "checkForUpdates": "检查更新",
   "downloadUpdate": "下载更新",
   "saveAndRestartInstall": "保存工作并重启安装",
-  "aiNovelWritingWorkbench": "AI 小说创作工作台",
+  "aiNovelWritingWorkbench": "獭祭 OtterLib",
   "startBook": "开书",
   "closeMoreEntries": "关闭更多入口",
   "openMoreEntries": "打开更多入口",

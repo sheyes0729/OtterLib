@@ -26,6 +26,7 @@ export default {
   release:{credits:"Acknowledgements",title:"About this update",fallback:"View the full release notes."},
   "openProjectHomepage": "Open project homepage",
   "projectHomepage": "Project homepage",
+  "forkSource": "Source code for this independent fork",
   "expandDetails": "Show details",
   "collapseDetails": "Hide details",
 

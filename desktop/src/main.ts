@@ -57,7 +57,7 @@ import {
   writeDesktopLanAccessPreference,
 } from "./runtime/preferences/lanAccess";
 
-const APP_USER_MODEL_ID = "com.ai-novel.desktop";
+const APP_USER_MODEL_ID: string = require("../package.json").desktopAppId;
 const LIGHT_WINDOW_BACKGROUND = "#ffffff";
 const DARK_WINDOW_BACKGROUND = "#0f172a";
 const BOOTSTRAP_CHANNEL = "desktop:bootstrap-state-changed";
@@ -326,24 +326,11 @@ function createMainWindow(port: number): BrowserWindow {
 }
 
 function createSplashHtml(isDark: boolean): string {
-  const brandMark = `
-    <svg width="56" height="56" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="desktopBrandGradient" x1="14" y1="12" x2="82" y2="84" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#1A5F7A" />
-          <stop offset="1" stop-color="#122033" />
-        </linearGradient>
-      </defs>
-      <rect x="8" y="8" width="80" height="80" rx="24" fill="url(#desktopBrandGradient)" />
-      <path d="M48 18L67 37L48 78L29 37L48 18Z" fill="#F7F3EA" />
-      <circle cx="48" cy="44" r="6" fill="#133246" />
-      <path d="M38 59L48 67L58 59" stroke="#133246" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-      <circle cx="69" cy="28" r="4.5" fill="#76E5FF" />
-      <path d="M63 34L57 39" stroke="#76E5FF" stroke-width="4" stroke-linecap="round" />
-      <circle cx="28" cy="65" r="3.5" fill="#F6B24C" />
-      <path d="M34 60L39 54" stroke="#F6B24C" stroke-width="4" stroke-linecap="round" />
-    </svg>
-  `;
+  const iconPath = app.isPackaged
+    ? path.join(resolveRendererClientDistDir(), "apple-touch-icon.png")
+    : path.resolve(__dirname, "../builder/app-icon-128.png");
+  const icon = fs.readFileSync(iconPath, "base64");
+  const brandMark = `<img width="56" height="56" alt="" src="data:image/png;base64,${icon}" />`;
 
   const bg = isDark ? DARK_WINDOW_BACKGROUND : LIGHT_WINDOW_BACKGROUND;
   const fg = isDark ? "#f8fafc" : "#0f172a";
@@ -457,7 +444,7 @@ function createSplashWindow(): BrowserWindow {
     fullscreenable: false,
     frame: false,
     alwaysOnTop: true,
-    title: "Biz Novel Studio",
+    title: nativeText("appTitle"),
     backgroundColor: resolveWindowBackgroundColor(),
     icon: windowIcon,
   });
@@ -639,7 +626,7 @@ function registerDesktopIpcHandlers(): void {
   });
   ipcMain.handle("desktop:export-data-backup", async () => {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const suggestedName = `Biz-Novel-Studio-backup-${stamp}.zip`;
+    const suggestedName = `OtterLib-backup-${stamp}.zip`;
     const result = await dialog.showSaveDialog({
       title: nativeText("saveDataBackupTitle"),
       defaultPath: path.join(app.getPath("downloads"), suggestedName),
@@ -720,7 +707,7 @@ function registerDesktopIpcHandlers(): void {
     return logPath;
   });
   ipcMain.handle("desktop:bundle-logs", async () => {
-    const suggestedName = `Biz-Novel-Studio-logs-${new Date().toISOString().replace(/[:.]/g, "-")}.zip`;
+    const suggestedName = `OtterLib-logs-${new Date().toISOString().replace(/[:.]/g, "-")}.zip`;
     const result = await dialog.showSaveDialog({
       title: nativeText("saveLogBundle"),
       defaultPath: path.join(app.getPath("downloads"), suggestedName),
@@ -865,7 +852,10 @@ async function handleBootstrapFailure(error: unknown): Promise<void> {
   app.exit(1);
 }
 
-app.setPath("userData", resolveDesktopAppDataDir());
+const dataRoot = resolveDesktopAppDataDir();
+fs.mkdirSync(dataRoot, { recursive: true });
+app.setPath("userData", dataRoot);
+app.setPath("sessionData", dataRoot);
 app.setAppUserModelId(APP_USER_MODEL_ID);
 registerDesktopIpcHandlers();
 registerStoreBroadcasts();

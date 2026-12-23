@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const { createRequire } = require("node:module");
 const path = require("node:path");
+const { desktopUpdateFeed } = require("./packaging/update-feed.cjs");
 
 const desktopDir = path.resolve(__dirname, "..");
 const repoRoot = path.resolve(desktopDir, "..");
@@ -77,6 +78,7 @@ function main() {
   assertExists(stagedAppUpdateConfig, "staged updater feed configuration");
   assertExists(stagedClientIndex, "staged renderer index");
   assertExists(unpackedClientIndex, "packaged renderer index");
+  assertExists(path.join(path.dirname(unpackedClientIndex), "apple-touch-icon.png"), "packaged splash icon");
   assertExists(unpackedAppArchive, "packaged app archive");
   assertExists(unpackedWindowIcon, "packaged desktop window icon");
   assertExists(stagedRuntimeFile, "desktop runtime server bundle");
@@ -103,9 +105,24 @@ function main() {
   if (stagedClientIndexSource.includes('src="/assets/') || stagedClientIndexSource.includes('href="/assets/')) {
     throw new Error("Packaged desktop renderer still references absolute /assets paths.");
   }
-  const updaterConfigSource = fs.readFileSync(stagedAppUpdateConfig, "utf8");
-  if (!updaterConfigSource.includes("provider: github")) {
-    throw new Error("Desktop updater feed configuration is missing the GitHub provider.");
+  const expectedFeed = desktopUpdateFeed();
+  const yaml = electronBuilderRequire("js-yaml");
+  for (const file of [stagedAppUpdateConfig, path.join(unpackedDir, "resources", "app-update.yml")]) {
+    const feed = yaml.load(fs.readFileSync(file, "utf8"));
+    if (feed?.provider !== "github" || feed.owner !== expectedFeed.owner || feed.repo !== expectedFeed.repo
+        || feed.updaterCacheDirName !== "otterlib-updater"
+        || (expectedFeed.releaseType === "release" && (feed.channel ?? "latest") !== "latest")) {
+      throw new Error(`Unexpected GitHub update source in ${file}; expected ${expectedFeed.owner}/${expectedFeed.repo}.`);
+    }
+  }
+  const packagedMetadata = JSON.parse(asar.extractFile(unpackedAppArchive, "package.json").toString());
+  if (packagedMetadata.name !== "otterlib" || packagedMetadata.productName !== "OtterLib"
+      || packagedMetadata.desktopAppId !== "io.github.sheyes0729.otterlib") {
+    throw new Error("Packaged desktop identity does not match OtterLib.");
+  }
+  assertExists(path.join(unpackedDir, "OtterLib.exe"), "OtterLib executable");
+  if (packagedMetadata.aiNovelUpdateChannel !== (expectedFeed.releaseType === "release" ? "latest" : "beta")) {
+    throw new Error("Packaged desktop update channel does not match the build channel.");
   }
 
   const packagedFiles = new Set(asar.listPackage(unpackedAppArchive).map((entry) => entry.replace(/^\\/, "").replace(/\\/g, "/")));

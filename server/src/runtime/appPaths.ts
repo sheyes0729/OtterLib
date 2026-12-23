@@ -4,7 +4,7 @@ import {demoSandboxRoot, isDemoSandbox} from "../platform/deployment/demo/config
 
 export type AppRuntimeMode = "web" | "desktop";
 
-const APP_NAME = "AI-Novel-Writing-Assistant-v2";
+const APP_NAME = "OtterLib";
 const SERVER_ROOT = path.resolve(__dirname, "..", "..");
 const WORKSPACE_ROOT = path.resolve(SERVER_ROOT, "..");
 

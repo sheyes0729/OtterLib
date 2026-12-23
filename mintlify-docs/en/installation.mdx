@@ -13,30 +13,32 @@ keywords:
 
 ## Desktop Version (Recommended)
 
-For regular writing, use the desktop version. No need to install Node.js, pnpm, or manually start the server. Click the corresponding system below to download **v0.9.5**:
+Look for installers starting with `OtterLib-` on the [OtterLib releases page](https://github.com/sheyes0729/OtterLib/releases). OtterLib installs alongside the original app and starts with its own bookshelf.
+
+Desktop release: **Coming soon**
 
 <CardGroup cols={2}>
-  <Card title="Windows Installer (Recommended)" icon="windows" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-setup-x64.exe">
-    Approx. 141 MB · Best for long-term use, supports in-app updates
+  <Card title="Windows Installer (Recommended)" icon="windows" href="https://github.com/sheyes0729/OtterLib/releases#setup-x64.exe">
+    Best for long-term use, supports in-app updates
   </Card>
 
-  <Card title="Windows Portable" icon="windows" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-portable-x64.exe">
-    Approx. 141 MB · No installation, data follows the program directory
+  <Card title="Windows Portable" icon="windows" href="https://github.com/sheyes0729/OtterLib/releases#portable-x64.exe">
+    No installation, data stays beside the executable
   </Card>
 
-  <Card title="macOS (Apple Silicon)" icon="apple" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-mac-arm64.dmg">
-    Approx. 189 MB · M series chips
+  <Card title="macOS (Apple Silicon)" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-arm64.dmg">
+    M series chips
   </Card>
 
-  <Card title="macOS (Intel)" icon="apple" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-mac-x64.dmg">
-    Approx. 193 MB · Intel chips
+  <Card title="macOS (Intel)" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-x64.dmg">
+    Intel chips
   </Card>
 
-  <Card title="Linux (AppImage)" icon="linux" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-linux-x86_64.AppImage">
-    Approx. 214 MB · x86_64, run directly after granting execute permission
+  <Card title="Linux (AppImage)" icon="linux" href="https://github.com/sheyes0729/OtterLib/releases#linux-x86_64.AppImage">
+    x86_64, run directly after granting execute permission
   </Card>
 
-  <Card title="All Versions and Release Notes" icon="github" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest">
+  <Card title="All Versions and Release Notes" icon="github" href="https://github.com/sheyes0729/OtterLib/releases">
     View latest and historical versions on GitHub Releases
   </Card>
 </CardGroup>
@@ -57,15 +59,15 @@ For regular writing, use the desktop version. No need to install Node.js, pnpm, 
 
     **Portable**
 
-    Place `portable-x64.exe` in a dedicated folder before running. Data will be saved in a `<program-name>-data` folder in the same directory; copy this folder along with the program when moving it.
+    Place the portable executable in a dedicated folder before running it. Data is saved in the adjacent `OtterLib-data` folder. Copy that folder along with the program when moving it.
   </Tab>
   <Tab title="macOS">
-    1. Double-click the `.dmg` and drag Biz Novel Studio into "Applications".
+    1. Double-click the `.dmg` and drag OtterLib into "Applications".
     2. If blocked by the system on first open, go to **System Settings → Privacy & Security**, find the blocked app at the bottom, and click **Still Open**.
     3. If prompted "damaged, cannot open", open Terminal, run the following command, then reopen the app:
 
     ```bash
-    xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
+    xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
     ```
 
     **How to open Terminal** (any one of these):
@@ -74,7 +76,7 @@ For regular writing, use the desktop version. No need to install Node.js, pnpm, 
     - Open **Finder → Applications → Utilities** and double-click Terminal.
     - Open **Launchpad** and click Terminal in the "Other" folder.
 
-    Once the Terminal window opens, paste the whole command above and press Return. A successful run prints nothing, which is normal. Then go back to Applications and open Biz Novel Studio again.
+    Once the Terminal window opens, paste the whole command above and press Return. A successful run prints nothing, which is normal. Then go back to Applications and open OtterLib again.
 
     <Note>
       If you see `No such file or directory`, the app is not in the Applications folder. Finish step 1 to drag it into Applications first, or replace the path in the command with the app's actual location (type `xattr -dr com.apple.quarantine ` and then drag the app icon into the Terminal window to fill in the path).
@@ -84,8 +86,8 @@ For regular writing, use the desktop version. No need to install Node.js, pnpm, 
   </Tab>
   <Tab title="Linux">
     ```bash
-    chmod +x Biz-Novel-Studio-*-linux-x86_64.AppImage
-    ./Biz-Novel-Studio-*-linux-x86_64.AppImage
+    chmod +x OtterLib-*-linux-x86_64.AppImage
+    ./OtterLib-*-linux-x86_64.AppImage
     ```
 
     Some distributions require FUSE to be installed first to run AppImage (for example, Ubuntu 22.04 and above install `libfuse2`).
@@ -99,7 +101,7 @@ The desktop version starts a local service first, then enters the workbench. The
 After entering the workbench, if no text model is available, **Quick Setup** will pop up automatically. Fill in the API Key, address, and model, and pass the test to start creating. For detailed steps, see [Onboarding](/en/onboarding).
 
 <Warning>
-  When the launch screen stops at "Startup blocked", first click the log entry on the page to check the reason. Common causes are antivirus software blocking the local service, or the previous process not fully exiting. Fully quit the app and reopen; if it still fails, save the log bundle to [Issues](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues) for feedback.
+  When the launch screen stops at "Startup blocked", first click the log entry on the page to check the reason. Common causes are antivirus software blocking the local service, or the previous process not fully exiting. Fully quit the app and reopen; if it still fails, save the log bundle to [Issues](https://github.com/sheyes0729/OtterLib/issues) for feedback.
 </Warning>
 
 ## Where Data Is Saved
@@ -108,10 +110,12 @@ Novels, chapters, settings, task records, and the local database are all saved l
 
 | Version | Default Data Directory |
 | --- | --- |
-| Windows Installer | `%LOCALAPPDATA%\AI-Novel-Writing-Assistant-v2` |
-| Windows Portable | `<program-name>-data` in the program directory |
-| macOS | `~/Library/Application Support/AI-Novel-Writing-Assistant-v2` |
-| Linux | `~/.AI-Novel-Writing-Assistant-v2` |
+| Windows Installer | `%LOCALAPPDATA%\OtterLib` |
+| Windows Portable | `OtterLib-data` in the program directory |
+| macOS | `~/Library/Application Support/OtterLib` |
+| Linux | `~/.OtterLib` |
+
+To bring in existing work, export a full backup from the original app and restore it in OtterLib. Back up your current OtterLib data first, as restoring replaces existing work and settings.
 
 Logs are in the `logs` folder under the data directory. Uninstalling the Windows installer **will not** delete the data directory; data remains after reinstallation.
 
@@ -120,7 +124,7 @@ Logs are in the `logs` folder under the data directory. Uninstalling the Windows
 | Version | How to Update |
 | --- | --- |
 | Windows Installer | Automatically checks for new versions on startup. Click the version number in the top bar to open "Version & Update", where you can manually **Check for updates**, and click **Restart to install** after download |
-| Windows Portable | Does not support in-app updates. Download the new portable package to replace the old program, keeping the `-data` folder |
+| Windows Portable | Does not support in-app updates. Replace the program and keep the `OtterLib-data` folder |
 | macOS | Does not support in-app updates. Download the new `.dmg` and overwrite the installation; data is unaffected |
 
 ## Backup and Migration
@@ -154,8 +158,8 @@ Environment requirements:
 | Knowledge Base retrieval | Optional Qdrant and Embedding model; not a prerequisite for first-time writing |
 
 ```bash
-git clone https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant.git
-cd AI-Novel-Writing-Assistant
+git clone https://github.com/sheyes0729/OtterLib.git
+cd OtterLib
 pnpm install
 cp server/.env.example server/.env   # Windows PowerShell use Copy-Item
 pnpm dev

@@ -2,7 +2,7 @@ import { useTranslation } from "@/i18n";
 import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const PROJECT_HOMEPAGE_URL = "https://biznovelstudio.com";
+import { PROJECT_HOMEPAGE_URL } from "@/lib/projectLinks";
 
 interface ProjectHomepageLinkProps {
   className?: string;

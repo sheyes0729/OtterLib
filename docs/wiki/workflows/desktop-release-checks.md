@@ -50,7 +50,7 @@
 
 构建 job 权限为 `contents: read`，不提供发布用 GH token。签名／打包字节在写入 `build-manifest.json` 之前固定；manifest 与 `latest*.yml` 的 sha512／size 必须一致。上传 job 只上传已校验字节，不得改写安装包后再传；先传安装包与 blockmap，再传更新元数据。Mac 双架构在上传前合并为完整 `latest-mac.yml`，并与两侧 manifest 摘要核对。各平台各自 `stage:desktop`，不得跨 OS／arch 共用 native stage 产物。
 
-安装包 `artifactName` 必须使用连字符 basename（如 `Biz-Novel-Studio-${version}-...`），不得用带空格的 `${productName}`：否则磁盘文件名与 `latest*.yml`／GitHub Release 资源名分叉，构建清单绑定会 fail-closed。应用显示名仍用 `productName: "Biz Novel Studio"`。
+安装包 `artifactName` 固定使用 `OtterLib-${version}-...`，避免磁盘文件名与 `latest*.yml`／GitHub Release 资源名分叉。不能混入其他项目的同版本安装包。应用 ID、缓存和独立数据目录约定见[桌面打包边界](../../../desktop/scripts/packaging/README.md)。
 
 ### 平台专属保留
 
@@ -62,7 +62,7 @@
 
 ### 非发布三平台打包验收
 
-`Desktop Pack Verify`（`.github/workflows/desktop-pack-verify.yml`）在 PR／指定分支上以 `contents: read` 真实打包 Win setup+portable、Mac x64／arm64 DMG、Linux AppImage（一律 `--publish never`），再由 `verify-pack-artifacts.cjs` 重算摘要、绑定 `latest*.yml`，并合并双架构 `latest-mac.yml`。该路径：
+`Desktop Pack Verify`（`.github/workflows/desktop-pack-verify.yml`）在目标为 `main` / `beta` 的 PR 和 `beta` 推送涉及桌面打包路径时，以 `contents: read` 真实打包 Win setup+portable、Mac x64／arm64 DMG、Linux AppImage（一律 `--publish never`），再由 `verify-pack-artifacts.cjs` 重算摘要、绑定 `latest*.yml`，并合并双架构 `latest-mac.yml`。该路径：
 
 - 不创建 tag、不上传 GitHub Release、不提供发布用 `GH_TOKEN`；
 - 不替代正式 tag 发布的双证明（PG + release-checks）；

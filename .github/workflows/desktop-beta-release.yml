@@ -42,8 +42,6 @@ jobs:
     runs-on: windows-latest
     env:
       AI_NOVEL_RELEASE_CHANNEL: beta
-      AI_NOVEL_GITHUB_OWNER: ExplosiveCoderflome
-      AI_NOVEL_GITHUB_REPO: AI-Novel-Writing-Assistant
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
       CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
@@ -80,12 +78,6 @@ jobs:
           path: .tmp/release-checks
       - name: Verify release proofs
         run: node scripts/desktop-release/verify-proof.cjs
-
-      - name: Install desktop icon tooling
-        run: python -m pip install --disable-pip-version-check pillow
-
-      - name: Regenerate desktop icon assets
-        run: python desktop/scripts/generate-desktop-icons.py
 
       - name: Build and stage desktop app
         run: pnpm stage:desktop

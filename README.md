@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="./desktop/builder/app-icon-128.png" alt="Biz Novel Studio 图标" width="88" height="88" />
+  <img src="./logo.png" alt="獭祭 · 执笔的水獭与排开的鱼" width="180" height="180" />
 </p>
 
-<h1 align="center">AI 小说创作工作台</h1>
-<p align="center"><strong>Biz Novel Studio · 从一句灵感，到一本完整长篇</strong></p>
+<h1 align="center">獭祭 · OtterLib</h1>
+<p align="center"><strong>AI 把素材一字摆开，你来写故事。</strong></p>
+<p align="center"><strong>sheyes0729 独立修改版</strong> · <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">Based on Biz Novel Studio</a></p>
 <p align="center">自动导演 V2 全程托管规划与写作，作者随时可控：方向你定、范围你授权、改动先预览、手写内容不被偷改。</p>
 <p align="center"><sub>Open-source AI novel writing assistant and long-form production studio.</sub></p>
 
 <p align="center">简体中文 | <a href="README.en.md">English</a></p>
 
 <p align="center">
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest"><strong>⬇ 下载桌面版</strong></a> ·
-  <a href="https://demo.biznovelstudio.com"><strong>▶ 在线体验</strong></a> ·
-  <a href="https://biznovelstudio.com"><strong>🌐 官网与文档</strong></a> ·
-  <a href="https://community.biznovelstudio.com"><strong>💬 论坛</strong></a> ·
+  <a href="https://github.com/sheyes0729/OtterLib/releases"><strong>⬇ 下载桌面版</strong></a> ·
+  <a href="https://demo.biznovelstudio.com"><strong>▶ 原版在线体验</strong></a> ·
+  <a href="./docs/public/installation.md"><strong>安装文档</strong></a> ·
+  <a href="https://community.biznovelstudio.com"><strong>💬 原项目论坛</strong></a> ·
   <a href="#快速开始"><strong>🚀 快速开始</strong></a> ·
   <a href="#源码运行">源码运行</a> ·
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues">问题反馈</a>
+  <a href="https://github.com/sheyes0729/OtterLib/issues">问题反馈</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest"><img src="https://img.shields.io/github/v/release/ExplosiveCoderflome/AI-Novel-Writing-Assistant?style=flat-square&amp;label=Windows%20%E6%A1%8C%E9%9D%A2%E7%89%88&amp;color=17556b" alt="最新桌面版本" /></a>
+  <a href="https://github.com/sheyes0729/OtterLib/releases"><img src="https://img.shields.io/github/v/release/sheyes0729/OtterLib?style=flat-square&amp;label=Desktop&amp;color=17556b" alt="最新桌面版本" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-17556b?style=flat-square" alt="AGPL-3.0 许可证" /></a>
   <a href="https://linux.do/"><img src="https://img.shields.io/badge/LINUX%20DO-%E7%A4%BE%E5%8C%BA-FDD835?style=flat-square&amp;labelColor=222" alt="LINUX DO 社区" /></a>
 </p>
@@ -32,9 +33,7 @@
   <img src="https://img.shields.io/badge/RAG-Qdrant-E63946?style=flat-square" alt="向量检索 · Qdrant" />
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/26664"><img src="https://trendshift.io/api/badge/repositories/26664" alt="ExplosiveCoderflome/AI-Novel-Writing-Assistant | Trendshift" width="250" height="55" /></a>
-</p>
+**为什么叫獭祭？** 古人见水獭把捕来的鱼摆成一排，仿佛在祭祀，称为“獭祭鱼”。后来又用它打趣写文章时摊开一桌资料、引经据典的人。写小说也一样：一边是人物小传，一边是半年前埋的伏笔，还有一条刚查到的典故。现在，摊满桌子这件事，可以交给 AI 这只獭了。
 
 ---
 
@@ -48,25 +47,32 @@
 
 ## 最新更新
 
-### 2026-12-22
+### 2026-12-23 · v0.10.0
+
+欢迎使用獭祭 OtterLib 的首个独立版本。AI 帮你把素材一字摆开，故事怎么写，由你决定。
 
 #### 新增
 
-- V2 章节阅读器会单独列出人物破戒的代价和有正文依据的成长建议。你可以对照原句选择采纳或保留原设定，已写正文保持不变。
-- V2 会在必要时选出一个关键场景，让当事人根据自己的处境独立判断。展开“章前人物博弈”可查看这次选择、代价和改变心意的条件。
-- V2 章节审校会对照出场人物的底线、动机、情绪和已知线索，检查正文中的行为和对白。开启自动修文后，能定位的冲突会优先尝试局部纠正。复验未通过时保留原稿，需要作者判断的问题会留在章节审校建议中。
+- 獭祭可以与原版并排安装。书稿、设置和备份分别保存，首次打开是独立书架。需要带入旧作时，可手动恢复原版导出的完整备份。
+- 展开“章前人物博弈”，可查看出场人物各自的诉求、信息盲区，以及关键场景中的选择和代价。
+- 人物突破底线时，阅读器会列出相关原句与成长建议。你可以采纳建议或保留原设定，已写正文保持不变。
+
+#### 优化
+
+- 写作与审校会按章序核对人物知道的线索、动机和底线。开启自动修文后，会优先局部纠正人物言行冲突，复验未通过时保留原稿。
 
 #### 修复
 
-- V2 连写时，如果本章剩余额度已不足以生成正文，会跳过额外的章前人物博弈请求，保留原有的额度处理流程。
+- 修复桌面版可能停在启动页、切换带有章前人物博弈记录的章节时阅读器可能白屏的问题。
+- Windows 安装版和 Linux AppImage 从獭祭的发布页检查正式更新。Windows 便携版更换程序后，继续使用同目录的 OtterLib-data 文件夹。
 
-[查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看已发布的桌面安装包](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
+[查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看本仓库的桌面安装包](https://github.com/sheyes0729/OtterLib/releases)
 
-正式桌面版以 GitHub Release 的 **v0.9.5** 发布状态为准，五平台安装包以实际上传为准。新包发布前，可从 [GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest) 下载当前正式版。`v0.9.4`、`v0.9.3`、`v0.9.2`、`v0.9.1`、`v0.9.0`、`v0.8.14`、`v0.8.13`、`v0.8.12`、`v0.8.11`、`v0.8.10`、`v0.8.9`、`v0.8.8`、`v0.8.7` 和 `v0.8.6` 均提供完整五平台安装包，`v0.8.5` 亦为完整五平台，`v0.8.4` 缺 Windows 包，`v0.8.3` 标签曾推送但打包失败、无安装包，`v0.8.2` 附注标签也不对应可下载版本。功能与致谢见[完整更新历史](docs/releases/release-notes.md)。开发版功能需要在源码环境中验证。
+以上为候选版说明。正式桌面版以 GitHub Release 的 **v0.10.0** 发布状态为准，五平台安装包以本仓库实际上传为准。更新历史包含上游版本（如 `v0.8.3` 打包失败、无安装包），不表示本仓库已发布这些版本。
 
 ## 赞助与支持
 
-感谢以下赞助商对本项目的支持：
+感谢以下赞助商对原项目的支持：
 
 <p align="center">
   <a href="https://www.blacksmith.sh/"><img src="./assets/sponsors/blacksmith-powered.png" alt="CI powered by Blacksmith" height="72" /></a>
@@ -137,18 +143,18 @@ V2 单章默认上限为 **100,000 Tokens**，累计包含该章的生成、检�
 
 | 选择 | 下载文件 | 适合谁 |
 | --- | --- | --- |
-| Windows 安装版 | `Biz-Novel-Studio-<版本>-setup-x64.exe` | 长期使用，按安装向导完成安装 |
-| Windows 便携版 | `Biz-Novel-Studio-<版本>-portable-x64.exe` | 希望从独立目录直接启动 |
-| macOS 安装包 | `Biz-Novel-Studio-<版本>-mac-arm64.dmg` / `mac-x64.dmg` | Apple Silicon（M 系列）选 `arm64`，Intel Mac 选 `x64` |
-| Linux 便携包 | `Biz-Novel-Studio-<版本>-linux-x86_64.AppImage` | Linux 桌面用户直接赋权运行 |
+| Windows 安装版 | `OtterLib-<版本>-setup-x64.exe` | 长期使用，按安装向导完成安装 |
+| Windows 便携版 | `OtterLib-<版本>-portable-x64.exe` | 在独立文件夹运行，保留旁边的 `OtterLib-data` |
+| macOS 安装包 | `OtterLib-<版本>-mac-arm64.dmg` / `OtterLib-<版本>-mac-x64.dmg` | Apple Silicon（M 系列）选 `arm64`，Intel Mac 选 `x64` |
+| Linux 便携包 | `OtterLib-<版本>-linux-x86_64.AppImage` | Linux 桌面用户直接赋权运行 |
 
-> **macOS 首次启动提示**：当前 macOS 安装包采用完整 ad-hoc 签名，尚未接入 Apple Developer 公证。将 `Biz Novel Studio.app` 拖入「应用程序」后，如系统提示「无法验证开发者」或阻止打开，可在**系统设置 → 隐私与安全性**点击**仍要打开**，或在终端执行一次去隔离命令后再启动：
+> **macOS 首次启动提示**：当前 macOS 安装包采用完整 ad-hoc 签名，尚未接入 Apple Developer 公证。将 `OtterLib.app` 拖入「应用程序」后，如系统提示「无法验证开发者」或阻止打开，可在**系统设置 → 隐私与安全性**点击**仍要打开**，或在终端执行一次去隔离命令后再启动：
 >
 > ```bash
-> xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
+> xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
 > ```
 
-**[前往最新桌面版下载页 →](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)**
+**[前往桌面版下载页 →](https://github.com/sheyes0729/OtterLib/releases)**
 
 ### 选择创作入口
 
@@ -188,7 +194,7 @@ V2 单章默认上限为 **100,000 Tokens**，累计包含该章的生成、检�
 
 [常见问题](./docs/public/faq.md) · [故障排查](./docs/public/troubleshooting.md)
 
-模型、用量与写法等进阶配置可在作品创作过程中按需开启；具体操作见[模型设置](./docs/public/modules/system-settings.md)、[模型路由](./docs/public/modules/model-routing.md)与[项目文档站](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/)。
+模型、用量与写法等进阶配置可在作品创作过程中按需开启；具体操作见[模型设置](./docs/public/modules/system-settings.md)、[模型路由](./docs/public/modules/model-routing.md)与[项目文档站](https://sheyes0729.github.io/OtterLib/)。
 
 ## 功能预览
 
@@ -306,9 +312,9 @@ flowchart TB
 
 ![长篇生成能力支撑图](./images/流程图.svg)
 
-[![自动导演交互架构图](./docs/architecture/diagram.webp)](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/architecture/auto-director-idea-to-novel.detailed.workflow.html)
+[![自动导演交互架构图](./docs/architecture/diagram.webp)](https://sheyes0729.github.io/OtterLib/architecture/auto-director-idea-to-novel.detailed.workflow.html)
 
-[打开交互架构图](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/architecture/auto-director-idea-to-novel.detailed.workflow.html) · [图表源数据](./docs/architecture/auto-director-idea-to-novel.detailed.workflow.json)
+[打开交互架构图](https://sheyes0729.github.io/OtterLib/architecture/auto-director-idea-to-novel.detailed.workflow.html) · [图表源数据](./docs/architecture/auto-director-idea-to-novel.detailed.workflow.json)
 
 交互图由 [Archify](https://github.com/tt-a1i/archify) 生成，展示产品生产链的细节；V2 的独立运行与恢复规则见[开发 Wiki](./docs/wiki/workflows/director-version-isolation.md)。
 
@@ -328,7 +334,7 @@ flowchart TB
 | 原理、模块边界与开发规范 | [开发 Wiki](./docs/wiki/README.md) · [文档目录](./docs/README.md) · [协作规则](./AGENTS.md) |
 | 历史更新与后续方向 | [完整更新记录](./docs/releases/release-notes.md) · [当前路线图](./TASK.md) |
 
-也可以在[在线文档站](https://biznovelstudio.com)搜索模块与使用问题。
+也可以在[獭祭使用文档](./docs/public/)查找模块与使用问题。
 
 ## 源码运行
 
@@ -345,8 +351,8 @@ flowchart TB
 ### 安装与启动
 
 ```bash
-git clone https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant.git
-cd AI-Novel-Writing-Assistant
+git clone https://github.com/sheyes0729/OtterLib.git
+cd OtterLib
 pnpm install
 ```
 
@@ -476,7 +482,7 @@ V2 内核位于 `server/src/modules/director/`，业务能力由应用层接入�
 
 ## 参与项目
 
-欢迎通过 [Issues](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues)反馈问题，或提交 Pull Request。优先关注连续生成与恢复、新手开书体验、长篇一致性和可追溯的模型用量。反馈时附上使用版本、所选导演与模式、操作步骤和相关日志，会更容易定位问题。
+欢迎通过 [Issues](https://github.com/sheyes0729/OtterLib/issues)反馈问题，或提交 Pull Request。优先关注连续生成与恢复、新手开书体验、长篇一致性和可追溯的模型用量。反馈时附上使用版本、所选导演与模式、操作步骤和相关日志，会更容易定位问题。
 
 提交贡献前请阅读 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [CLA.md](./CLA.md)，并说明第三方代码、素材及其许可证。感谢参与测试、提出建议和提交修复的朋友，也感谢贡献者 [@ystyleb](https://github.com/ystyleb)。
 
@@ -506,7 +512,7 @@ V2 内核位于 `server/src/modules/director/`，业务能力由应用层接入�
 
 ## Star 增长
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ExplosiveCoderflome/AI-Novel-Writing-Assistant&type=Date)](https://star-history.com/#ExplosiveCoderflome/AI-Novel-Writing-Assistant&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=sheyes0729/OtterLib&type=Date)](https://star-history.com/#sheyes0729/OtterLib&Date)
 
 ## License
 

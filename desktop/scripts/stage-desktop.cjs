@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execSync } = require("node:child_process");
 const { createRequire } = require("node:module");
+const { stagedUpdateConfig } = require("./packaging/update-feed.cjs");
 
 const repoRoot = path.resolve(__dirname, "..", "..");
 const desktopDir = path.resolve(__dirname, "..");
@@ -55,23 +56,6 @@ function replaceDirectoryWithPhysicalCopy(targetDir) {
 function replaceFileContents(targetPath, contents) {
   fs.rmSync(targetPath, { force: true });
   fs.writeFileSync(targetPath, contents, "utf8");
-}
-
-function writeDesktopUpdaterConfig() {
-  const releaseChannel = (process.env.AI_NOVEL_RELEASE_CHANNEL || "beta").trim().toLowerCase();
-  const releaseType = releaseChannel === "beta" ? "prerelease" : "release";
-  const owner = (process.env.AI_NOVEL_GITHUB_OWNER || "ExplosiveCoderflome").trim();
-  const repo = (process.env.AI_NOVEL_GITHUB_REPO || "AI-Novel-Writing-Assistant").trim();
-  const config = [
-    "provider: github",
-    `owner: ${owner}`,
-    `repo: ${repo}`,
-    `channel: ${releaseChannel}`,
-    `releaseType: ${releaseType}`,
-    "updaterCacheDirName: ai-novel-writing-assistant-v2-updater",
-    "",
-  ].join("\n");
-  fs.writeFileSync(appUpdateConfigPath, config, "utf8");
 }
 
 function resolveWorkspacePrismaGeneratedDir() {
@@ -227,7 +211,7 @@ function main() {
   ]);
 
   copyDirectory(clientSourceDir, clientTargetDir);
-  writeDesktopUpdaterConfig();
+  fs.writeFileSync(appUpdateConfigPath, stagedUpdateConfig(), "utf8");
   syncPrismaRuntime();
   detachStagedNativePackages();
   assertStagedServerDependencies();

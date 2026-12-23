@@ -1,8 +1,8 @@
 # 项目介绍
 
-**AI 小说创作工作台**（英文名 **Biz Novel Studio**）是一套帮助你把灵感推进成长篇小说的创作工具。它不要求你一开始就会写大纲、设计人物关系、拆卷或控制节奏，而是把这些步骤拆成可执行的链路，让 AI 在每一步给出可选择、可保存、可继续的结果。
+**獭祭 OtterLib** 是一套帮助你把灵感写成长篇小说的创作工具。你可以从一句想法开始，逐步搭建大纲、设计人物关系、安排章节，再动笔写正文。
 
-本次只更新英文名，中文名仍为 **AI 小说创作工作台**。`AI Novel Writing Assistant` 仓库、下载入口和本地作品数据保持不变。
+“獭祭鱼”说的是水獭把捕来的鱼摆成一排。古人也用这个典故打趣写作时摊满一桌资料的人。在獭祭，AI 帮你把线索和素材摆出来，你来决定哪一条写进故事。
 
 ## 它解决什么问题
 
@@ -90,13 +90,13 @@
 
 普通用户优先使用 Windows 桌面版：
 
-- 最新版本页：[GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
+- 最新版本页：[GitHub Releases](https://github.com/sheyes0729/OtterLib/releases)
 - 建议优先下载安装版。
 - 不想安装时，可以选择 portable 版本直接运行。
 
 源码和项目仓库：
 
-[AI-Novel-Writing-Assistant](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant)
+[独立修改版源码](https://github.com/sheyes0729/OtterLib) · [Based on Biz Novel Studio](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant)
 
 ## 下一步阅读
 

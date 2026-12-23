@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const zlib = require("node:zlib");
+const { createHash } = require("node:crypto");
 const BetterSqlite3 = require("better-sqlite3");
 const {
   createBackupRestoreRelaunchArgs,
@@ -18,6 +19,11 @@ const {
   createSanitizedRelaunchArgs,
   extractPendingDatabaseImportPath,
 } = require("../dist/runtime/dataImport");
+
+// Backup logging uses the desktop profile even when the database directory is explicit.
+const testProfile = fs.mkdtempSync(path.join(os.tmpdir(), "otterlib-backup-logs-"));
+process.env.OTTERLIB_APP_DATA_DIR = testProfile;
+test.after(() => fs.rmSync(testProfile, { recursive: true, force: true }));
 
 function makeTempDir(t, prefix = "novel-backup-test-") {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -249,10 +255,7 @@ test("backup inspection rejects corrupted archives and Zip Slip paths", async (t
   assert.throws(() => inspectDesktopDataBackup(evilZip), /Unsafe backup entry path/);
 });
 
-test("backup inspection rejects duplicate ZIP entries and understated inflate output bombs", (t) => {
-  const dir = makeTempDir(t, "novel-backup-hardening-");
-
-  function buildRawZip(entries) {
+function buildRawZip(entries) {
     const locals = [];
     const centrals = [];
     let offset = 0;
@@ -265,6 +268,7 @@ test("backup inspection rejects duplicate ZIP entries and understated inflate ou
       lh.writeUInt32LE(0x04034b50, 0);
       lh.writeUInt16LE(20, 4);
       lh.writeUInt16LE(method, 8);
+      lh.writeUInt32LE(zlib.crc32(payload), 14);
       lh.writeUInt32LE(payload.length, 18);
       lh.writeUInt32LE(declaredSize, 22);
       lh.writeUInt16LE(nameBuf.length, 26);
@@ -276,6 +280,7 @@ test("backup inspection rejects duplicate ZIP entries and understated inflate ou
       cd.writeUInt16LE(20, 4);
       cd.writeUInt16LE(20, 6);
       cd.writeUInt16LE(method, 10);
+      cd.writeUInt32LE(zlib.crc32(payload), 16);
       cd.writeUInt32LE(payload.length, 20);
       cd.writeUInt32LE(declaredSize, 24);
       cd.writeUInt16LE(nameBuf.length, 28);
@@ -292,7 +297,32 @@ test("backup inspection rejects duplicate ZIP entries and understated inflate ou
     eocd.writeUInt32LE(cdBuf.length, 12);
     eocd.writeUInt32LE(offset, 16);
     return Buffer.concat([...locals, cdBuf, eocd]);
-  }
+}
+
+test("an explicit legacy backup restore copies the book into OtterLib and leaves the original database intact", t => {
+  const source = makeTempDir(t);
+  const target = makeTempDir(t);
+  seedAppDataDir(source, { novelTitle: "原书", outlineTitle: "大纲", imageText: "img", emphasisText: "text" });
+  const original = path.join(source, "data", "dev.db");
+  const db = fs.readFileSync(original);
+  const archive = path.join(source, "legacy.zip");
+  const manifest = {
+    format: "biz-novel-studio-backup", formatVersion: 1, appVersion: "0.9.5",
+    database: { path: "data/dev.db", sha256: createHash("sha256").update(db).digest("hex") },
+  };
+  fs.writeFileSync(archive, buildRawZip([
+    { name: "manifest.json", payload: Buffer.from(JSON.stringify(manifest)) },
+    { name: "data/dev.db", payload: db },
+  ]));
+  assert.equal(inspectDesktopDataBackup(archive).novelCount, 1);
+  assert.equal(getDesktopDataBackupSnapshot(target).databaseExists, false);
+  restoreDesktopDataBackupFromPath(archive, target);
+  assert.equal(getDesktopDataBackupSnapshot(target).novelCount, 1);
+  assert.deepEqual(fs.readFileSync(original), db);
+});
+
+test("backup inspection rejects duplicate ZIP entries and understated inflate output bombs", (t) => {
+  const dir = makeTempDir(t, "novel-backup-hardening-");
 
   // 1. Duplicate data/dev.db entries (even with differing case) must be rejected before reading
   const dupZip = path.join(dir, "duplicate-db.zip");

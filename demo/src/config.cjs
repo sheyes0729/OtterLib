@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const { parseHostedProviders } = require('./models/hostedPool.cjs');
 const { parseAllowedProviderHosts } = require('./models/endpoint.cjs');
 
-const DEFAULT_REPORT_URL = 'https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues/new?labels=abuse-report&title=%5BDemo+%E8%BF%9D%E8%A7%84%E5%86%85%E5%AE%B9%E4%B8%BE%E6%8A%A5%5D';
+const DEFAULT_REPORT_URL = 'https://github.com/sheyes0729/OtterLib/issues/new?labels=abuse-report&title=%5BDemo+%E8%BF%9D%E8%A7%84%E5%86%85%E5%AE%B9%E4%B8%BE%E6%8A%A5%5D';
 
 function parseReportUrl(raw) {
   const value = String(raw ?? '').trim();

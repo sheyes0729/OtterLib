@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { useTranslation } from "@/i18n";
 import { AppDialogContent, Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { APP_RUNTIME } from "@/lib/constants";
+import { PROJECT_HOMEPAGE_URL } from "@/lib/projectLinks";
 import { CURRENT_DESKTOP_RELEASE_NOTES as notes } from "./desktopReleaseNotes";
 import { formatDesktopVersion } from "./desktopUpdaterPresentation";
 
@@ -24,6 +25,11 @@ export function ReleaseNotesContent() {
           </ul>
         </section>
       )}
+      <p className="text-xs leading-5 text-muted-foreground">
+        <a className="underline" href={PROJECT_HOMEPAGE_URL} target="_blank" rel="noreferrer">{t("presentation.forkSource")}</a>
+        {" · "}
+        <a className="underline" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant" target="_blank" rel="noreferrer">Based on Biz Novel Studio</a>
+      </p>
     </div>
   );
 }

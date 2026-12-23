@@ -1,6 +1,6 @@
 export default {
-  appTitle: "AI 小说创作工作台",
-  splashDescription: "Biz Novel Studio 正在准备本地写作引擎。",
+  appTitle: "獭祭 · OtterLib",
+  splashDescription: "正在准备你的写作工作台。",
   startingWorkspace: "正在启动桌面工作区",
   preparingRuntime: "正在准备本地写作服务和工作区。",
   startingEngine: "正在启动本地写作引擎",
@@ -16,7 +16,7 @@ export default {
   importingData: "正在导入旧版本地数据",
   importingDataDetail: "正在将所选的旧版本地数据库导入桌面版数据目录。",
   startupFailed: "桌面启动失败",
-  failureTitle: "AI 小说创作工作台启动失败",
+  failureTitle: "獭祭启动失败",
   failureMessage: "桌面应用未能完成初始化。",
   failureDetail: "{{error}}\n\n日志目录:\n{{logDir}}\n\n日志文件:\n{{logFile}}",
   openLogs: "打开日志目录",

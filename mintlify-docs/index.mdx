@@ -1,5 +1,5 @@
 ---
-title: "Biz Novel Studio"
+title: "獭祭 OtterLib"
 sidebarTitle: "首页"
 description: "开源 AI 小说创作工作台：从一句灵感，走向一本完整小说"
 mode: "custom"
@@ -10,7 +10,7 @@ keywords:
   - "开源"
   - "长篇小说"
   - "短篇小说"
-  - "Biz Novel Studio"
+  - "獭祭 OtterLib"
   - "AI-Novel-Writing-Assistant"
 ---
 
@@ -28,11 +28,11 @@ keywords:
   <div className="inn-open">
     <div className="inn-head">
       <h1 id="inn-title"><span>从一句灵感，</span><span>写成一本小说</span></h1>
-      <p className="inn-intro">Biz Novel Studio 是开源的 AI 小说创作工作台。先定人物和大纲，再动笔写正文。写到下一章，还能翻回去查谁欠了房钱、谁留下了线索。</p>
+      <p className="inn-intro">獭祭 OtterLib 是开源的 AI 小说创作工作台。像水獭把鱼排成一列，AI 把人物和线索摆到案头。写到下一章，还能翻回去查谁欠了房钱、谁留下了线索。</p>
 
       <div className="inn-actions">
         <div><a className="inn-start" href="/quickstart">跟着教程写第一章</a><a className="inn-read" href="https://demo.biznovelstudio.com">在线体验 Demo</a><a className="inn-read" href="/showcase/xianxia">读仙侠样章</a></div>
-        <p><a href="/installation">下载桌面版</a> · v0.9.5 · AGPL-3.0<br />写作前需自行配置模型 API。在线 Demo 内置中英文示例作品，无需 API Key 即可阅读和导出。</p>
+        <p><a href="/installation">桌面版安装说明</a> · 待发布 · AGPL-3.0<br />写作前需自行配置模型 API。原版在线 Demo 内置中英文示例作品，无需 API Key 即可阅读和导出。</p>
       </div>
     </div>
 
@@ -341,7 +341,7 @@ export const HomeNews = ({ paper = false }) => {
             </ul>
             <div className="hm-links">
               <a href="/changelog">完整更新日志 →</a>
-              <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases">GitHub Releases →</a>
+              <a href="https://github.com/sheyes0729/OtterLib/releases">GitHub Releases →</a>
             </div>
           </div>
         </div>
@@ -883,7 +883,7 @@ export const BnTyping = () => {
           <div className="bn-tp">这段演示把《雷劫券》拆开来看：先定天门的规矩，再给掌柜一笔收不回的账。等客人把券拍到柜台上，两个人就有话可说了。</div>
         </div>
         <div className="bn-win" aria-live="polite">
-          <div className="bn-bar"><i /><i /><i /><span>Biz Novel Studio · 新建小说</span></div>
+          <div className="bn-bar"><i /><i /><i /><span>獭祭 OtterLib · 新建小说</span></div>
           <div className="bn-body">
             {STEPS.map((s, i) => (
               <div key={s.k} className={"bn-row" + (i <= step ? " show" : "")}>
@@ -1703,7 +1703,7 @@ export const XzIntro = () => {
             {ph >= 3 && <div className="xzi-seal"><span>开</span><span>卷</span></div>}
           </div>
         )}
-        {show && <div className="xzi-cap"><b>BIZ NOVEL STUDIO</b><span>开源 AI 小说创作工作台</span></div>}
+        {show && <div className="xzi-cap"><b>OTTERLIB</b><span>獭祭 · 开源 AI 小说创作工作台</span></div>}
         {ph === 1 && <span className="xzi-drop" />}
       </div>
 
@@ -2229,7 +2229,7 @@ export const XzCta = () => (
 );
 
 export const RepoPulse = ({ theme }) => {
-  const R = "ExplosiveCoderflome/AI-Novel-Writing-Assistant";
+  const R = "sheyes0729/OtterLib";
   const G = "https://github.com/" + R;
   const ink = theme === "ink";
   const body = "**使用版本**：\n\n**安装方式**（桌面版 / 源码版）：\n\n**所选导演与模式**：\n\n**操作步骤**：\n1. \n\n**期望结果**：\n\n**实际结果**：\n\n**相关日志或截图**：\n";

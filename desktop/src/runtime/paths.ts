@@ -3,8 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import type { DesktopUiLocale } from "./locale/contract";
 
-const APP_NAME = "AI-Novel-Writing-Assistant-v2";
-const PORTABLE_DATA_SUFFIX = "-data";
+const APP_NAME = "OtterLib";
 
 export interface DesktopRuntimeConfig {
   accessToken?: string;
@@ -25,8 +24,8 @@ function resolvePortableDesktopAppDataDir(): string | null {
     return null;
   }
 
-  const portableAppName = process.env.PORTABLE_EXECUTABLE_APP_FILENAME?.trim() || APP_NAME;
-  return path.join(portableExecutableDir, `${portableAppName}${PORTABLE_DATA_SUFFIX}`);
+  // The portable EXE filename includes the version and changes on every upgrade.
+  return path.join(portableExecutableDir, `${APP_NAME}-data`);
 }
 
 export function isPortableDesktopRuntime(): boolean {
@@ -34,7 +33,7 @@ export function isPortableDesktopRuntime(): boolean {
 }
 
 export function resolveDesktopAppDataDir(): string {
-  const configuredDir = process.env.AI_NOVEL_APP_DATA_DIR?.trim();
+  const configuredDir = process.env.OTTERLIB_APP_DATA_DIR?.trim();
   if (configuredDir) {
     return path.resolve(configuredDir);
   }
@@ -71,7 +70,7 @@ export function resolveDesktopMainLogFile(): string {
 
 export function resolveDesktopUpdateChannel(): string {
   const configuredChannel = process.env.AI_NOVEL_UPDATE_CHANNEL?.trim();
-  return configuredChannel || "beta";
+  return configuredChannel || require("../../package.json").aiNovelUpdateChannel || "latest";
 }
 
 export function resolveDesktopRuntimeConfig(options: {

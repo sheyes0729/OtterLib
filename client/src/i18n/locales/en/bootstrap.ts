@@ -1,5 +1,5 @@
 export default {
-  documentTitle: "AI Novel Writing Workspace | Biz Novel Studio",
+  documentTitle: "OtterLib · AI Novel Writing Workspace",
   startupTitle: "Loading your writing workspace",
   startupDescription: "Your workspace will open when the interface and local writing service are ready.",
   connecting: "Connecting to your local writing service",

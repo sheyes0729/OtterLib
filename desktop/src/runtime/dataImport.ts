@@ -330,7 +330,7 @@ function validateImportSource(sourcePath: string, currentDatabasePath: string): 
   }
 
   if (!hasKnownApplicationTables(normalizedSourcePath)) {
-    throw new Error("The selected database does not look like a Biz Novel Studio or legacy AI Novel Writing Assistant database.");
+    throw new Error("The selected database is not compatible with OtterLib.");
   }
 
   return normalizedSourcePath;

@@ -8,9 +8,9 @@ import { DemoTurnstileWidget } from "./DemoTurnstileWidget";
 import { useDemoSession } from "./DemoRuntime";
 import { useDemoModel } from "./useDemoModelConnection";
 
-const DESKTOP_RELEASES_URL = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest";
-const GATEWAY_SOURCE_URL = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/blob/beta/demo/src/models/gateway.cjs";
-const DEFAULT_REPORT_URL = "https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues/new?labels=abuse-report&title=%5BDemo+%E8%BF%9D%E8%A7%84%E5%86%85%E5%AE%B9%E4%B8%BE%E6%8A%A5%5D";
+import { DEFAULT_REPORT_URL, DESKTOP_RELEASES_URL, PROJECT_HOMEPAGE_URL } from "@/lib/projectLinks";
+
+const GATEWAY_SOURCE_URL = `${PROJECT_HOMEPAGE_URL}/blob/main/demo/src/models/gateway.cjs`;
 
 export function DemoModelForm({ onSaved }: { onSaved?: () => void }) {
   useUiTranslation("demo");

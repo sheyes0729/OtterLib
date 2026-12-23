@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="./desktop/builder/app-icon-128.png" alt="Biz Novel Studio icon" width="88" height="88" />
+  <img src="./logo.png" alt="OtterLib: an otter with a writing brush and its catch laid out in front" width="180" height="180" />
 </p>
 
-<h1 align="center">AI Novel Writing Studio</h1>
-<p align="center"><strong>Biz Novel Studio · From a single idea to a complete long-form novel</strong></p>
+<h1 align="center">OtterLib · 獭祭</h1>
+<p align="center"><strong>AI lays out your notes. You tell the story.</strong></p>
+<p align="center"><strong>Independent fork by sheyes0729</strong> · <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">Based on Biz Novel Studio</a></p>
 <p align="center">AI Director V2 runs planning and writing end to end, while the author stays in control: you set the direction, you authorize the range, changes are previewed first, and your own writing is never silently overwritten.</p>
 <p align="center"><sub>Open-source AI novel writing assistant and long-form production studio.</sub></p>
 
 <p align="center"><a href="README.md">简体中文</a> | English</p>
 
 <p align="center">
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest"><strong>⬇ Download the desktop app</strong></a> ·
-  <a href="https://demo.biznovelstudio.com"><strong>▶ Live demo</strong></a> ·
-  <a href="https://biznovelstudio.com"><strong>🌐 Website &amp; docs</strong></a> ·
-  <a href="https://community.biznovelstudio.com"><strong>💬 Forum</strong></a> ·
+  <a href="https://github.com/sheyes0729/OtterLib/releases"><strong>⬇ Download the desktop app</strong></a> ·
+  <a href="https://demo.biznovelstudio.com"><strong>▶ Upstream demo</strong></a> ·
+  <a href="./mintlify-docs/en/installation.mdx"><strong>Installation</strong></a> ·
+  <a href="https://community.biznovelstudio.com"><strong>💬 Upstream forum</strong></a> ·
   <a href="#quick-start"><strong>🚀 Quick start</strong></a> ·
   <a href="#run-from-source">Run from source</a> ·
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues">Report an issue</a>
+  <a href="https://github.com/sheyes0729/OtterLib/issues">Report an issue</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest"><img src="https://img.shields.io/github/v/release/ExplosiveCoderflome/AI-Novel-Writing-Assistant?style=flat-square&amp;label=Windows%20Desktop&amp;color=17556b" alt="Latest desktop release" /></a>
+  <a href="https://github.com/sheyes0729/OtterLib/releases"><img src="https://img.shields.io/github/v/release/sheyes0729/OtterLib?style=flat-square&amp;label=Desktop&amp;color=17556b" alt="Latest desktop release" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-17556b?style=flat-square" alt="AGPL-3.0 license" /></a>
   <a href="https://linux.do/"><img src="https://img.shields.io/badge/LINUX%20DO-Community-FDD835?style=flat-square&amp;labelColor=222" alt="LINUX DO community" /></a>
 </p>
@@ -32,9 +33,7 @@
   <img src="https://img.shields.io/badge/RAG-Qdrant-E63946?style=flat-square" alt="Vector search · Qdrant" />
 </p>
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/26664"><img src="https://trendshift.io/api/badge/repositories/26664" alt="ExplosiveCoderflome/AI-Novel-Writing-Assistant | Trendshift" width="250" height="55" /></a>
-</p>
+**Why an otter?** In the Chinese expression *獭祭鱼*, an otter lines up its catch as if making an offering. Writers borrowed the image to poke fun at themselves for spreading reference books all over the desk. In OtterLib, the otter is your AI assistant, laying out character notes, loose plot threads and that one perfect allusion.
 
 ---
 
@@ -48,49 +47,30 @@ All you need to start is an idea. Director V2 connects your story direction, cha
 
 ## What's new
 
-### 2026-12-21 · v0.9.5
+### 2026-12-23 · v0.10.0
 
-Try a scene before planning your book, review each batch of chapters in context, and take your manuscript and notes to another device.
+Candidate for OtterLib’s first independent release. Check the OtterLib Releases page for published installers.
 
 #### Added
 
-- Compare perspectives and voices in trial scenes. Carry the style you like into a new book without using the trial as chapter one.
-- Set book goals and chapter length targets in Director V2, compare paths to different endings, and adjust tension across volumes. Choose which character suggestions to use and track them in later chapters.
-- Back up and restore a desktop workspace. Enable local network access and restart to read and edit chapters on your phone. Imported manuscripts stay read-only on mobile.
-- Reopen the announcement under Version and updates on desktop or click the version number on the web to see changes and credits.
+- Install OtterLib alongside the original app with separate manuscripts, settings and backups. Start with a fresh bookshelf or manually restore a full backup from the original app.
+- Inspect characters' goals, blind spots, decisions and trade-offs in key scenes before a chapter is written in Director V2.
+- Review passages where a character crosses a boundary and accept or decline suggested changes to their character profile without rewriting existing prose.
 
 #### Improved
 
-- Confirm batches in Director, jump to passages from reviews, and compare or recover earlier drafts. Preview the scope of a restore before applying it.
-- Polish chapter titles, archive and restore outlines, copy cover paths, and adjust interface text size.
-- OpenAI-compatible providers support the Responses API and reasoning effort settings per route.
+- Writing and review now account for what each character knew at the time. Automatic editing attempts local corrections and preserves the draft if verification fails.
 
 #### Fixed
 
-- Switch providers and models when retrying interrupted book setup. Your original idea and settings stay intact, and late replies cannot replace newer directions.
-- Fixed missing progress for older books, truncated short story revisions, and false connection failures on reasoning models.
-- Saving and restoring now check for edits and chapter locks in other windows. Backup exports are validated before they replace an existing file.
+- Fixed the desktop app getting stuck at startup and the reader sometimes going blank when switching chapters with character decisions.
+- Windows installations and Linux AppImages check OtterLib releases for stable updates. Windows portable builds reuse the adjacent `OtterLib-data` folder across upgrades.
 
-#### Acknowledgements
-
-Thank you to everyone who proposed ideas, reproduced problems, and contributed fixes!
-
-- @ZeratulZh reported retries using a disabled provider (#485). PR #487 incorporates your recovery and settings safeguards from PR #486.
-- @timeIsMemory protected locked chapters and added save and restart tests in PR #452.
-- @wnagchi protected review drafts and tension edits and fixed focused reviews and local network refreshes in PR #474.
-- @baixiaomo suggested copying cover paths in one click (#278), and @525300887039 implemented it in PR #463.
-- @adminckfjadkfja suggested chapter title polishing and batch reviews (#409, #419) and reported a DeepSeek setup issue (#454).
-- @juhuakaipingagier documented short story truncation and misleading route checks (#480, #483). @zzqzzzq shared connection test screenshots (#456).
-- @xyus23333 suggested the Responses API and reasoning controls (#404). @Aotola asked for chapter length targets per book (#425).
-- @baining089 requested outline deletion and transfer between devices (#437). @TKCN1984 suggested adjustable interface text in Discussion #402.
-
-[Full release history](docs/releases/release-notes.md) · [Character feature plan](docs/plans/character-system-upgrade-plan.md) · [Published desktop installers](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
-
-Check GitHub Releases for **v0.9.5** availability on each platform. Before a new build ships, download the current stable release from [GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest). `v0.9.4`, `v0.9.3`, `v0.9.2`, `v0.9.1`, `v0.9.0`, `v0.8.14`, `v0.8.13`, `v0.8.12`, `v0.8.11`, `v0.8.10`, `v0.8.9`, `v0.8.8`, `v0.8.7`, and `v0.8.6` all provide complete five-platform installers, as does `v0.8.5`; `v0.8.4` lacks a Windows build, `v0.8.3` was tagged but its packaging failed so it has no installers, and the annotated `v0.8.2` tag does not correspond to a downloadable release either. See the [full release history](docs/releases/release-notes.md) for features and credits. Development features need to be verified in a source environment.
+[Full history and credits, including upstream versions](docs/releases/release-notes.md) · [Character feature plan](docs/plans/character-system-upgrade-plan.md) · [OtterLib releases](https://github.com/sheyes0729/OtterLib/releases)
 
 ## Sponsors and support
 
-Thanks to the following sponsors for supporting this project:
+Thanks to the following sponsors for supporting the upstream project:
 
 <p align="center">
   <a href="https://www.blacksmith.sh/"><img src="./assets/sponsors/blacksmith-powered.png" alt="CI powered by Blacksmith" height="72" /></a>
@@ -161,18 +141,18 @@ For everyday writing, the desktop app is recommended — no Node.js, pnpm, or ma
 
 | Option | Download file | Who it's for |
 | --- | --- | --- |
-| Windows installer | `Biz-Novel-Studio-<version>-setup-x64.exe` | Long-term use; follow the install wizard |
-| Windows portable | `Biz-Novel-Studio-<version>-portable-x64.exe` | Run directly from a standalone folder |
-| macOS installer | `Biz-Novel-Studio-<version>-mac-arm64.dmg` / `mac-x64.dmg` | Apple Silicon (M-series) → `arm64`; Intel Mac → `x64` |
-| Linux portable | `Biz-Novel-Studio-<version>-linux-x86_64.AppImage` | Linux desktop users; make it executable and run |
+| Windows installer | `OtterLib-<version>-setup-x64.exe` | Long-term use; follow the install wizard |
+| Windows portable | `OtterLib-<version>-portable-x64.exe` | Run from a standalone folder and keep the adjacent `OtterLib-data` folder |
+| macOS installer | `OtterLib-<version>-mac-arm64.dmg` / `OtterLib-<version>-mac-x64.dmg` | Apple Silicon (M-series) → `arm64`; Intel Mac → `x64` |
+| Linux portable | `OtterLib-<version>-linux-x86_64.AppImage` | Linux desktop users; make it executable and run |
 
-> **First launch on macOS**: current macOS builds use full ad-hoc signing and are not yet Apple Developer notarized. After dragging `Biz Novel Studio.app` into Applications, if the system says it cannot verify the developer or blocks opening, click **Open Anyway** in **System Settings → Privacy & Security**, or run the de-quarantine command once in Terminal before launching:
+> **First launch on macOS**: current macOS builds use full ad-hoc signing and are not yet Apple Developer notarized. After dragging `OtterLib.app` into Applications, if the system says it cannot verify the developer or blocks opening, click **Open Anyway** in **System Settings → Privacy & Security**, or run the de-quarantine command once in Terminal before launching:
 >
 > ```bash
-> xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
+> xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
 > ```
 
-**[Go to the latest desktop download page →](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)**
+**[Go to the desktop download page →](https://github.com/sheyes0729/OtterLib/releases)**
 
 ### Choose a creation entry point
 
@@ -212,7 +192,7 @@ First check the pause reason in the book's Director console, then handle it in t
 
 [FAQ](./docs/public/faq.md) · [Troubleshooting](./docs/public/troubleshooting.md)
 
-Advanced configuration for models, usage, and style can be enabled as needed during creation; see [model settings](./docs/public/modules/system-settings.md), [model routing](./docs/public/modules/model-routing.md), and the [project documentation site](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/) for details.
+Advanced configuration for models, usage, and style can be enabled as needed during creation; see [model settings](./docs/public/modules/system-settings.md), [model routing](./docs/public/modules/model-routing.md), and the [project documentation site](https://sheyes0729.github.io/OtterLib/) for details.
 
 ## Feature preview
 
@@ -330,9 +310,9 @@ Director V2 orchestrates this chain (legacy V1 uses its own orchestration), and 
 
 ![Long-form generation capability support diagram](./images/流程图.svg)
 
-[![AI Director interaction architecture diagram](./docs/architecture/diagram.webp)](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/architecture/auto-director-idea-to-novel.detailed.workflow.html)
+[![AI Director interaction architecture diagram](./docs/architecture/diagram.webp)](https://sheyes0729.github.io/OtterLib/architecture/auto-director-idea-to-novel.detailed.workflow.html)
 
-[Open the interactive architecture diagram](https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/architecture/auto-director-idea-to-novel.detailed.workflow.html) · [Diagram source data](./docs/architecture/auto-director-idea-to-novel.detailed.workflow.json)
+[Open the interactive architecture diagram](https://sheyes0729.github.io/OtterLib/architecture/auto-director-idea-to-novel.detailed.workflow.html) · [Diagram source data](./docs/architecture/auto-director-idea-to-novel.detailed.workflow.json)
 
 The interactive diagram was generated with [Archify](https://github.com/tt-a1i/archify) and shows the product production chain in detail; for V2's independent run and recovery rules, see the [developer wiki](./docs/wiki/workflows/director-version-isolation.md).
 
@@ -352,7 +332,7 @@ The interactive diagram was generated with [Archify](https://github.com/tt-a1i/a
 | Principles, module boundaries, and development conventions | [Developer wiki](./docs/wiki/README.md) · [Documentation index](./docs/README.md) · [Collaboration rules](./AGENTS.md) |
 | Release history and roadmap | [Full release history](./docs/releases/release-notes.md) · [Current roadmap](./TASK.md) |
 
-You can also search modules and usage questions on the [online documentation site](https://biznovelstudio.com).
+You can also browse the [OtterLib documentation](./mintlify-docs/en/).
 
 ## Run from source
 
@@ -369,8 +349,8 @@ You can also search modules and usage questions on the [online documentation sit
 ### Install and start
 
 ```bash
-git clone https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant.git
-cd AI-Novel-Writing-Assistant
+git clone https://github.com/sheyes0729/OtterLib.git
+cd OtterLib
 pnpm install
 ```
 
@@ -500,7 +480,7 @@ The V2 kernel lives in `server/src/modules/director/`, with business capabilitie
 
 ## Contributing
 
-Feedback via [Issues](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues) and Pull Requests are welcome. Current priorities: continuous generation and recovery, first-book onboarding, long-form consistency, and traceable model usage. Including your version, selected Director and mode, steps to reproduce, and relevant logs makes issues much easier to locate.
+Feedback via [Issues](https://github.com/sheyes0729/OtterLib/issues) and Pull Requests are welcome. Current priorities: continuous generation and recovery, first-book onboarding, long-form consistency, and traceable model usage. Including your version, selected Director and mode, steps to reproduce, and relevant logs makes issues much easier to locate.
 
 Before contributing, read [CONTRIBUTING.md](./CONTRIBUTING.md) and [CLA.md](./CLA.md), and declare third-party code, assets, and their licenses. Thanks to everyone who tests, suggests, and submits fixes, and to contributor [@ystyleb](https://github.com/ystyleb).
 
@@ -530,7 +510,7 @@ If you would rather advance a long-form novel inside the local file workspace of
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ExplosiveCoderflome/AI-Novel-Writing-Assistant&type=Date)](https://star-history.com/#ExplosiveCoderflome/AI-Novel-Writing-Assistant&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=sheyes0729/OtterLib&type=Date)](https://star-history.com/#sheyes0729/OtterLib&Date)
 
 ## License
 

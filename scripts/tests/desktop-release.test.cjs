@@ -58,6 +58,7 @@ test("a failed check stops the release sequence and all test writes use isolated
     assert.notEqual(options.env.DATABASE_URL, "file:/production.db");
     assert.match(options.env.DATABASE_URL, /anw-release-check-/);
     assert.match(options.env.AI_NOVEL_APP_DATA_DIR, /anw-release-check-/);
+    assert.equal(options.env.OTTERLIB_APP_DATA_DIR, options.env.AI_NOVEL_APP_DATA_DIR);
     const database = path.resolve(options.env.DATABASE_URL.slice("file:".length));
     assert.equal(database, path.join(path.dirname(options.env.AI_NOVEL_APP_DATA_DIR), "tests.sqlite"));
     assert.equal(fs.statSync(database).size, 0);
@@ -317,33 +318,33 @@ function writeFakeBuildTree(root, version = "1.2.3") {
   const filesByPlatform = {
     "win-x64": {
       packages: [
-        `Biz-Novel-Studio-${version}-setup-x64.exe`,
-        `Biz-Novel-Studio-${version}-setup-x64.exe.blockmap`,
-        `Biz-Novel-Studio-${version}-portable-x64.exe`,
+        `OtterLib-${version}-setup-x64.exe`,
+        `OtterLib-${version}-setup-x64.exe.blockmap`,
+        `OtterLib-${version}-portable-x64.exe`,
       ],
       updateFile: "latest.yml",
-      updatePackage: `Biz-Novel-Studio-${version}-setup-x64.exe`,
+      updatePackage: `OtterLib-${version}-setup-x64.exe`,
     },
     "mac-x64": {
       packages: [
-        `Biz-Novel-Studio-${version}-mac-x64.dmg`,
-        `Biz-Novel-Studio-${version}-mac-x64.dmg.blockmap`,
+        `OtterLib-${version}-mac-x64.dmg`,
+        `OtterLib-${version}-mac-x64.dmg.blockmap`,
       ],
       updateFile: "latest-mac.yml",
-      updatePackage: `Biz-Novel-Studio-${version}-mac-x64.dmg`,
+      updatePackage: `OtterLib-${version}-mac-x64.dmg`,
     },
     "mac-arm64": {
       packages: [
-        `Biz-Novel-Studio-${version}-mac-arm64.dmg`,
-        `Biz-Novel-Studio-${version}-mac-arm64.dmg.blockmap`,
+        `OtterLib-${version}-mac-arm64.dmg`,
+        `OtterLib-${version}-mac-arm64.dmg.blockmap`,
       ],
       updateFile: "latest-mac.yml",
-      updatePackage: `Biz-Novel-Studio-${version}-mac-arm64.dmg`,
+      updatePackage: `OtterLib-${version}-mac-arm64.dmg`,
     },
     "linux-x64": {
-      packages: [`Biz-Novel-Studio-${version}-linux-x86_64.AppImage`],
+      packages: [`OtterLib-${version}-linux-x86_64.AppImage`],
       updateFile: "latest-linux.yml",
-      updatePackage: `Biz-Novel-Studio-${version}-linux-x86_64.AppImage`,
+      updatePackage: `OtterLib-${version}-linux-x86_64.AppImage`,
     },
   };
   for (const [platformKey, spec] of Object.entries(filesByPlatform)) {
@@ -371,7 +372,7 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
   const winDir = path.join(buildsRoot, "win-x64");
   const manifestPath = path.join(winDir, "build-manifest.json");
   const valid = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const setup = path.join(winDir, "Biz-Novel-Studio-1.2.3-setup-x64.exe");
+  const setup = path.join(winDir, "OtterLib-1.2.3-setup-x64.exe");
   const originalSetup = fs.readFileSync(setup);
 
   for (const mutation of [
@@ -394,7 +395,7 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
 
   fs.writeFileSync(path.join(winDir, "latest.yml"), "version: 1.2.3\nfiles: []\n");
   assert.throws(() => assertBuildManifest(root, ci, "tested-head", "1.2.3", "win-x64", winDir), /Update metadata|digest mismatch|missing package/);
-  writeUpdateYml(winDir, "1.2.3", "latest.yml", "Biz-Novel-Studio-1.2.3-setup-x64.exe");
+  writeUpdateYml(winDir, "1.2.3", "latest.yml", path.basename(setup));
   const mismatched = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const ymlEntry = mismatched.files.find((file) => file.name === "latest.yml");
   const ymlStat = fs.statSync(path.join(winDir, "latest.yml"));
@@ -418,7 +419,7 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
   fs.writeFileSync(manifestPath, JSON.stringify(mismatched));
   assert.throws(() => assertUpdateMetadataMatchesManifest(winDir, mismatched), /Update metadata digest mismatch/);
   assert.throws(() => assertBuildManifest(root, ci, "tested-head", "1.2.3", "win-x64", winDir), /Update metadata digest mismatch/);
-  writeUpdateYml(winDir, "1.2.3", "latest.yml", "Biz-Novel-Studio-1.2.3-setup-x64.exe");
+  writeUpdateYml(winDir, "1.2.3", "latest.yml", path.basename(setup));
   writeBuildManifest(root, {
     env: { GITHUB_RUN_ID: "run", GITHUB_RUN_ATTEMPT: "1" },
     git: () => "tested-head",
@@ -434,7 +435,7 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
     platformKey: "win-x64",
     distDir: winDir,
   }), /Missing update metadata/);
-  writeUpdateYml(winDir, "1.2.3", "latest.yml", "Biz-Novel-Studio-1.2.3-setup-x64.exe");
+  writeUpdateYml(winDir, "1.2.3", "latest.yml", path.basename(setup));
   writeBuildManifest(root, {
     env: { GITHUB_RUN_ID: "run", GITHUB_RUN_ATTEMPT: "1" },
     git: () => "tested-head",
@@ -451,6 +452,12 @@ test("build manifest negative matrix rejects identity, digest, update-file and p
 
   // Keep the expected entry count and suffix so the check reaches the filesystem.
   mutated.files.pop();
+  const otherName = "Other-1.2.3-setup-x64.exe";
+  fs.copyFileSync(setup, path.join(winDir, otherName));
+  const other = structuredClone(mutated);
+  other.files.find(file => file.name === path.basename(setup)).name = otherName;
+  fs.writeFileSync(manifestPath, JSON.stringify(other));
+  assert.throws(() => assertBuildManifest(root, ci, "tested-head", "1.2.3", "win-x64", winDir), /Unexpected OtterLib artifact/);
   const linkedSetup = "link-setup-x64.exe";
   const linkPath = path.join(winDir, linkedSetup);
   try {

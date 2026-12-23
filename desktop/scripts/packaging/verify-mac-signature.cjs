@@ -3,7 +3,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { parseArgs } = require("node:util");
 
-function resolveMacAppPath(distDir, arch, productFilename = "Biz Novel Studio") {
+function resolveMacAppPath(distDir, arch, productFilename = require("../../package.json").productName) {
   const normalizedArch = String(arch || "arm64").trim().toLowerCase();
   const folderName = normalizedArch === "x64"
     ? "mac"

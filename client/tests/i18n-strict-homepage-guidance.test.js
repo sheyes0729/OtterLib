@@ -52,7 +52,7 @@ test("home links, disclosure defaults and cached onboarding guidance change lang
       h(LanguageSelect), h(HomepageLink), h("details", {}, h("summary", {}, h(Summary, { title: "合成分组", description: "测试说明" }))),
       h(Summary, { title: "自定义", description: "自定义说明", collapsedLabel: "我的展开标签", expandedLabel: "我的收起标签" }),
       h(SetupNotice), h(FirstNovel), h(Help)))));
-    const homepage = document.querySelector('a[href="https://biznovelstudio.com"]');
+    const homepage = document.querySelector('a[href="https://github.com/sheyes0729/OtterLib"]');
     const details = document.querySelector("details");
     const guide = document.querySelector('section[aria-label="第一本书向导"] p');
     const helpHeading = document.querySelector("h1");
@@ -82,7 +82,7 @@ test("home links, disclosure defaults and cached onboarding guidance change lang
     await changeLanguage("en");
     assert.equal(homepage.textContent, "Project homepage");
     assert.equal(homepage.getAttribute("aria-label"), "Open project homepage");
-    assert.equal(homepage.href, "https://biznovelstudio.com/");
+    assert.equal(homepage.href, "https://github.com/sheyes0729/OtterLib");
     assert.equal(details.open, true);
     assert.match(details.textContent, /Show details.*Hide details/);
     assert.match(document.body.textContent, /我的展开标签我的收起标签/);

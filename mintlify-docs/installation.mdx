@@ -13,30 +13,32 @@ keywords:
 
 ## 桌面版（推荐）
 
-普通写作使用桌面版，无需安装 Node.js、pnpm 或手动启动服务端。点下面对应系统直接下载 **v0.9.5**：
+请认准[獭祭发布页](https://github.com/sheyes0729/OtterLib/releases)中以 `OtterLib-` 开头的安装包。獭祭与原版可以并排安装，首次打开不会自动读取原版书稿。
+
+獭祭桌面版：**待发布**
 
 <CardGroup cols={2}>
-  <Card title="Windows 安装版（推荐）" icon="windows" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-setup-x64.exe">
-    约 141 MB · 适合长期使用，支持应用内更新
+  <Card title="Windows 安装版（推荐）" icon="windows" href="https://github.com/sheyes0729/OtterLib/releases#setup-x64.exe">
+    适合长期使用，支持应用内更新
   </Card>
 
-  <Card title="Windows 便携版" icon="windows" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-portable-x64.exe">
-    约 141 MB · 免安装，数据跟随程序目录
+  <Card title="Windows 便携版" icon="windows" href="https://github.com/sheyes0729/OtterLib/releases#portable-x64.exe">
+    免安装，数据跟随程序目录
   </Card>
 
-  <Card title="macOS（Apple Silicon）" icon="apple" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-mac-arm64.dmg">
-    约 189 MB · M 系列芯片
+  <Card title="macOS（Apple Silicon）" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-arm64.dmg">
+    M 系列芯片
   </Card>
 
-  <Card title="macOS（Intel）" icon="apple" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-mac-x64.dmg">
-    约 193 MB · Intel 芯片
+  <Card title="macOS（Intel）" icon="apple" href="https://github.com/sheyes0729/OtterLib/releases#mac-x64.dmg">
+    Intel 芯片
   </Card>
 
-  <Card title="Linux（AppImage）" icon="linux" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/download/v0.9.5/Biz-Novel-Studio-0.9.5-linux-x86_64.AppImage">
-    约 214 MB · x86_64，赋予执行权限后直接运行
+  <Card title="Linux（AppImage）" icon="linux" href="https://github.com/sheyes0729/OtterLib/releases#linux-x86_64.AppImage">
+    x86_64，赋予执行权限后直接运行
   </Card>
 
-  <Card title="所有版本与更新说明" icon="github" href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest">
+  <Card title="所有版本与更新说明" icon="github" href="https://github.com/sheyes0729/OtterLib/releases">
     在 GitHub Releases 查看最新版本和历史版本
   </Card>
 </CardGroup>
@@ -57,15 +59,15 @@ keywords:
 
     **便携版**
 
-    把 `portable-x64.exe` 放进一个单独的文件夹再运行。数据会保存在同目录下的 `<程序名>-data` 文件夹中，移动时连同这个文件夹一起复制。
+    把便携版放进一个单独的文件夹再运行。数据会保存在同目录下的 `OtterLib-data` 文件夹中，移动时连同这个文件夹一起复制。
   </Tab>
   <Tab title="macOS">
-    1. 双击 `.dmg`，把 Biz Novel Studio 拖进「应用程序」。
+    1. 双击 `.dmg`，把 OtterLib 拖进「应用程序」。
     2. 首次打开如果被系统拦截，到 **系统设置 → 隐私与安全性**，在下方找到被阻止的应用，点 **仍要打开**。
     3. 如果提示「已损坏，无法打开」，打开「终端」执行下面的命令，执行完再重新打开应用：
 
     ```bash
-    xattr -dr com.apple.quarantine "/Applications/Biz Novel Studio.app"
+    xattr -dr com.apple.quarantine "/Applications/OtterLib.app"
     ```
 
     **怎样打开终端**（任选一种）：
@@ -74,7 +76,7 @@ keywords:
     - 打开 **访达 → 应用程序 → 实用工具**，双击「终端」。
     - 打开 **启动台**，在「其他」文件夹里点「终端」。
 
-    终端窗口打开后，把上面整行命令复制粘贴进去，按回车。命令执行成功时不会有任何输出，这是正常的。然后回到「应用程序」重新打开 Biz Novel Studio。
+    终端窗口打开后，把上面整行命令复制粘贴进去，按回车。命令执行成功时不会有任何输出，这是正常的。然后回到「应用程序」重新打开 OtterLib。
 
     <Note>
       如果提示 `No such file or directory`，说明应用不在「应用程序」文件夹里：先完成第 1 步把应用拖进「应用程序」，或把命令中的路径换成应用的实际位置（可以输入 `xattr -dr com.apple.quarantine ` 后，直接把应用图标拖进终端窗口自动填入路径）。
@@ -84,8 +86,8 @@ keywords:
   </Tab>
   <Tab title="Linux">
     ```bash
-    chmod +x Biz-Novel-Studio-*-linux-x86_64.AppImage
-    ./Biz-Novel-Studio-*-linux-x86_64.AppImage
+    chmod +x OtterLib-*-linux-x86_64.AppImage
+    ./OtterLib-*-linux-x86_64.AppImage
     ```
 
     部分发行版运行 AppImage 需要先安装 FUSE（例如 Ubuntu 22.04 及以上安装 `libfuse2`）。
@@ -99,7 +101,7 @@ keywords:
 进入工作台后，如果还没有可用的文本模型，会自动弹出 **快捷配置**。填好 API Key、地址和模型并通过检测后，就可以开始创作。详细流程见 [创作向导](/onboarding)。
 
 <Warning>
-  启动页停在「启动受阻」时，先点页面上的日志入口查看原因。常见原因是杀毒软件拦截了本地服务，或上一次进程没有完全退出。完全退出应用后重新打开，仍失败可保存日志包到 [Issues](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/issues) 反馈。
+  启动页停在「启动受阻」时，先点页面上的日志入口查看原因。常见原因是杀毒软件拦截了本地服务，或上一次进程没有完全退出。完全退出应用后重新打开，仍失败可保存日志包到 [Issues](https://github.com/sheyes0729/OtterLib/issues) 反馈。
 </Warning>
 
 ## 数据保存在哪里
@@ -108,10 +110,12 @@ keywords:
 
 | 版本 | 默认数据目录 |
 | --- | --- |
-| Windows 安装版 | `%LOCALAPPDATA%\AI-Novel-Writing-Assistant-v2` |
-| Windows 便携版 | 程序所在目录下的 `<程序名>-data` |
-| macOS | `~/Library/Application Support/AI-Novel-Writing-Assistant-v2` |
-| Linux | `~/.AI-Novel-Writing-Assistant-v2` |
+| Windows 安装版 | `%LOCALAPPDATA%\OtterLib` |
+| Windows 便携版 | 程序所在目录下的 `OtterLib-data` |
+| macOS | `~/Library/Application Support/OtterLib` |
+| Linux | `~/.OtterLib` |
+
+要带入旧作，请从原版导出完整备份，再在獭祭里选择恢复。恢复会替换獭祭当前的作品和设置，请先备份已有内容。
 
 日志在数据目录下的 `logs` 文件夹。卸载 Windows 安装版**不会**删除数据目录，重装后数据仍在。
 
@@ -120,7 +124,7 @@ keywords:
 | 版本 | 怎样更新 |
 | --- | --- |
 | Windows 安装版 | 启动时自动检查新版本。点顶部栏的版本号打开「版本与更新」，可以手动 **检查更新**，下载完成后点 **重启安装** |
-| Windows 便携版 | 不支持应用内更新。下载新版便携包替换旧程序，保留 `-data` 文件夹 |
+| Windows 便携版 | 不支持应用内更新。下载新版便携包替换旧程序，保留 `OtterLib-data` 文件夹 |
 | macOS | 不支持应用内更新。下载新版 `.dmg` 覆盖安装，数据不受影响 |
 
 ## 备份与迁移
@@ -154,8 +158,8 @@ keywords:
 | 知识库检索 | 可选 Qdrant 与 Embedding 模型，不是首次写作的前置条件 |
 
 ```bash
-git clone https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant.git
-cd AI-Novel-Writing-Assistant
+git clone https://github.com/sheyes0729/OtterLib.git
+cd OtterLib
 pnpm install
 cp server/.env.example server/.env   # Windows PowerShell 用 Copy-Item
 pnpm dev

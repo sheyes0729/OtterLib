@@ -271,7 +271,7 @@ function startPackagedManagedServer(port: number, lanAccessEnabled = false, clie
       ...(clientDistDir ? { AI_NOVEL_CLIENT_DIST_DIR: clientDistDir } : {}),
     },
     stdio: "pipe",
-    serviceName: "AI Novel Local Server",
+    serviceName: "OtterLib Local Server",
   });
 
   let hasExited = false;

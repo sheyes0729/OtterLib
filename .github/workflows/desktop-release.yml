@@ -179,8 +179,7 @@ jobs:
       contents: write
     env:
       AI_NOVEL_RELEASE_CHANNEL: release
-      AI_NOVEL_GITHUB_OWNER: ExplosiveCoderflome
-      AI_NOVEL_GITHUB_REPO: AI-Novel-Writing-Assistant
+      GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v6
@@ -258,6 +257,9 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      AI_NOVEL_RELEASE_CHANNEL: release
+      AI_NOVEL_ALLOW_UNSIGNED_RELEASE: "true"
     permissions:
       contents: read
     steps:

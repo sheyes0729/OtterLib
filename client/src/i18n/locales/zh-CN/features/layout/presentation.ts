@@ -26,6 +26,7 @@ export default {
   release:{credits:"致谢",title:"本次更新介绍",fallback:"查看完整更新说明。"},
   "openProjectHomepage": "打开项目首页",
   "projectHomepage": "项目首页",
+  "forkSource": "独立修改版源码",
   "expandDetails": "展开查看",
   "collapseDetails": "收起内容",
 

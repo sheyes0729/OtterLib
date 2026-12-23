@@ -4,6 +4,8 @@
 
 桌面版本号由 `desktop/package.json` 决定，正式 tag 必须是对应的 `vX.Y.Z`。文档站使用已经公开发布的版本。准备或合入下一个桌面版本时，文档下载仍指向最近一次已经齐套的正式安装包。
 
+獭祭首次发布前使用「待发布」和「Coming soon」，各平台卡片先链接至本仓库的 `releases#<平台后缀>`。首次同步在核实全部 `OtterLib-<版本>-<平台后缀>` 后才写入版本和直链，避免作者误装上游软件。以后只更新已发布版本的链接。
+
 `Mintlify Release Document Sync` 在正式 tag 的 `Desktop Release` 工作流成功后运行。同步脚本查询该 tag 的 GitHub Release，核对它已公开、不是预发布，且五个平台安装资产均已上传、大小大于零、下载 URL 与资产名称吻合。Windows 安装版、Windows 便携版、macOS arm64、macOS x64 和 Linux x64 缺一项就终止同步。
 
 ## 准备发布摘要
