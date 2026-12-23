@@ -562,7 +562,11 @@ test("non-publish desktop pack verify builds three platforms without Release upl
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run === "node desktop/scripts/verify-desktop-package.cjs"));
   assert.ok(pack.jobs["pack-windows"].steps.some(step => step.run?.includes("write-build-manifest.cjs --platform win-x64")));
   assert.deepEqual(pack.jobs["pack-mac"].strategy.matrix.arch, ["x64", "arm64"]);
-  assert.ok(pack.jobs["pack-mac"].steps.some(step => step.run?.includes("--mac dmg --${{ matrix.arch }} --publish never")));
+  const macSteps = pack.jobs["pack-mac"].steps.map(step => step.run || "");
+  const dmg = macSteps.findIndex(run => run.includes("--mac dmg --${{ matrix.arch }} --publish never"));
+  const seal = macSteps.findIndex(run => run.includes("verify-mac-signature.cjs --dist desktop/build/dist --arch ${{ matrix.arch }}"));
+  const manifest = macSteps.findIndex(run => run.includes("write-build-manifest.cjs --platform mac-${{ matrix.arch }}"));
+  assert.ok(dmg >= 0 && dmg < seal && seal < manifest, "Verify each macOS bundle before recording its manifest");
   assert.ok(pack.jobs["pack-linux"].steps.some(step => step.run?.includes("--linux AppImage --x64 --publish never")));
   assert.deepEqual(pack.jobs["verify-pack-contracts"].needs, ["pack-windows", "pack-mac", "pack-linux"]);
   assert.ok(pack.jobs["verify-pack-contracts"].steps.some(step => (

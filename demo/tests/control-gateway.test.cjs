@@ -67,11 +67,16 @@ function credential(response, name) {
 test("并发创建复用同一访客，独立会话代理凭据、SPA、配额及内部模型入口", async t => {
   const f = await fixture(t, { maxSandboxes: 2 });
   const initial = await f.request("/api/demo/status");
-  assert.equal((await initial.json()).hasSession, false);
+  const initialStatus = await initial.json();
+  assert.equal(initialStatus.hasSession, false);
+  const report = new URL(initialStatus.compliance.reportUrl);
+  assert.equal(report.origin + report.pathname, `${require("../../desktop/package.json").homepage}/issues/new`);
+  assert.equal(report.searchParams.get("labels"), "abuse-report");
   const pre = credential(initial, "ai_novel_demo_boot");
   const [first, replay] = await Promise.all([f.create(pre), f.create(pre)]);
   assert.deepEqual([first.status, replay.status].sort(), [200, 201]);
   const firstStatus = await first.json();
+  assert.equal(firstStatus.compliance.reportUrl, initialStatus.compliance.reportUrl);
   assert.equal(firstStatus.visitorId, (await replay.json()).visitorId);
   assert.equal(f.instances.size, 0, "starting an empty session allocates no database");
   const a = credential(first, "ai_novel_demo");

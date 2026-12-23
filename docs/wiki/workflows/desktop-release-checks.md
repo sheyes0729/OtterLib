@@ -65,8 +65,11 @@
 `Desktop Pack Verify`（`.github/workflows/desktop-pack-verify.yml`）在目标为 `main` / `beta` 的 PR 和 `beta` 推送涉及桌面打包路径时，以 `contents: read` 真实打包 Win setup+portable、Mac x64／arm64 DMG、Linux AppImage（一律 `--publish never`），再由 `verify-pack-artifacts.cjs` 重算摘要、绑定 `latest*.yml`，并合并双架构 `latest-mac.yml`。该路径：
 
 - 不创建 tag、不上传 GitHub Release、不提供发布用 `GH_TOKEN`；
+- macOS 两种架构在生成清单前均执行与正式发布相同的签名与封签验证，确认实际产物中的 `OtterLib.app` 可被定位并通过 `codesign`；
 - 不替代正式 tag 发布的双证明（PG + release-checks）；
 - 与 `windows-publish-path-verify` 并行保留：后者继续覆盖 Windows Prisma 生产 probe，本 workflow 的 Windows job 保留 PE／布局验证。
+
+首次创建远端 `beta` 时，若同一提交已推到其他分支，带 `paths` 筛选的检查可能没有运行。核对候选 SHA 上的 `Desktop Pack Verify` 等实际运行记录，不能把未触发视为通过。后续变更应先推到已有的 `beta` 分支，或通过指向 `beta` / `main` 的 PR 验证。
 
 手动 `workflow_dispatch` Desktop Release 若因集成权限返回 403，属于正常授权缺口；不得用其他身份或内部 API 绕权，应改走本非发布打包验收或正式 tag 路径。
 

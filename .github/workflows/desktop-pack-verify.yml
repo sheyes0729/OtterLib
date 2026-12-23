@@ -101,6 +101,8 @@ jobs:
       - run: pnpm stage:desktop
       - name: Pack macOS DMG without uploading
         run: node desktop/scripts/run-electron-builder.cjs --mac dmg --${{ matrix.arch }} --publish never
+      - name: Verify macOS bundle code signature
+        run: node desktop/scripts/packaging/verify-mac-signature.cjs --dist desktop/build/dist --arch ${{ matrix.arch }}
       - name: Write macOS build manifest
         run: node scripts/desktop-release/write-build-manifest.cjs --platform mac-${{ matrix.arch }} --dist desktop/build/dist
       - uses: actions/upload-artifact@v6
